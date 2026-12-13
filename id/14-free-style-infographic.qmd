@@ -1,0 +1,444 @@
+---
+title: "Bab 14: Infografis gaya bebas dengan QGIS dan Inkscape"
+glance:
+  build: "versi gaya bebas infografis Taritatu: peta satu halaman penuh dalam print layout QGIS, diselesaikan dengan catatan dan panah di Inkscape"
+  needs: "QGIS 4.4, Inkscape 1.3, folder sample-data/ dan qgis/, pita yang disimpan Bab 7, serta rencana dari Bab 13"
+  time: "sekitar 3 jam untuk pertama kali"
+  level: "menengah; tidak perlu kode"
+translated-from: 09fcd5cdabf4
+---
+
+# Bab 14: Infografis gaya bebas dengan QGIS dan Inkscape
+
+Dalam bab ini Anda membuat halaman gaya bebas yang direncanakan di Bab 13. Peta alur lama memenuhi seluruh lembar A3.
+Semua hal lain, yaitu judul, legenda, dataran yang diluruskan, profil, dan empat catatan pendek, berada di bagian peta
+yang kosong, tanpa kotak.
+QGIS mengerjakan peta dan tata letaknya; Inkscape menambahkan catatan dengan panah melengkungnya, yang lebih mudah
+diletakkan secara manual.
+
+Semua langkah dikerjakan oleh skrip `qgis/build_infographic.py` (bagian 1 sampai 9) dan `qgis/finish_infographic.py`
+(bagian 10), dan alat-alat yang dipakainya sudah diuji di QGIS 4.4.0 dan Inkscape 1.3.2 (ledger L49). Jika sebuah
+langkah tidak berhasil, jalankan skripnya dan bandingkan: proyek yang dibuatnya, `qgis/infographic.qgz`, terbuka di QGIS
+dengan semua pengaturan sudah di tempatnya.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- membuat peta dasar yang tenang dengan bayangan relief yang disinari dari beberapa arah;
+- mengangkat garis dari peta dengan tepi putih dan bayangan lembut;
+- membuat print layout satu halaman penuh tanpa bingkai, yang memudar menjadi putih di tepinya;
+- memasukkan angka dinamis dari data ke judul tata letak, dan grafik ke dalam legenda;
+- menyelesaikan tata letak di Inkscape dan mengekspornya untuk dicetak.
+
+**Sebelum menjalankan** bab ini, baca Bab 13. Buka QGIS dengan proyeksi data contoh (EPSG:32754). Anda memerlukan
+`qgis/old_channels.gpkg` dengan alur yang ditelusuri di Bab 6 (layer contoh `taritatu_example`, atau milik Anda sendiri),
+dan dari `sample-data/`: `taritatu_river_map.tif`, `taritatu_dtm.tif`, `taritatu_dsm.tif`, `taritatu_landcover.tif`,
+`taritatu_gedtm.tif`, `taritatu_copdem.tif`, dan `taritatu_laser.fgb`. Jalankan juga notebook Bab 7 sampai akhir
+bagian 4: notebook itu menyimpan dataran yang diluruskan sebagai `output/taritatu_straight.tif` dan
+`output/taritatu_straight.gpkg`.
+
+## 1. Tutup lubangnya
+
+Peta sungai dan model tanah punya lubang: petak persegi selebar beberapa ratus meter tempat GEM-15 tidak punya
+ketinggian. Pada peta di tutorial lubang itu jujur; pada poster lubang itu tercetak sebagai kotak pucat yang menarik mata
+menjauh dari sungai. Tutup lubang yang kecil, hanya untuk gambar.
+
+1. Di **Processing Toolbox**, buka **Raster analysis > Fill NoData**.
+2. Input layer: `taritatu_river_map.tif`. Maximum distance: `50` piksel (750 m). Smoothing iterations: `0`.
+   Simpan sebagai `qgis/infographic_rem.tif`. Jarak yang lebih besar juga mengisi daerah kosong yang luas, dan
+   ketinggian hasil perkiraannya tampak sebagai goresan pada relief.
+3. Jalankan lagi dengan `taritatu_dtm.tif`, dan simpan sebagai `qgis/infographic_ground.tif`.
+
+Pakai layer yang sudah ditutup ini hanya untuk tampilan halaman. Setiap angka di halaman berasal dari file aslinya.
+
+## 2. Peta dasar yang tenang
+
+Peta dasar harus memperlihatkan dataran tanpa mengatakan apa pun: warna terang, dan relief yang terasa, bukan terlihat.
+
+**Warna.** Buka properti `infographic_rem`. **Symbology**: **Singleband pseudocolor**, interpolasi **Linear**, dengan
+lima titik warna ini:
+
+| Nilai (m terhadap tebing) | Warna |
+|---|---|
+| -5 | `#bfd0cc` |
+| -2 | `#d9e0d6` |
+| 0 | `#ece9e0` |
+| 2 | `#f0ece4` |
+| 5 | `#f3f0ea` |
+
+Ini adalah warna peta sungai dari Bab 5, dibuat sangat pucat: lahan rendah sedikit lebih sejuk dan hijau, tebing dan
+yang lebih tinggi berwarna kertas yang hangat.
+
+**Relief.** Pegunungan di barat daya jauh lebih tinggi daripada dataran, dan bayangannya akan menggelapkan seluruh sudut.
+Ratakan dulu. Buka **Raster > Raster Calculator** dan masukkan:
+
+```
+("infographic_ground@1" < 90) * "infographic_ground@1"
+  + ("infographic_ground@1" >= 90) * (90 + 20 * ("infographic_ground@1" - 90) / ("infographic_ground@1" - 70))
+```
+
+Di bawah 90 m tanah tetap seperti adanya. Di atasnya, tanah melengkung menuju 110 m tanpa pernah sampai, jadi pegunungan
+menjadi permukaan yang tenang. Lengkungan itu berawal dengan kemiringan yang sama dengan tanah, jadi tidak menggambar
+garis di sepanjang kaki bukit, seperti yang terjadi jika dipotong rata pada 90 m.
+
+Centang **Create on-the-fly raster instead of writing layer to disk** dan beri nama hasilnya `relief`. Lalu:
+
+1. **Symbology**: **Hillshade**, Z factor `14`, dan centang **Multidirectional**. Satu matahari memberi bayangan yang
+   menyembunyikan sisi lain setiap tebing; beberapa matahari memperlihatkan setiap tebing sekaligus.
+2. **Layer Rendering**: blending mode **Multiply**, opacity `40%`. Relief sekarang menggelapkan warna di bawahnya, dan
+   bagian putih bayangan relief membiarkannya seperti semula.
+3. Letakkan `relief` di atas `infographic_rem` di panel **Layers**.
+
+**Air.** Tambahkan `taritatu_landcover.tif` lagi dan beri nama `water`. **Symbology**: **Paletted/Unique values**,
+**Classify**, lalu hapus semua kelas kecuali `80` dan beri warna `#c3d6de`.
+
+**Sabuk sungai jelas, sisanya memudar.** Alur-alur adalah ceritanya, jadi lahan yang jauh darinya memudar menjadi putih.
+Ini menjaga mata tetap pada sabuk, dan menyisakan dasar putih untuk peta-peta kecil dan teks di sekitarnya.
+
+1. **Processing Toolbox > Vector conversion > Rasterize (vector to raster)**: input layer alur, nilai tetap yang
+   dibakar `1`, satuan ukuran raster **Georeferenced units**, lebar dan tinggi `50`, cakupan `taritatu_river_map`,
+   pre-initialize dengan `0`, tipe data **Byte**. Simpan sebagai `qgis/infographic_lines.tif`.
+2. **Raster analysis > Proximity (raster distance)**: input `infographic_lines`, target pixels `1`, distance units
+   **Georeferenced coordinates**, nodata `-1`. Simpan sebagai `qgis/infographic_distance.tif`. Setiap sel sekarang
+   berisi jaraknya ke alur terdekat, dalam meter.
+3. **Raster analysis > Gaussian blur**: input `infographic_distance`, blur radius `48` piksel. Simpan sebagai
+   `qgis/infographic_belt.tif`. Pengaburan ini menghaluskan tonjolan yang akan dimiliki buffer biasa, jadi tepi sabuk
+   menjadi satu lengkungan yang mulus.
+4. **Symbology**: **Singleband pseudocolor**, interpolasi **Linear**, setiap titik berwarna putih, dengan opacity yang
+   naik perlahan:
+
+   | Nilai (m dari alur) | Warna | Opacity |
+   |---|---|---|
+   | 800 | `#ffffff` | 0% |
+   | 1175 | `#ffffff` | 12% |
+   | 1550 | `#ffffff` | 38% |
+   | 1925 | `#ffffff` | 63% |
+   | 2300 | `#ffffff` | 75% |
+
+   Hilangkan centang **Clip out of range values**, supaya semua yang lebih jauh dari 2.300 m tetap tiga perempat putih.
+5. Letakkan `infographic_belt` di atas `infographic_rem`, `relief`, dan `water`, dan di bawah layer alur. Titik-titik
+   laser dari bagian 4 juga di bawahnya: titik itu ikut memudar bersama lahan.
+
+**Lihat dulu sebelum lanjut.** Perbesar ke seluruh daerah. Di dalam sabuk, dataran harus tampak seperti kertas lembut
+dengan riak, dan jauh dari alur harus memudar hampir putih. Jika sabuknya abu-abu atau gelap, turunkan opacity `relief`.
+
+## 3. Angkat alur dari peta
+
+Alur-alur adalah pusat perhatian halaman. Alur mendapat warna urutan dari Bab 6, tepi putih supaya menonjol dari latar
+apa pun, dan bayangan lembut, supaya tampak terletak di atas peta.
+
+1. Buka properti layer alur. **Symbology**: **Categorized** menurut `steps_back`, **Classify**.
+2. Beri setiap kategori simbol garis dengan dua symbol layer. Yang bawah berwarna putih dan 0,5 mm lebih lebar daripada
+   yang atas; yang atas berwarna:
+
+   | steps_back | Warna | Lebar (mm) |
+   |---|---|---|
+   | 3 | `#6d8f56` | 0,62 |
+   | 2 | `#c4553a` | 0,62 |
+   | 1 | `#e2a24a` | 0,62 |
+   | -1 (urutan tidak diketahui) | `#b9a98a`, pola putus-putus 2,5 dan 1,6 mm | 0,42 |
+   | 0 (sungai sekarang) | `#a9d3dc`, dengan layer ketiga di bawahnya berwarna `#2f6d8c` yang 0,25 mm lebih lebar | 0,85 |
+
+   Garis gelap di bawah sungai sekarang hanya tampak di tepinya, sebagai tebing.
+3. Pilih symbol layer putih, centang **Draw effects** dan sunting efeknya: tambahkan **Drop Shadow** dengan offset `0`,
+   blur `4`, dan opacity `35%`. Tanpa offset, bayangan menjadi lingkaran gelap yang lembut di sekeliling garis.
+4. Di **Layer Rendering**, centang **Control feature rendering order** dan urutkan menurut
+   `if("steps_back" = -1, 9, "steps_back")`, menurun. Alur tertua digambar lebih dulu, sungai sekarang terakhir, jadi
+   garis yang lebih muda selalu terletak di atas, seperti di Bab 6.
+
+**Nama.** Di **Labels**, pilih **Rule-based Labeling** dan tambahkan dua aturan.
+
+Aturan pertama, dengan filter `"steps_back" = 0`, menamai sungai sekarang. Nilainya teks 'Sungai Taritatu sekarang',
+dalam Georgia miring, 9 pt, berwarna `#2f6d8c`, dengan buffer putih 0,9 mm. Di **Placement**, pilih **Parallel**, di atas
+garis, berjarak 1,4 mm; di **Line Anchor Settings**, atur jangkarnya pada 70,5% sepanjang garis, jadikan
+**Strict**, biarkan teks berawal di sana (**Start of Text**), dan ukur di sepanjang **seluruh garis**, karena sungai
+itu keluar dari halaman. Nama itu lalu duduk di satu kelokan yang tenang, bukan di mana saja QGIS menemukan ruang.
+
+Aturan kedua, dengan filter `"steps_back" <> 0`, melabeli alur-alur lama dengan field `name`. Pakai Georgia, tebal
+miring, 8 pt, dengan buffer putih 0,9 mm. Di **Data defined** override untuk warna, masukkan ekspresi yang memberi setiap
+nama warna alurnya:
+
+```
+CASE WHEN "steps_back" = 1 THEN '#e2a24a' WHEN "steps_back" = 2 THEN '#c4553a'
+     WHEN "steps_back" = 3 THEN '#6d8f56' ELSE '#77726b' END
+```
+
+Perbesar nama J, I, H, dan R dengan ukuran data defined `if("name" IN ('J', 'I', 'H', 'R'), 9.5, 7.5)`: inilah
+alur-alur yang dibicarakan catatan.
+
+## 4. Letakkan laser di peta
+
+Pada gaya bebas, pemeriksaan dari Bab 8 bukan grafik di sudut: setiap titik laser adalah titik di peta, diwarnai menurut
+seberapa jauh peta meleset darinya. Pembaca langsung melihat di mana peta baik dan di mana tidak.
+
+1. Jalankan **Vector table > Field calculator** pada `taritatu_laser.fgb`. Field name `miss`, tipe **Decimal (double)**,
+   length `20`, precision `6`, dan rumus `raster_value('taritatu_dtm', 1, $geometry) - "ground_m"`: peta dikurangi
+   laser. Pertahankan presisi yang tinggi. Presisi 2 membulatkan 0,996 menjadi 1,00, dan bagian yang cocok dalam 1 m
+   turun.
+2. Jalankan lagi pada hasilnya: field `dry`, tipe **Integer**, rumus
+   `raster_value('taritatu_landcover', 1, $geometry) <> 80 AND raster_value('taritatu_dtm', 1, $geometry) < 80 AND raster_value('taritatu_gedtm', 1, $geometry) IS NOT NULL AND raster_value('taritatu_copdem', 1, $geometry) IS NOT NULL`.
+   Inilah titik-titik yang dipakai Bab 8: di daratan, di dataran, dengan ketinggian di ketiga model.
+3. Simpan hasilnya dengan **Save vector features to file** ke GeoPackage, misalnya `qgis/infographic.gpkg`, layer
+   `laser`. Klik kanan layer-nya, **Filter...**, dan masukkan `"dry" = 1`.
+4. **Symbology**: **Graduated** pada `miss`, dengan lima kelas yang dibuat sendiri dan titik kecil tanpa garis tepi:
+
+   | Dari | Sampai | Warna | Artinya |
+   |---|---|---|---|
+   | -99 | -2 | `#2c7bb6` | peta lebih dari 2 m lebih rendah |
+   | -2 | -1 | `#8fbfdc` | 1 sampai 2 m lebih rendah |
+   | -1 | 1 | `#b0aaa0` | dalam 1 m (titik 0,5 mm, sisanya 0,65 mm) |
+   | 1 | 2 | `#f0a868` | 1 sampai 2 m lebih tinggi |
+   | 2 | 99 | `#d7601e` | lebih dari 2 m lebih tinggi |
+
+**Lihat dulu sebelum lanjut.** Buka tabel atributnya: tersisa 5.620 titik setelah filter. Titik abu-abu harus menjadi
+warna yang paling sering muncul di sepanjang lintasan (ledger L50).
+
+## 5. Halaman
+
+1. **Project > New Print Layout**, beri nama `Old River Channels`. Klik kanan halaman, **Page Properties**: ukuran **A3**,
+   orientasi **Landscape**.
+2. Dari menu **Add Item**, tambahkan **Map** di mana saja. Di **Item Properties > Position and Size**, isi X `0`, Y `0`,
+   lebar `420`, tinggi `297` mm: peta memenuhi lembar.
+3. Matikan **Frame**-nya. Atur **Background**-nya menjadi `#f3f0ea`, warna lahan tinggi di peta sungai, supaya daerah
+   kosong yang tersisa di perbukitan tampak seperti lahan tinggi, bukan lubang.
+4. Atur skalanya sekitar `90000` dan geser isinya (**Move Item Content**) sampai sungai mengalir dari sudut kiri atas ke
+   sudut kanan bawah. Pada skala ini seluruh lebar daerah muat di halaman (ledger L50).
+5. Centang **Lock layers**, supaya peta tetap memakai layer-layer ini ketika Anda mengubah jendela utama.
+
+**Pudar ke putih.** Tambahkan **Shape**, **Rectangle**, juga di `0`, `0`, `420`, `297`. Beri **Shapeburst Fill** dengan
+dua warna: putih, dan putih dengan opacity 0. Hilangkan centang **Shade whole shape**, pilih **Set distance** dan isi
+`30` mm, lalu atur blur menjadi `10`. Peta sekarang memudar menjadi putih di keempat tepinya, tanpa bingkai.
+
+**Tiga awan di bawah teks.** Teks akan berdiri di atas peta di tiga tempat: kelompok judul di kanan atas, dataran yang
+diluruskan di bawahnya, dan profil di kiri bawah. Di bawah masing-masing, tambahkan **Shape**, **Ellipse**, dengan
+**Gradient Fill**: tipe **Radial**, putih dengan opacity 82% di tengah sampai transparan penuh di tepi. Awan judul: X
+`220`, Y `-40`, lebar `230`, tinggi `170`. Awan dataran yang diluruskan: X `190`, Y `66`, lebar `250`, tinggi `80`,
+dengan 85%. Awan profil: X `-60`, Y `205`, lebar `270`, tinggi `125`. Awan-awan itu sengaja keluar dari halaman: hanya sisi
+lembutnya yang tampak.
+
+**Lihat dulu sebelum lanjut.** Halaman harus terang, dengan sabuk sungai yang kuat di tengah dan kanan atas serta kiri
+bawah yang cukup pucat untuk ditulisi. Jika awan memperlihatkan tepi, perbesar ukurannya, jangan pertebal warnanya.
+
+## 6. Kelompok judul
+
+Semua teks yang tidak tentang satu tempat di peta masuk ke satu kelompok, di kanan atas, rata kanan pada satu garis 63 mm
+dari tepi kanan halaman. Sisakan 42 mm terakhir untuk peta lokasi, logo, dan sumber.
+
+1. **Prajudul**: **Label** "Sungai Taritatu, Papua", Century Gothic tebal, 15 pt, berwarna `#4a4640`.
+2. **Judul**: "Alur Sungai Lama", Century Gothic tebal, 40 pt, berwarna `#2e2b28`.
+3. **Subjudul**: "Dibaca dari data elevasi terbuka dan diperiksa dari antariksa", Century Gothic tebal, 11 pt, abu-abu
+   muda `#a7a29a`.
+4. **Hasil dalam satu baris**, abu-abu, 8,5 pt. Daripada mengetik angkanya, biarkan QGIS menghitungnya dari layer,
+   supaya baris itu tetap benar jika Anda mengubah filternya:
+
+   ```
+   [% format_number(aggregate('laser', 'count', "miss"), 0, 'id') %] ketinggian laser dari ICESat-2: [% round(100 * aggregate('laser', 'count', "miss", filter:=abs("miss") < 1) / aggregate('laser', 'count', "miss")) %]% cocok dengan peta dalam 1 m
+   ```
+
+   Hasilnya harus berbunyi: 5.620 ketinggian laser dari ICESat-2: 51% cocok dengan peta dalam 1 m. Argumen `'id'`
+   membuat QGIS menulis angka ribuan dengan titik.
+5. **Legenda sebagai satu baris.** Daripada kotak legenda, gambar lima garis lengkung pendek dengan item **Polyline**,
+   masing-masing dengan simbol satu kategori dari bagian 3: sungai sekarang, lalu satu, dua, dan tiga langkah mundur,
+   sedikit naik turun seperti anak tangga. Tulis "Sekarang" di ujung kiri dan "tiga langkah mundur" di kanan. Di bawah
+   baris itu, dari kiri: huruf *A*, *F*, dan *J* dalam Georgia tebal miring, berwarna satu, dua, dan tiga langkah
+   mundur, dengan "24 alur lama, A sampai X", karena huruf di peta menamai alur-alur itu dan catatan memakainya;
+   lingkaran gelap kecil untuk "ujung", lingkaran yang menandai ujung-ujung di peta; dan garis putus-putus pendek untuk
+   "urutan tidak diketahui".
+6. **Titik laser sebagai grafik.** Lima warna titik laser lebih jelas sebagai grafik batang kecil: berapa banyak titik
+   yang meleset dari peta, dan seberapa jauh. Tambahkan item **Chart** di X `293`, Y `73`, 64 kali 9 mm, dan pilih
+   **Bar Chart**.
+   - Source layer `laser`, dengan fitur diurutkan menurut `"miss"`, naik.
+   - Satu seri: X `to_string(floor("miss" * 2) / 2)`, Y `1`, filter `abs("miss") < 5`. Setiap titik menambah 1 pada
+     batang langkah setengah meternya, jadi setiap batang menghitung titiknya, dari -5 m di kiri sampai +5 m di kanan.
+   - Di **Bar Chart Plot Options**: **X Axis**, **Axis type** **Categorical**; **Minimum Y axis** `0`; tanpa garis grid,
+     tanpa label, tanpa bingkai, dan tanpa latar.
+   - Beri batang warna titiknya: di simbol seri itu, warna isi data defined dengan
+     `CASE WHEN to_real(@chart_category) < -2 THEN '#2c7bb6' WHEN to_real(@chart_category) < -1 THEN '#8fbfdc' WHEN to_real(@chart_category) < 1 THEN '#b0aaa0' WHEN to_real(@chart_category) < 2 THEN '#f0a868' ELSE '#d7601e' END`.
+     `@chart_category` adalah langkah batang yang sedang digambar.
+
+   Di bawah batang, garis abu-abu tipis, "peta lebih rendah" berwarna biru di kiri, "0" di tengah, dan "peta lebih
+   tinggi" berwarna jingga di kanan. Di kiri grafik, rata kanan: "Ketinggian laser, titik-titik di peta: peta dikurangi
+   laser, -5 sampai +5 m".
+7. **Peta lokasi.** Tambahkan peta dunia bawaan QGIS (`world_map.gpkg`, layer `countries`, di folder `resources/data`
+   QGIS) dan beri simbol **Rule-based**: `"ISO_A3" = 'IDN'` berwarna `#9c978f`, sisanya `#d3cfc8`, tanpa garis tepi.
+   Tambahkan item **Map** kedua, 42 kali 24 mm, di sudut kanan atas, hanya dengan layer ini, tanpa bingkai dan tanpa
+   latar, memperlihatkan bujur 130,5 sampai 151 BT dan lintang 11 sampai 0,3 LS. Letakkan kotak putih kecil dengan garis
+   tepi gelap yang tipis di Sungai Taritatu, dan tulisan "daerah peta" di atasnya. Tulis "Indonesia" dan "Papua Nugini"
+   dalam abu-abu 5 pt di bagian pulau masing-masing.
+8. **Logo dan sumber.** Tambahkan logo organisasi Anda dengan item **Picture** di bawah peta lokasi, dan di bawahnya tiga
+   baris pendek 6 pt berwarna abu-abu: nama karya, tempat menemukannya, dan tanggalnya. Di bawahnya, siapa pembuatnya:
+   "Dibuat dengan ♥ oleh" dan nama Anda, lalu "untuk" dan organisasi Anda. Supaya hanya hatinya yang merah, tulis
+   dalam satu label `Dibuat dengan <span style="color:#d62f2f">♥</span> oleh Benny Istanto<br>untuk OSGeo Indonesia`
+   dan, di pengaturan huruf label itu, centang **Allow HTML formatting**.
+
+## 7. Dataran yang diluruskan
+
+Pertanyaan kedua Bab 13 adalah "apa yang diperlihatkan lahan?". Peta menjawabnya dengan alur-alur; pita dari Bab 7
+menjawabnya dengan sabuk yang diisi alur-alur itu. Di halaman gaya bebas pita ini berada di bawah kelompok judul, sebagai
+peta kedua yang kecil.
+
+Pada satu skala, pita sepanjang 44 km dan selebar 12 km ini memerlukan panel setinggi 41 mm, dan akan menjulur ke bawah
+sampai alur X. Jadi pita ini dipadatkan melintang: setiap y dikalikan 0,519, sehingga 6 km ke setiap sisi garis tengah
+muat dalam 26 mm. Halaman menyebutkannya: "6 km ke setiap sisi".
+
+1. **Padatkan garis dan air.** Untuk setiap layer dari ketiga layer `output/taritatu_straight.gpkg` (`water`,
+   `channels`, dan `belt`), jalankan **Vector geometry > Affine transform** dengan skala (y) `0.519` dan skala lainnya
+   `1`. Simpan sebagai layer di `qgis/infographic_straight.gpkg`, dengan nama yang sama.
+2. **Padatkan ketinggiannya.** Jalankan **Raster conversion > Translate (convert format)** pada
+   `output/taritatu_straight.tif`, dengan parameter baris perintah tambahan `-a_ullr -10 3639 44070 -3639`: koordinat
+   sudut yang baru, yaitu y sudut lama (7010 dan -7010) dikali 0,519. Simpan sebagai `qgis/infographic_straight.tif`.
+3. Tambahkan `infographic_straight.tif` dua kali: beri nama yang satu `straight river map` dan beri warna pucat dari
+   bagian 2, dan beri nama yang lain `straight relief` dan beri bayangan relief dari bagian 2 dengan `30%`, karena
+   setelah dipadatkan lerengnya tampak lebih curam. Pita ini punya ketinggiannya sendiri terhadap tebing, jadi gaya yang
+   sama berlaku padanya.
+4. Tambahkan ketiga layer yang sudah dipadatkan: `water` berwarna `#c3d6de` tanpa garis tepi; `channels` dengan gaya
+   layer alur (klik kanan layer alur, **Styles > Copy Style**, lalu **Paste Style** pada layer ini), dengan setiap lebar
+   sekitar 0,6 dari lebar di peta utama, karena pitanya lebih kecil; dan `belt`, dua garis putus-putus gelap, 0,25 mm,
+   putus 2,4 dan celah 1,6 mm, dengan opacity 75%.
+5. Di tata letak, tambahkan item **Map** di X `222`, Y `98`, 184 kali 26 mm, hanya dengan kelima layer ini (**Lock
+   layers**), tanpa bingkai dan tanpa latar. Cakupannya x 0 sampai 44.080 dan y -3.114 sampai 3.114: seluruh panjang
+   garis tengah, dan 6 km ke setiap sisi, dipadatkan.
+6. **Tepi lembut, dari dalam.** Jangan mengecat putih di atas tepinya: di mana pun halaman di bawah pita tidak putih
+   murni, tepi putih tampak sebagai kotak. Biarkan pita itu sendiri yang memudar. Jalankan **Vector creation > Create
+   layer from extent** dengan cakupan `0,44080,-3114,3114` dan simpan sebagai layer `fade` di
+   `qgis/infographic_straight.gpkg`. Beri **Shapeburst Fill** dari hitam dengan opacity 0 di tepi sampai hitam penuh,
+   dengan **Set distance** `4` mm dan blur `3`, dan di **Layer Rendering** blending mode **Mask Below**. Letakkan di
+   atas kelima layer pita dan tambahkan ke peta pita. Setiap layer di bawahnya sekarang hanya menyisakan dirinya sebanyak
+   persegi panjang itu padat: pita memudar ke apa pun yang ada di bawahnya.
+7. Di atasnya, judul tebal "Dataran yang diluruskan" dan satu baris dalam Georgia: "44 km sabuk sungai dibentangkan
+   lurus, barat di kiri. Putus-putus: 9 dari 10 titik alur lama terletak dalam 4,7 km dari garis tengah." Tulis "utara"
+   dan "selatan" di ujung kanan, dan di bawah pita satuannya: "0 sampai 44 km di sepanjang garis tengah, barat ke timur;
+   6 km ke setiap sisi".
+
+Pita ini bukan tempat di Bumi: x-nya adalah meter di sepanjang garis tengah dan y-nya meter di utara garis itu,
+dipadatkan. Pita ini
+membawa sistem koordinat peta hanya supaya QGIS membukanya tanpa bertanya. Jauhkan dari peta utama.
+
+**Lihat dulu sebelum lanjut.** Sungai sekarang harus berkelok di sepanjang tengah pita, alur-alur lama harus mengisi
+ruang yang dilalui kelokannya, dan hampir semuanya harus terletak di antara kedua garis putus-putus (ledger L50).
+Ruang putih harus memisahkan pita dari alur X di bawahnya, dan tepinya harus melebur ke halaman, tanpa kotak pucat.
+
+## 8. Profil
+
+Pertanyaan pertama Bab 13 adalah "mengapa tanah, bukan pohon?". Jawabannya adalah profil dari Bab 2, dan pada gaya bebas
+profil itu berada di kiri bawah, di samping garis di peta yang diperlihatkannya.
+
+1. **Garisnya.** Gambar garis profil Bab 2 di layer garis baru, 14,6 km di atas tepi bawah peta, dari 6,4 sampai 18,2 km
+   dari tepi kirinya (ledger L13), atau muat layer `profile_line` dari `qgis/infographic.gpkg`. Beri gaya garis
+   putus-putus gelap, 0,3 mm, dengan putus 3 dan celah 2 mm. Tambahkan symbol layer **Marker Line** padanya, **On first
+   vertex** dan **On last vertex**, dengan simple marker berbentuk "line", 4 mm, supaya batang pendek menandai setiap
+   ujung.
+2. **Layernya.** Di properti `taritatu_dsm` dan `taritatu_dtm`, buka **Elevation** dan pilih **Represents Elevation
+   Surface**. Pada tampilan profil, pilih **Fill Below**: hijau `#9dbb7f` untuk permukaan dan cokelat `#c9a27e` untuk
+   tanah.
+3. **Profil di jendela utama.** Buka **View > Elevation Profile**, pakai **Capture Curve From Feature** dan klik garis
+   profil. Periksa bahwa kedua layer dicentang, permukaan di bawah tanah dalam daftar, supaya tanah digambar di atas
+   pohon.
+4. **Profil di halaman.** Di tata letak, tambahkan item **Elevation Profile** di X `14`, Y `236`, 150 kali 30 mm. Di
+   propertinya, pakai **Copy From Profile** untuk mengambil kurva dan layer dari jendela langkah 3. Atur satuan jarak
+   menjadi kilometer, sumbu jarak dari 0 sampai 11,8 dengan label setiap 2, sumbu ketinggian dari 40 sampai 85 m dengan
+   label setiap 10, huruf abu-abu 6,5 pt, garis grid tipis mendatar, dan tanpa bingkai atau latar grafik.
+5. Di atasnya, judul tebal "Pucuk hutan dan tanah di sepanjang garis putus-putus" dan satu baris dalam Georgia: "Peta
+   memakai tanah: alur sedalam satu atau dua meter tersembunyi di bawah pohon." Di bawahnya, satuannya dalam abu-abu.
+6. Namai warnanya di dalam grafik: "pucuk hutan" tebal berwarna hijau `#56743e` di atas hijau, dan "tanah" tebal
+   berwarna cokelat `#7b5634` di atas cokelat, keduanya dengan buffer putih. Di tempat hutan berdiri paling tinggi, pada
+   6,0 km, gambar batang tipis dari tanah ke pucuk hutan dengan item **Polyline**, dan tulis "30 m" di sampingnya dalam
+   Georgia tebal. Di bawah setiap celah, tempat garis melintasi air, gambar batang biru pendek `#2f6d8c`, 0,8 mm, di
+   sepanjang dasar grafik.
+
+**Lihat dulu sebelum lanjut.** Warna hijau harus berdiri sampai sekitar 30 m di atas cokelat di titik tertingginya
+(ledger L13), dan celah-celah di profil harus jatuh di tempat garis melintasi air.
+
+## 9. Skala, utara, dan sumber, lalu ekspor
+
+1. **Scale bar**: gaya **Line Ticks Up**, 5 segmen masing-masing 1 km, satuan km, garis abu-abu 0,2 mm dan label 6,5 pt,
+   di kiri bawah di bawah profil. Sisakan ruang yang jelas antara profil dan skala.
+2. **Panah utara**: item **Picture** dengan panah utara bawaan, terhubung ke peta utama, sekitar 6 kali 8 mm: lebih kecil
+   dari ibu jari. Di sampingnya, abu-abu 6 pt: "Sekitar 1:90.000 pada A3" dan "UTM zona 54S (WGS 84)".
+3. **Sumber**: satu baris di sepanjang tepi bawah, abu-abu 6 pt: data ketinggian (dengan kredit yang diminta GEM-15,
+   ledger L1), data laser, data air, bahwa alur-alur itu satu contoh tafsiran, tidak diperiksa di lapangan, dan bahwa
+   celah kecil pada data ketinggian diisi dari sel di sekitarnya, hanya untuk tampilan.
+4. **Layout > Export as SVG...** Hilangkan centang ekspor layer sebagai grup, dan biarkan resolusinya 200 dpi. Inilah
+   file yang Anda selesaikan di Inkscape. Ekspor juga PNG untuk melihat seluruh halaman.
+
+![Tata letak QGIS sebelum diselesaikan di Inkscape.](images/14-qgis-layout.png){fig-alt="Halaman peta A3 tanpa bingkai. Sungai Taritatu yang berkelok mengalir dari kiri atas ke kanan bawah dalam biru pucat, dengan alur-alur lama berwarna jingga, merah, dan hijau, masing-masing bertepi putih dan berbayangan lembut, serta huruf-hurufnya dalam warna yang sama. Di sepanjang sabuk sungai dataran berwarna hijau keabuan pucat dengan relief lembut dan titik-titik laser berwarna berbaris dari utara ke selatan; jauh dari alur lahan memudar hampir putih, dan halaman memudar menjadi putih di tepinya. Kanan atas: Sungai Taritatu, Papua, judul besar Alur Sungai Lama, subjudul abu-abu, hasil laser dalam satu baris, legenda berupa garis lengkung pendek, tiga huruf berwarna, lingkaran, dan grafik batang kecil selisih laser berwarna biru, abu-abu, dan jingga, peta kecil Pulau Papua berwarna abu-abu, dan logo OSGeo Indonesia. Di bawah kelompok judul, di atas dasar putih dan jauh di atas alur X, pita pucat panjang berisi dataran yang diluruskan dengan tepi lembut, dengan sungai sekarang berkelok di tengahnya di antara dua garis putus-putus. Di sepanjang sungai, namanya dalam huruf miring biru. Kiri bawah: profil hijau dan cokelat pohon di atas tanah dengan tanda 30 m dan batang biru di bawah celah-celahnya, skala, panah utara, dan satu baris sumber data."}
+
+**Lihat dulu sebelum lanjut.** Lihat halaman dari jarak dua meter. Sungai dan alur-alur lamanya harus menjadi hal pertama
+yang Anda lihat, judul yang kedua. Jika titik-titik laser yang lebih dulu menarik mata, perkecil ukurannya.
+
+## 10. Selesaikan di Inkscape
+
+Catatan adalah suara halaman: empat kalimat pendek di samping bentang alam yang dibicarakannya, masing-masing dengan
+panah melengkung kecil. Anda bisa menambahkannya di QGIS, tetapi panah melengkung yang berawal dari sisi teks yang
+menghadap bentang alamnya jauh lebih mudah digambar secara manual.
+
+1. Buka SVG di Inkscape. Buka **Layer > Layers and Objects** dan tambahkan layer baru `Notes` di paling atas. Gambar
+   hanya di layer itu, supaya peta di bawahnya tidak bergeser.
+2. Untuk setiap catatan, tulis teksnya dengan alat **Text** dalam Georgia, sekitar 8,4 pt, dan buat frasa kuncinya
+   **tebal**. Lalu gambar persegi panjang putih yang sedikit lebih besar daripada teksnya, dengan opacity 85%, dan
+   letakkan di bawah teks dengan **Object > Lower**.
+3. Gambar panahnya dengan alat **Pen**: klik di sisi catatan yang menghadap bentang alamnya, lalu klik dan seret di dekat
+   bentang alam itu untuk sedikit membengkokkan garisnya. Beri garis abu-abu 0,25 mm dan kepala panah di ujungnya, di
+   **Object > Fill and Stroke > Stroke style > Markers**. Hentikan panah sekitar 2,5 mm sebelum bentang alamnya, supaya
+   tidak menutupi apa yang ditunjuknya.
+4. Keempat catatan:
+
+   | Catatan | Menunjuk ke | Letak |
+   |---|---|---|
+   | Baca umur dari ujungnya. **J berhenti di I**, I berhenti di H, H di sungai sekarang: J **tiga langkah** lebih tua daripada sungai. | ujung J di I | kiri kelokan, setinggi tengah |
+   | Kelokan lama R terpotong dan **kini menjadi danau**. | tengah R | kanan R |
+   | Sungai ini telah berpindah: satu alur lama berjarak **9,0 km** dari tengah dataran. | alur X | tepi kanan, setinggi tengah |
+   | Di sini hutan berdiri **30 m** di atas tanah. | garis putus-putus, di tempat selisihnya terbesar | kiri, di atas garis |
+
+   Angka 9,0 km adalah alur lama yang paling jauh dari garis tengah Bab 7, dan 30 m adalah selisih terbesar di garis
+   profil (ledger L13 dan L50).
+5. Gambar lingkaran gelap kecil, sekitar 2,3 mm, di sekeliling tiga ujung yang memberi urutan: J di I, I di H, H di
+   sungai sekarang. Catatan pertama menjelaskannya.
+6. **File > Save a Copy...** sebagai PDF untuk percetakan, dan ekspor PNG dengan **File > Export** untuk dibagikan di
+   layar.
+
+![Halaman gaya bebas yang sudah selesai, dengan catatan yang ditambahkan di Inkscape.](images/14-finished.png){fig-alt="Halaman peta A3 yang sama, dengan kelompok judul, grafik batang selisih laser, dan pita dataran yang diluruskan, sekarang dengan empat catatan pendek di atas kotak putih, dalam huruf berkait dengan frasa kunci tebal, masing-masing dengan panah melengkung abu-abu yang tipis: satu di kiri menjelaskan bahwa J berhenti di I, I di H, dan H di sungai sekarang, dengan lingkaran gelap kecil di ketiga ujung itu; satu menyebutkan bahwa kelokan lama R kini menjadi danau; satu di kanan menyebutkan bahwa sebuah alur lama berjarak 9,0 km dari tengah dataran; satu di kiri menunjuk garis profil putus-putus di tempat hutan berdiri 30 m di atas tanah."}
+
+**Lihat dulu sebelum lanjut.** Berikan halaman ini selama satu menit kepada orang yang belum pernah melihat tutorialnya.
+Tanyakan isinya, dan alur mana yang paling tua di antara J, I, dan H. Jika mereka bisa menjawab keduanya, halaman itu
+berhasil.
+
+## 11. Keterbatasan
+
+- **Lubang yang ditutup adalah hasil perkiraan.** Fill NoData menebak ketinggian di tempat yang tidak punya data, untuk tampilan
+  halaman. Jangan mengukur pada `infographic_rem` atau `infographic_ground`.
+- **Lahan yang memudar tetap ada.** Sabuk digambar dari alur-alur yang ditelusuri: lahan yang lebih dari sekitar 2 km
+  dari alur mana pun tampak samar, bukan karena tidak penting, tetapi karena halaman ini tentang sabuk itu.
+- **Pita itu dipadatkan.** Melintang, skalanya sekitar separuh skala di sepanjang sungai. Baca jarak melintang dari
+  garis putus-putus dan "6 km ke setiap sisi", jangan dengan penggaris.
+- **Relief bukan ketinggian.** Di atas 90 m layer relief dilengkungkan menuju 110 m. Layer itu hanya membentuk bayangan.
+- **Grafik tidak memuat selisih yang jauh.** Grafik menghitung 5.275 titik yang berada dalam 5 m dari peta; 345 dari 5.620
+  meleset lebih jauh (ledger L50). Bagian yang cocok dalam 1 m di baris judul memakai seluruh 5.620 titik.
+- **SVG-nya sebagian berupa gambar.** QGIS menulis raster, bayangan relief, dan bayangan garis sebagai gambar di dalam
+  SVG. Anda bisa memindahkan catatan di Inkscape, tetapi tidak bisa mengubah gaya peta: kembalilah ke QGIS untuk itu.
+- **Catatan tidak ikut berubah dengan data.** Angka di judul tata letak berasal dari layer laser, tetapi angka di catatan
+  Inkscape diketik. Jika Anda mengubah alurnya, jalankan lagi `qgis/finish_infographic.py`, atau periksa setiap catatan.
+- **Satu tafsiran alur.** Halaman ini memperlihatkan contoh penelusuran Bab 6. Baris sumber menyebutkannya; pertahankan
+  baris itu.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Kotak abu-abu atau putih di peta | Lubangnya belum ditutup, atau relief memakai tanah yang asli | Pakai `infographic_rem` dan relief yang dibuat dari `infographic_ground` (bagian 1) |
+| Fill NoData membiarkan kotak di peta sungai Anda sendiri | Lubangnya disimpan sebagai NaN, yang tidak dibaca GDAL sebagai no data | Pakai `sample-data/taritatu_river_map.tif`, yang lubangnya -9999, atau simpan peta Anda dengan -9999 di lubangnya |
+| Goresan di perbukitan | Maximum distance Fill NoData terlalu besar | Pakai 50 piksel (bagian 1) |
+| Sudut barat daya gelap, atau ada garis di sepanjang kaki bukit | Relief dibuat dari tanah apa adanya, atau dipotong rata pada 90 m | Buat `relief` dengan ekspresi Raster Calculator di bagian 2 |
+| Satu batang per titik, atau batang tidak berurutan | X seri adalah nilai selisih itu sendiri, atau fitur tidak diurutkan | X `to_string(floor("miss" * 2) / 2)`, diurutkan menurut `"miss"` (bagian 6) |
+| Peta pita kosong | File pita belum ada | Jalankan notebook Bab 7 sampai akhir bagian 4 |
+| Kotak pucat di sekeliling pita | Warna putih dicat di atas tepinya | Pudarkan pita itu sendiri dengan persegi panjang dalam mode **Mask Below** (bagian 7) |
+| Seluruh pita menghilang | Persegi panjang pemudar tidak di paling atas, tidak termasuk layer pita, atau isinya hitam padat sampai ke tepi | Letakkan `fade` paling atas di layer pita, dengan shapeburst dari opacity 0 di tepi |
+| Nama sungai berdiri di kelokan yang salah | Jangkar diukur di sepanjang bagian sungai yang tampak | Di **Line Anchor Settings**, ukur di sepanjang seluruh garis, dan mulai teksnya di jangkar |
+| Bagian yang cocok dalam 1 m kurang dari 51% | Field `miss` dibulatkan | Buat lagi dengan precision 6 (bagian 4) |
+| Profil hanya memperlihatkan hijau | Permukaan digambar di atas tanah | Letakkan permukaan lebih dulu dalam daftar layer, supaya tanah digambar di atasnya |
+| Pudarnya bertepi tajam | **Shade whole shape** dicentang | Hilangkan centangnya, dan atur jaraknya menjadi 30 mm |
+| Inkscape lambat membuka SVG | SVG memuat gambar besar 200 dpi | Tunggu; atau ekspor dengan resolusi lebih rendah selama mencoba catatan, dan 200 dpi untuk halaman akhir |
+
+## Selanjutnya
+
+[Bab 15: Infografis akademik dengan Python](15-academic-infographic-python.ipynb) menceritakan kisah yang sama di atas
+grid, dengan tiga grafik, dan menghitung setiap angka dalam teksnya dari data.

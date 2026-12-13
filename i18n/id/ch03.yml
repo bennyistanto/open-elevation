@@ -1,0 +1,264 @@
+# Bab 3, edisi Bahasa Indonesia. Build: python tools/i18n.py build 3
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch03.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 3
+source: en/03-download-data.ipynb
+code:
+  "os.environ[\"GDAL_DISABLE_READDIR_ON_OPEN\"] = \"EMPTY_DIR\"       # do not look for other files next to the online one": "os.environ[\"GDAL_DISABLE_READDIR_ON_OPEN\"] = \"EMPTY_DIR\"       # jangan cari file lain di samping file di internet itu"
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Folder utama repositori, baik notebook dijalankan dari en/, id/, maupun dari folder utama"
+  "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")                # colours, fonts and margins of our maps": "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")                # warna, huruf, dan tepi peta kami"
+  "    \"\"\"Clip GEM-15 ground height to a box in degrees. The box must lie inside one square.\"\"\"": "    \"\"\"Potong ketinggian tanah GEM-15 dengan batas dalam derajat. Batasnya harus berada di dalam satu kotak.\"\"\""
+  "    assert corner.tile == tiles.cx[east:east, north:north].iloc[0].tile, \"the box touches two squares: make it smaller\"": "    assert corner.tile == tiles.cx[east:east, north:north].iloc[0].tile, \"batasnya menyentuh dua kotak: perkecil\""
+  "    print(f\"square {corner.tile}, {corner.gem15_land}% of its land has a height; \"": "    print(f\"kotak {corner.tile}, {corner.gem15_land}% daratannya punya ketinggian; \""
+  "          f\"{height.shape[1]} x {height.shape[0]} cells, {np.isnan(height).mean():.0%} empty\")": "          f\"{height.shape[1]} x {height.shape[0]} sel, {np.isnan(height).mean():.0%} kosong\")"
+  "#| fig-alt: \"Ground height of the Barito plain at Buntok, from 4 m in green to above 20 m in brown. The river and its old loops are empty, and a red line follows the river.\"": "#| fig-alt: \"Ketinggian tanah dataran Barito di Buntok, dari 4 m berwarna hijau sampai di atas 20 m berwarna cokelat. Sungai dan kelokan lamanya kosong, dan garis merah mengikuti sungai.\""
+  "ax.set(xlim=edges[:2], ylim=edges[2:], title=\"Ground height, and today's river in red\")": "ax.set(xlim=edges[:2], ylim=edges[2:], title=\"Ketinggian tanah, dan sungai sekarang dalam warna merah\")"
+  "heading = fig.suptitle(\"The Barito at Buntok\", ha=\"left\", fontfamily=[\"Georgia\", \"DejaVu Serif\"])": "heading = fig.suptitle(\"Barito di Buntok\", ha=\"left\", fontfamily=[\"Georgia\", \"DejaVu Serif\"])"
+  "bar.set_label(\"Metres above sea level. White: no data, mostly water. Map edges in km.\\n\"": "bar.set_label(\"Meter di atas muka laut. Putih: tidak ada data, kebanyakan air. Tepi peta dalam km.\\n\""
+  "fig.canvas.draw()                                              # then put title and bar in line with the map": "fig.canvas.draw()                                              # lalu sejajarkan judul dan skala warna dengan peta"
+  "BARITO = (114.70, -1.93, 114.93, -1.67)                        # west, south, east, north in degrees": "BARITO = (114.70, -1.93, 114.93, -1.67)                        # barat, selatan, timur, utara dalam derajat"
+  "                                    modifier=planetary_computer.sign_inplace)   # adds a short-lived key to every address": "                                    modifier=planetary_computer.sign_inplace)   # menambahkan kunci berumur pendek ke setiap alamat"
+  "print(\"found:\", [item.id for item in found])": "print(\"ditemukan:\", [item.id for item in found])"
+  "    \"\"\"Read only the part of an online file that lies inside a box in degrees.\"\"\"": "    \"\"\"Baca hanya bagian file online yang ada di dalam kotak dalam derajat.\"\"\""
+  "from_list = read_box(tiles.cx[114.8:114.8, -1.8:-1.8].iloc[0].copernicus, BARITO)   # the address in our list of squares": "from_list = read_box(tiles.cx[114.8:114.8, -1.8:-1.8].iloc[0].copernicus, BARITO)   # alamat di daftar kotak kami"
+  "print(f\"{from_stac.shape[0]} x {from_stac.shape[1]} cells; largest difference between the two copies: \"": "print(f\"{from_stac.shape[0]} x {from_stac.shape[1]} sel; selisih terbesar antara kedua salinan: \""
+  "assert abs(height.shape[0] - 1920) <= 2 and abs(height.shape[1] - 1710) <= 2, \"the map has an unexpected size\"": "assert abs(height.shape[0] - 1920) <= 2 and abs(height.shape[1] - 1710) <= 2, \"ukuran peta tidak sesuai harapan\""
+  "assert np.isnan(height).mean() < 0.10, \"too much of the map is empty\"": "assert np.isnan(height).mean() < 0.10, \"terlalu banyak bagian peta yang kosong\""
+  "    print(f\"your QGIS map: largest difference {np.nanmax(np.abs(a - b)):.3f} m\")": "    print(f\"peta QGIS Anda: selisih terbesar {np.nanmax(np.abs(a - b)):.3f} m\")"
+  "print(\"checkpoint passed\")": "print(\"checkpoint lolos\")"
+cells:
+  - n: 0
+    en: "b5ac273b2907"
+    id: |-
+      ---
+      title: "Bab 3: Mengunduh data elevasi"
+      glance:
+        build: "peta sungai dari sungai yang belum kami siapkan: Barito di Buntok, atau sungai di dekat Anda"
+        needs: "QGIS 4.4, repositori ini yang sudah diunduh, dan sambungan internet. Python opsional"
+        time: "sekitar 30 menit"
+        level: "pemula; tidak perlu kode"
+      ---
+  - n: 1
+    en: "4ef3d075ae1c"
+    id: |-
+      # Bab 3: Mengunduh data elevasi
+
+      Bab-bab lain memakai file kecil yang sudah kami siapkan. Dalam bab ini Anda mengambil sendiri data ketinggiannya, untuk sungai
+      mana pun di Indonesia, tanpa akun. File di internet itu besar, tetapi QGIS bisa membaca hanya bagian yang Anda perlukan.
+
+      Sebagai contoh kami memakai Sungai Barito di Buntok, Kalimantan Tengah. Ikuti dulu contoh ini sekali, lalu pilih sungai Anda sendiri.
+  - n: 2
+    en: "2d80798bb9c1"
+    id: |-
+      **Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+      - memeriksa apakah data ketinggian tanah di sungai Anda lengkap;
+      - memotong data ketinggian dari file besar di internet dengan QGIS;
+      - mencari data ketinggian menurut tempat dengan pencarian STAC;
+      - menggambar garis sungai, satu-satunya hal lain yang diperlukan peta sungai.
+  - n: 3
+    en: "c6247929289e"
+    id: |-
+      **Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak. Simpan
+      file Anda sendiri di dalamnya, di folder bernama `temp`.
+  - n: 4
+    en: "01c6f4f20209"
+    id: |-
+      ## 1. Dataset elevasi
+
+      Periksa dua hal dulu: apakah data itu mengukur **tanah** atau **permukaan**, dan apa yang diizinkan lisensinya?
+
+      | Dataset | Sel | Yang diukur | Lisensi |
+      |---|---|---|---|
+      | **GEM-15** v1.1 | 15 m | Tanah, dan permukaan sebagai file kedua | CC BY 4.0 (ledger L1) |
+      | **Copernicus DEM** GLO-30 | 30 m | Permukaan: pucuk pohon dan atap | Gratis, dengan kalimat kredit yang sudah ditentukan (ledger L2) |
+      | **GEDTM30** v1.2 | 30 m | Tanah | CC BY 4.0 (ledger L8) |
+      | **FABDEM** V1-2 | 30 m | Tanah, dibuat dari Copernicus | CC BY-NC-SA 4.0: tidak untuk penggunaan komersial (ledger L9) |
+
+      Kami memakai GEM-15 karena paling halus di antara semuanya dan menunjukkan tanah, juga di bawah pohon. Copernicus kami pakai sebagai pembanding.
+      Bab 5 membandingkan keduanya.
+  - n: 5
+    en: "34a4f6af6c4f"
+    id: |-
+      ## 2. Pilih sungai
+
+      Buka `qgis/get_data.qgz`. Proyek ini menampilkan OpenStreetMap dengan kotak-kotak berwarna di atasnya, satu kotak per derajat.
+
+      ![Seberapa lengkap GEM-15 di Indonesia. Ketiga lingkaran adalah sungai-sungai dalam tutorial ini.](images/03-tiles.png){fig-alt="Peta Indonesia yang tertutup kotak satu derajat. Sebagian besar hijau, 95 sampai 100 persen lengkap. Di tengah dan utara Kalimantan banyak kotak berwarna kuning, jingga, atau merah. Lingkaran menandai Barito, Bengawan Solo, dan Taritatu."}
+
+      Kebanyakan kotak hampir lengkap. Di tengah dan utara Kalimantan ada celah yang besar. Kotak yang punya celah tetap
+      bisa dipakai: Barito di bawah ini terletak di kotak yang 82% lengkap (ledger L10), dan sungai kita ada di bagian yang baik.
+
+      Untuk percobaan pertama, pilih sungai dengan **kelokan lebar** dan **lahan datar di kedua sisinya**. Perbesar peta ke sungai yang Anda kenal.
+
+      1. Pilih layer berisi kotak-kotak, klik **Identify Features**, lalu klik sungai Anda. Untuk Barito, itu
+         kotak `w114sm2`.
+      2. Sebuah daftar terbuka. Klik kanan nilai **GEM-15 ground height** dan pilih **Copy Attribute Value**.
+
+      Salin alamatnya; jangan dibuka. Kalau diklik, seluruh file-nya akan terunduh, sekitar 205 MB untuk kotak ini
+      (ledger L10).
+  - n: 6
+    en: "5fde8ff81ec1"
+    id: |-
+      ## 3. Potong data ketinggian tanah
+
+      1. Buka **Layer > Add Layer > Add Raster Layer**. Pilih **Protocol: HTTP(S), cloud, etc.**, atur **Type** ke
+         *HTTP/HTTPS/FTP*, dan tempelkan alamatnya di **URI**. Klik **Add**, lalu **Close**.
+      2. Seluruh kotak muncul. QGIS tidak mengunduhnya: QGIS membaca salinan yang kasar, dan detail yang lebih halus ketika Anda
+         memperbesar. Perbesar ke sungai Anda.
+      3. Di **Processing > Toolbox**, buka **Clip raster by extent**.
+         - *Input layer*: layer yang baru Anda tambahkan.
+         - *Clipping extent*: klik panah di samping kotak isiannya dan pilih **Draw on Map Canvas**, lalu gambar kotak di sekeliling
+           sungai Anda. Untuk mendapatkan peta Barito yang persis sama dengan milik kami, tempelkan ini: `114.70,114.93,-1.93,-1.67 [EPSG:4326]`
+         - *Clipped (extent)*: simpan sebagai `temp/barito_dtm.tif`.
+      4. Klik **Run**. Di komputer kami prosesnya sekitar 20 detik. Setelah itu, hapus layer dari internet tadi.
+
+      **Lihat dulu sebelum lanjut.** Air dikosongkan, jadi sungai Anda seharusnya tampak sebagai pita jelas tanpa warna. Blok besar dengan
+      tepi lurus adalah celah dalam data. Beberapa tidak apa-apa. Jika celah menutupi dataran di samping sungai, pilih tempat lain.
+  - n: 7
+    en: "90ce95fbbc2f"
+    id: |-
+      ## 4. Gambar garis sungai
+
+      Peta sungai juga memerlukan garis di tengah sungai sekarang. Pita yang kosong menunjukkan tempatnya.
+
+      1. Pilih **Layer > Create Layer > New Temporary Scratch Layer**. Beri nama `barito_river`, atur *Geometry type* ke
+         **LineString**, dan klik **OK**. Sistem koordinatnya bebas: alat peta sungai akan mengubah garisnya. Anda bisa
+         langsung menggambar.
+      2. Klik **Add Line Feature**. Mulai dari tempat sungai masuk ke peta dan klik di sepanjang bagian tengahnya sampai
+         sungai keluar dari peta. Klik lebih rapat di kelokan. Klik kanan untuk mengakhiri.
+      3. Klik **Save Layer Edits**.
+      4. Layer sementara hilang ketika QGIS ditutup. Klik kanan layer-nya, pilih **Make Permanent**, dan simpan sebagai
+         *FlatGeobuf* di `temp/barito_river.fgb`.
+
+      Garisnya tidak perlu sempurna. Garis kami di gambar di bawah punya 74 titik untuk 51 km sungai (ledger L10), dan cukup
+      berada di antara kedua tebing.
+
+      **Ikuti sungai sekarang, bukan kelokan lama.** Jika pitanya bercabang, ambil cabang yang kedua ujungnya terus bersambung.
+  - n: 8
+    en: "bebc4590b3f5"
+    id: |-
+      ## 5. Buat peta sungai
+
+      Tombolnya sama dengan di Bab 5. Tambahkan model `qgis/river_rem.model3` ke toolbox jika belum ada:
+      ikon **Models**, **Add Model to Toolbox**.
+
+      1. Jalankan **River REM** dengan `barito_dtm` dan `barito_river`. Biarkan angka-angkanya apa adanya.
+      2. Muat warnanya: properti layer, **Symbology > Style > Load Style**, `qgis/river_rem.qml`.
+
+      ![Yang Anda potong dan gambar, dan yang Anda dapatkan.](images/03-barito.png){fig-alt="Dua peta dataran Barito di Buntok. Kiri, ketinggian tanah dengan sungai putih dan garis merah bertitik yang digambar di sepanjang sungai. Kanan, peta sungai, tempat beberapa kelokan dan lengkungan gelap menonjol di samping sungai."}
+
+      **Lihat dulu sebelum lanjut.** Di (a) perbukitan menonjol, tetapi tanah rendah berwarna hijau di mana-mana. Di (b) setiap tempat
+      dibandingkan dengan sungai di dekatnya, dan ujung kering kelokan lama pun ikut terlihat. Temukan kelokan bulat di paruh atas peta, di barat sungai. Kelokan apa lagi yang bisa Anda temukan?
+
+      Jika Anda tidak bisa menggambar garisnya, pakai milik kami: `sample-data/barito_river.fgb`.
+  - n: 9
+    en: "46a30a14debb"
+    id: |-
+      ## 6. Bandingkan dengan Copernicus DEM
+
+      Copernicus DEM memakai derajat, bukan meter, jadi alatnya berbeda.
+
+      1. Salin alamat **Copernicus surface height** dari kotak yang sama, dan tambahkan seperti di bagian 3.
+      2. Di toolbox, buka **Warp (reproject)**.
+         - *Input layer*: layer Copernicus. *Target CRS*: yang dipakai `barito_dtm`, di sini `EPSG:32750`.
+         - *Resampling method*: **Bilinear**. *Output file resolution*: `30`.
+         - Buka **Advanced Parameters**. Untuk *Georeferenced extents of output file*, pilih **Calculate from Layer > barito_dtm**.
+         - Simpan sebagai `temp/barito_copdem.tif`.
+      3. Jalankan **River REM** dengan file itu, dengan garis sungai yang sama.
+
+      Di sini pucuk pohon dan atap tampak sebagai tanah tinggi. Bab 5 menjelaskan akibatnya pada peta.
+  - n: 10
+    en: "f071e1e36fbf"
+    id: |-
+      ## 7. Langkah yang sama dengan Python
+
+      Bagian ini opsional. Kodenya mengambil potongan Barito yang sama, dan memberi Anda fungsi untuk tempat lain mana pun.
+  - n: 14
+    en: "e2582db15332"
+    id: |-
+      ## 8. Mencari dengan STAC, dan Earth Engine
+
+      Daftar kotak kami, `indonesia_tiles.fgb`, menyimpan satu alamat untuk setiap kotak. Cara ini cukup untuk empat dataset yang
+      kami pilih. Untuk dataset lain, ada katalog yang bisa dicari menurut tempat: **STAC** adalah format yang umum untuk katalog
+      seperti itu. Anda bertanya "data apa yang tersedia di kotak ini?" dan mendapat alamat-alamatnya.
+
+      Planetary Computer milik Microsoft punya katalog seperti itu, dan Copernicus DEM ada di dalamnya. Sel di bawah menanyakan
+      kotak Barito kepadanya, lalu membaca jawabannya dengan cara yang sama seperti di atas. Tidak perlu akun, tetapi setiap alamat
+      memerlukan kunci berumur pendek, yang ditambahkan oleh paket `planetary_computer`. Tanpa kunci itu, server menolak (ledger L45).
+  - n: 16
+    en: "b29607e3f7ad"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Katalog menemukan kotak yang sama dengan daftar kami, dan kedua salinannya identik. STAC
+      tidak memberi Anda data lain, hanya cara lain untuk menemukannya.
+
+      **Earth Engine.** Earth Engine milik Google juga punya GEM-15, dengan kedua ketinggiannya sebagai band `dtm` dan `dsm`
+      (ledger L1). Earth Engine menghitung di server Google dan mengirimkan hasilnya kepada Anda. Anda memerlukan proyek Google
+      Cloud yang terdaftar untuk Earth Engine. Untuk penggunaan nonkomersial, tidak perlu pengaturan pembayaran (ledger L46). Paket
+      Python-nya bernama `earthengine-api`. Baris-baris ini mengekspor kotak kita ke Google Drive Anda:
+
+      ```python
+      import ee
+
+      ee.Authenticate()                                  # sekali saja: membuka peramban untuk masuk
+      ee.Initialize(project="proyek-cloud-anda")         # proyek Google Cloud yang terdaftar untuk Earth Engine
+
+      gem15 = ee.ImageCollection("projects/climate-and-sustainability/assets/gem-15_v1_1").mosaic().select("dtm")
+      barito = ee.Geometry.Rectangle([114.70, -1.93, 114.93, -1.67])
+      task = ee.batch.Export.image.toDrive(image=gem15, description="barito_dtm", region=barito, scale=15, crs="EPSG:32750")
+      task.start()                                       # file masuk ke Google Drive Anda
+      ```
+
+      **Kami belum menjalankan kode ini**: kode ini memerlukan akun Anda sendiri. Untuk kotak sebesar ini, alamat di daftar kami
+      lebih sederhana. Earth Engine berguna kalau Anda ingin menghitung di wilayah yang luas tanpa mengunduhnya.
+  - n: 17
+    en: "18e214b40a14"
+    id: |-
+      ## 9. Kredit data
+
+      Data gratis tetap punya aturan. Jika Anda menerbitkan peta yang dibuat dengan file-file ini, tambahkan:
+
+      - **GEM-15:** "This dataset is produced by Google", dan CC BY 4.0.
+      - **Copernicus DEM:** kalimat lengkapnya ada di kredit data di [halaman pertama](index.qmd). Kalimatnya panjang, tetapi lisensinya
+        mewajibkannya.
+  - n: 18
+    en: "d0472f88a42f"
+    id: |-
+      ## 10. Keterbatasan
+
+      - **Persentasenya kasar.** Angka itu diukur dengan sel sekitar 1 km, dan menghitung danau serta sungai lebar sebagai kosong. Selalu
+        periksa sendiri peta yang sudah dipotong.
+      - **Peta yang lengkap belum tentu benar.** GEM-15 diberi label eksperimental (ledger L1), dan kami tidak menemukan uji yang sudah diterbitkan
+        tentang ketinggian tanahnya di Indonesia.
+      - **Datanya bisa berpindah atau berubah.** Alamat-alamat ini berlaku pada Desember 2026. Jika ada yang tidak berfungsi lagi, periksa halaman
+        dataset-nya, yang ditautkan dari ledger.
+  - n: 19
+    en: "ecb10c553330"
+    id: |-
+      ## Checkpoint
+
+      Sel di bawah berhenti dengan pesan galat jika potongan dari internet tidak sesuai dengan yang diharapkan bab ini. Jika Anda menyimpan hasil QGIS
+      sebagai `temp/barito_dtm.tif` dengan batas yang sama, sel ini juga membandingkan keduanya.
+  - n: 21
+    en: "82a828f8a53f"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Solusi |
+      |---|---|---|
+      | Layer dari internet tidak terbuka | Tidak ada sambungan, atau ada spasi yang ikut tersalin bersama alamatnya | Salin lagi alamatnya. Pilih *HTTP/HTTPS/FTP* sebagai jenisnya |
+      | Sungai Anda melintas dari satu kotak ke kotak berikutnya | Setiap file mencakup satu kotak | Potong keduanya, lalu gabungkan dengan **Merge** di toolbox. Di setiap kelipatan enam derajat (102, 108, 114 BT, dan seterusnya) sistem koordinat file-nya berganti: di sana, pilih wilayah di satu sisi saja |
+      | Peta Copernicus hanya berisi satu sel | Batasnya diberikan dalam derajat, padahal alatnya mengharapkan meter | Pakai **Calculate from Layer > barito_dtm** untuk batasnya |
+      | Peta sungai tampak aneh di dekat salah satu tepi | Garis Anda berakhir di dalam peta, jadi tinggi tebing di sana hanya tebakan | Gambar garisnya sampai keluar dari peta |
+      | Peta sungai hanya menunjukkan sebagian sungai sekarang | Garisnya melompat ke daratan atau ke kelokan lama | Kembalikan titik-titiknya ke pita kosong dengan **Vertex Tool** |
+
+      **Ada plugin yang bisa mengerjakan bagian 3 untuk Anda.** [GEM-15 Elevation Downloader](https://plugins.qgis.org/plugins/gem15_elevation_downloader/)
+      mengambil data untuk tampilan peta dalam satu langkah, juga melintasi beberapa kotak. Plugin ini dibuat oleh seorang sukarelawan, bukan oleh Google, dan masih versi pertama (0.1.0).
+      Kami belum mengujinya.
+  - n: 22
+    en: "d76f8ceb729b"
+    id: |-
+      ## Selanjutnya
+
+      Sekarang Anda bisa membuat peta sungai untuk sungai mana pun yang datanya baik. [Bab 5: Model elevasi relatif (REM)](05-relative-elevation-model.ipynb)
+      membongkar cara kerja tombol itu dan menunjukkan apa yang terjadi di dalamnya.

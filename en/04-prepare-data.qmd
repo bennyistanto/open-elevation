@@ -1,0 +1,134 @@
+---
+title: "Chapter 4: Preparing elevation data"
+glance:
+  build: "a map of the gaps in a height file, and a copy with the right gaps filled"
+  needs: "QGIS 4.4 and this repository downloaded"
+  time: "about 25 minutes"
+  level: "beginner; no code needed"
+---
+
+# Chapter 4: Preparing elevation data
+
+Zoom into a ground model and you will find cells with nothing in them. It is tempting to fill them all and move on. Don't: an
+empty cell can be a river, and the river is exactly what we are looking for.
+
+In this chapter you sort the empty cells first, and fill only the ones you should.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- tell water from missing data, and make a map of both;
+- fill small gaps on land and keep the water empty;
+- change the map projection of a file without damaging it.
+
+**Before running** this chapter, download the repository (on GitHub: **Code > Download ZIP**) and unzip it. You need two
+files from `sample-data/`.
+
+| File in `sample-data/` | What it is |
+|---|---|
+| `taritatu_dtm.tif` | Ground height along the Taritatu, 15 m cells |
+| `taritatu_landcover.tif` | What covers the ground, on the same grid: ESA WorldCover 2021. Code 80 is water, 10 is trees (ledger L17) |
+
+## 1. Types of empty cells
+
+![Where the Taritatu ground model is empty, and why.](images/04-gaps.png){fig-alt="Three maps. The large one shows the plain of the Taritatu in grey with blue river loops and red land without data: scattered squares in the north east and one large area in the hills in the south west. A close view shows blue water with a thin red edge. Another shows red blocks with straight sides."}
+
+In this map 15% of the cells are empty. Less than half of those are water (ledger L18):
+
+1. **Water.** GEM-15 leaves rivers and lakes empty, and a small margin around them (ledger L1). This margin is the thin red edge in
+   map b.
+2. **Missing blocks.** Squares with straight sides, as in map c. Nature does not draw straight lines, so this is the dataset
+   telling you "we do not know". The largest one lies in the hills.
+3. **Small holes** of one or a few cells, mostly near old channels. Some are narrow water that the land cover map missed.
+
+The shape tells you the kind. But let the computer sort them, so you can use the result later.
+
+## 2. Map the empty cells
+
+Open **Processing > Toolbox** and search for the names below.
+
+1. **Fill NoData cells** (under *Raster tools*). Input: `taritatu_dtm`. Fill value: `-100`. Save the result as `full.tif`. No place here is
+   at -100 m, so this number now marks the empty cells.
+2. **Raster calculator** (under *Raster analysis*). Tick the layers `full` and `taritatu_landcover`, and type:
+
+   ```
+   ("full@1" = -100) * (1 + ("taritatu_landcover@1" != 80))
+   ```
+
+   Save it as `gaps.tif`. QGIS counts a true statement as 1 and a false one as 0. So a cell becomes **0** if it has a height, **1** if it is
+   empty and water, and **2** if it is empty and land.
+3. Give the layer colours: **Properties > Symbology > Paletted/Unique values > Classify**. Make 0 transparent, 1 blue and 2 red.
+
+**Look before moving on.** Compare with map a above. Then run **Raster layer unique values report** on `gaps`: it counts the cells of
+each kind. Would you accept this file for your project? If the red covers the place you care about, choose another
+dataset now (see Chapter 3).
+
+## 3. Fill empty cells where needed
+
+Ask first what the map is for:
+
+| You want to make | Fill the land? | Fill the water? |
+|---|---|---|
+| A river map (Chapter 5) | Not needed | **No.** A filled river looks like land |
+| Streams and flow (Chapter 10) | Yes: one hole can stop the flow | Yes |
+| A picture with shading | Small holes only | No |
+
+To fill small holes on land and keep the water empty:
+
+1. **Fill NoData** (under *GDAL > Raster analysis*). Input: `taritatu_dtm`. Maximum distance: `8` cells, which is 120 m.
+   Save it as `filled.tif`.
+2. This filled the river too. Take it out again with the **Raster calculator**:
+
+   ```
+   "filled@1" / ("taritatu_landcover@1" != 80)
+   ```
+
+   On land you divide by 1 and nothing changes. On water you divide by 0, which has no answer, so QGIS leaves the cell empty.
+
+The empty part of the land drops from 8.7% to 3.5%. What is left are the middles of the large blocks (ledger L18).
+
+## 4. Accuracy of filled cells
+
+A filled cell is not a measurement. It is the average of its neighbours. We tested it: we hid cells that do have a height, filled them
+from further away, and compared (ledger L18).
+
+| Where | Middle error | One cell in ten is worse than |
+|---|---|---|
+| On the flat plain | 0.2 m | 1.3 m |
+| In the hills | 4.8 m | 42 m |
+
+On a plain, filling works well. In the hills it invents a smooth slope where a ridge may stand. **Keep `gaps.tif`**, and lay it over every map
+you make from filled data, so that you never explain a shape that you made yourself.
+
+## 5. Change the projection
+
+Some files store positions in degrees, and for distances and slopes you need metres. `taritatu_dtm.tif` is in metres already (UTM zone 54S). For a
+file of your own:
+
+1. **Warp (reproject)** (under *GDAL > Raster projections*). Choose the UTM zone of your area as target CRS.
+2. **Resampling method**: choose **Bilinear** for heights. It mixes the neighbours and gives a smooth surface. For classes, such as
+   land cover, use **Nearest Neighbour**: the average of class 10 and class 80 is 45, which means nothing.
+3. Set the resolution yourself, for example `15`.
+
+Do it **once**, from the original file. Every time you reproject, the heights are mixed again and fine detail fades.
+
+If two rasters must fit cell by cell, as in section 2, use **Align rasters** (under *Raster tools*) and choose one of them as reference.
+
+## 6. Try it yourself: Bengawan Solo
+
+1. Make `gaps.tif` for `solo_dtm.tif` and `solo_landcover.tif`.
+2. Is the share of missing land larger or smaller than at the Taritatu?
+3. Look for empty cells along the river that are red. What do you see there in `solo_satellite.tif`?
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The raster calculator cannot find a layer | The name in the formula is not the name in the **Layers** panel | Rename the layer, or double-click it in the calculator to insert its name |
+| The whole result is 0 | The fill value in the formula differs from the one in step 1 | Use `-100` in both |
+| There are two tools called "Fill NoData" | One puts in a fixed number, the other looks at the neighbours | **Fill NoData cells** is the first, **Fill NoData** under GDAL the second |
+| Stripes or stairs after reprojecting | Nearest Neighbour was used for heights | Start again from the original with Bilinear |
+
+## What comes next
+
+Your heights are ready. In [Chapter 5: Relative elevation model (REM)](05-relative-elevation-model.ipynb) you subtract the height of the
+riverbanks, and the old channels appear.

@@ -1,0 +1,109 @@
+---
+title: "Chapter 1: Introduction to old river channels"
+glance:
+  build: "nothing yet: you explore a finished map and find five old river channels"
+  needs: "QGIS 4.4 and this repository downloaded"
+  time: "about 15 minutes"
+  level: "beginner; no experience needed"
+---
+
+# Chapter 1: Introduction to old river channels
+
+The Taritatu in Papua, one of the two rivers that form the Mamberamo, bends from side to side across a wide plain. Now and
+then it cuts through the neck of a bend and takes the shorter way. The old bend stays behind. At first it is a curved lake. Later it may fill
+with mud and plants, until nobody on the ground would call it a river.
+
+In this chapter you look for those old channels in a finished map. You do not have to make anything.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- open a QGIS project, move around in it and switch layers on and off;
+- read the river map: which colours are low, and which are high;
+- recognise an old channel, even when there is hardly any water left in it.
+
+**Before running** this chapter, install [QGIS](https://qgis.org/) and download the repository (on GitHub: **Code >
+Download ZIP**). Unzip it first: QGIS cannot find the maps inside a ZIP file.
+
+## 1. Satellite image and river map
+
+![The same place, seen in two ways. The numbers are the five locations of this chapter.](images/01-two-views.png){fig-alt="Two maps of the same 37 kilometres of the Taritatu, with five numbered circles. Above, a satellite image with a brown river winding through green forest. Below, the river map, where the river and many loops beside it are almost black or blue-green, with fine curved stripes between them."}
+
+The first picture is a satellite image. The second one shows **height**, compared with the banks of the river:
+
+- **cream** is as high as the riverbanks;
+- **blue-green** is lower than the banks;
+- **brown** is higher;
+- **almost black** has no data. Curved shapes are water; blocks with square corners are places the dataset does not cover.
+
+The satellite shows colour, so it sees water and leaves. The second map shows shape. A dry old channel has the
+colour of the land around it, but it is still lower.
+
+## 2. Open the map
+
+1. In the folder `qgis`, double-click `first_look.qgz`.
+2. You see the satellite image with five numbered circles. Zoom with the mouse wheel, and hold the left button to
+   move the map.
+3. In the **Layers** panel on the left, tick the box of **River map**. It covers the satellite image.
+4. Untick it again. Do this a few times while you look at one place. That is the whole method of this chapter.
+
+## 3. Five example locations
+
+Open **View > Show Spatial Bookmark Manager**. In the list, double-click a location and the map goes there.
+
+![The five locations. Above, the satellite image. Below, the river map.](images/01-five-locations.png){fig-alt="Ten small maps in two rows. Location 1 is a long brown double loop, location 2 has fine curved stripes, location 3 is a black hook-shaped lake in the forest, location 4 a green arc with some water, and location 5 a plain blue-green arc that the satellite image hardly shows."}
+
+At each location, look at the satellite image first and decide where the old channel is. Then switch on the river map.
+
+1. **A long double loop.** Both ends reach today's river. The lower part already turns to land: it is green in the
+   satellite image, but still low on the river map.
+2. **Scroll marks.** Inside the loop you see thin curved stripes, like the lines of a fingerprint. Each stripe is an old
+   riverbank. They show how the bend moved outwards, step by step, before the river left it.
+3. **A lake far from the river.** It is hook-shaped, about as wide as the river, and more than 5 km away from it.
+   No stripes are left here, only the lake.
+4. **Half water, half land.** The satellite shows a green arc with some brown water. On the river map the whole arc is low.
+5. **Dry land, still a channel.** North of the dark lake lies a second, wider arc. In the satellite image it is
+   almost only forest. On the river map it is a clear blue-green band, about 1.6 m lower than the land around it
+   (ledger L11).
+
+**Look before moving on.** Location 5 holds less water than location 1. That is tempting to read as "older". But the map does
+not say that. A channel can fill quickly or slowly. Chapter 6 shows a better way to find out which one is older.
+
+## 4. Find a sixth channel
+
+There are more. Switch off the **Locations** layer and look for yourself.
+
+1. Follow today's river from the right edge to the left. Look at both sides.
+2. Try the land south of the river, left of location 4, and the upper left corner of the map.
+3. Click **Identify Features**, then click on the river map. The number is the height in metres compared with the
+   banks: -1.5 means one and a half metres lower.
+
+Three things can fool you. **Smaller rivers**, like the one across the upper half, are narrow and have many little bends.
+**Black blocks with square corners** are places without data. And the **wide blue-green land** in the middle is a broad
+low area; it does not bend like a river.
+
+We found 24 old channels here. Chapter 6 shows them all, and you may well find one we missed.
+
+## 5. Uses and limitations
+
+- **The plain makes more sense.** Curved lakes, odd field edges and bending roads often follow an old channel.
+- **It leads to questions people can answer.** Who remembers the river in its old place? Does the old channel have
+  a name?
+- **It is a good first map.** You see a result before you learn any tool.
+
+One warning: a low place on this map is **not a flood map**. It compares the land with the banks, and knows
+nothing about rain, dikes or water levels.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| QGIS says that layers are missing | The ZIP file was not unzipped, or the project was moved out of its folder | Unzip everything, and open `first_look.qgz` in its own folder |
+| There is only a satellite image | The river map starts switched off | Tick **River map** in the Layers panel |
+| The Layers panel is gone | It was closed by accident | **View > Panels > Layers** |
+| You are lost | It happens to everybody | Double-click a location in the bookmark list, or use **View > Zoom Full** |
+
+## What comes next
+
+You have seen what the finished map can do. To make one of a river near you, go to
+[Chapter 3: Downloading elevation data](03-download-data.ipynb). To learn how the map works, go straight to
+[Chapter 5: Relative elevation model (REM)](05-relative-elevation-model.ipynb), which uses the files you already have.

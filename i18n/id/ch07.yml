@@ -1,0 +1,198 @@
+# Bab 7, edisi Bahasa Indonesia. Build: python tools/i18n.py build 7
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch07.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 7
+source: en/07-cross-sections.ipynb
+code:
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Folder utama repositori, baik notebook dijalankan dari en/, id/, maupun dari folder utama"
+  "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")          # colours, fonts and margins of our maps": "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")          # warna, huruf, dan tepi peta kami"
+  "CREDIT = \"Height: GEM-15 v1.1, this dataset is produced by Google, CC BY 4.0. Water: ESA WorldCover 2021.\"": "CREDIT = \"Ketinggian: GEM-15 v1.1, this dataset is produced by Google, CC BY 4.0. Air: ESA WorldCover 2021.\""
+  "# The middle line: a point every 50 m along the river, smoothed over about 6 km": "# Garis tengah: satu titik setiap 50 m di sepanjang sungai, dihaluskan dengan rentang sekitar 6 km"
+  "    \"\"\"Read the river map on lines across the plain, one every `step` metres. Positive distances are to the north.\"\"\"": "    \"\"\"Baca peta sungai pada garis-garis melintasi dataran, satu setiap `step` meter. Jarak positif berarti ke utara.\"\"\""
+  "print(f\"today's river: {river.length / 1000:.0f} km; the middle line: {along[-1] / 1000:.0f} km\")": "print(f\"sungai sekarang: {river.length / 1000:.0f} km; garis tengah: {along[-1] / 1000:.0f} km\")"
+  "#| fig-alt: \"A section across the plain, 10 km wide. The ground is a brown area that goes up and down around zero, the height of the riverbanks. From left to right: a dry old channel a few hundred metres wide and about 2 metres deep, today's river in two arms, and an old loop that is now a lake.\"": "#| fig-alt: \"Penampang melintang dataran, selebar 10 km. Tanah adalah bidang cokelat yang naik turun di sekitar nol, yaitu tinggi tebing sungai. Dari kiri ke kanan: alur lama kering selebar beberapa ratus meter dan sedalam sekitar 2 meter, sungai sekarang dalam dua cabang, dan kelokan lama yang sekarang menjadi danau.\""
+  "for where, low, words in ((-2.95, -1.8, \"dry old channel S\"), (-1.2, 0.8, \"today's river\\nwith an island\"), (3.4, 3.6, \"old loop R,\\nnow a lake\")):": "for where, low, words in ((-2.95, -1.8, \"alur lama\\nkering S\"), (-1.2, 0.8, \"sungai sekarang\\ndengan pulau\"), (3.4, 3.6, \"kelokan lama R,\\nsekarang danau\")):"
+  "ax.text(4.95, 0.12, \"height of the banks\", ha=\"right\", va=\"bottom\", fontsize=8, color=\"#75695f\")": "ax.text(4.95, 0.12, \"tinggi tebing\", ha=\"right\", va=\"bottom\", fontsize=8, color=\"#75695f\")"
+  "ax.set(xlim=(-5, 5), ylim=(-6, 8.6), ylabel=\"Metres above the banks\",": "ax.set(xlim=(-5, 5), ylim=(-6, 8.6), ylabel=\"Meter di atas tebing\","
+  "       xlabel=f\"Kilometres from the middle line (south to north). Blue: no height, mostly water; its depth is not known.\\n{CREDIT}\")": "       xlabel=f\"Kilometer dari garis tengah (selatan ke utara). Biru: tidak ada ketinggian, kebanyakan air; kedalamannya tidak diketahui.\\n{CREDIT}\")"
+  "fig.suptitle(\"Cross section of the Taritatu plain\", ha=\"left\", x=0.055, fontfamily=[\"Georgia\", \"DejaVu Serif\"])": "fig.suptitle(\"Penampang melintang dataran Taritatu\", ha=\"left\", x=0.055, fontfamily=[\"Georgia\", \"DejaVu Serif\"])"
+  "print(f\"channel S: lowest point {floor:.1f} m, about {1000 * (lower.max() - lower.min()):.0f} m wide one metre above that\")": "print(f\"alur S: titik terendah {floor:.1f} m, lebar sekitar {1000 * (lower.max() - lower.min()):.0f} m pada satu meter di atasnya\")"
+  "#| fig-alt: \"A long strip in the colours of the river map. Today's river winds along the middle from left to right as a dark line, and dark and blue-green old loops lie above and below it. Beyond about five kilometres from the middle the land is smooth.\"": "#| fig-alt: \"Jalur panjang dengan warna peta sungai. Sungai sekarang berkelok di sepanjang bagian tengah dari kiri ke kanan sebagai garis gelap, dan kelokan lama yang gelap dan biru kehijauan ada di atas dan di bawahnya. Lebih dari sekitar lima kilometer dari garis tengah, lahannya halus.\""
+  "# The same colours as qgis/river_rem.qml": "# Warnanya sama dengan qgis/river_rem.qml"
+  "rgba[~inside.T[::-1]] = (1, 1, 1, 0)                     # outside the map: paper, not water": "rgba[~inside.T[::-1]] = (1, 1, 1, 0)                     # di luar peta: kertas, bukan air"
+  "ax.set_ylabel(\"Kilometres from the middle line\")": "ax.set_ylabel(\"Kilometer dari garis tengah\")"
+  "ax.set_xlabel(\"Kilometres along the middle line, from west to east. Blue-green: lower than the banks. Brown: higher. Almost black: no data, \"": "ax.set_xlabel(\"Kilometer di sepanjang garis tengah, dari barat ke timur. Biru kehijauan: lebih rendah daripada tebing. Cokelat: lebih tinggi. Hampir hitam: tidak ada data,\""
+  "              f\"mostly water.\\n{CREDIT}\", ha=\"left\", x=0, fontsize=8)": "              f\" kebanyakan air.\\n{CREDIT}\", ha=\"left\", x=0, fontsize=8)"
+  "fig.suptitle(\"Straightened river map of the Taritatu\", ha=\"left\", x=0.042, fontfamily=[\"Georgia\", \"DejaVu Serif\"])": "fig.suptitle(\"Peta sungai Taritatu yang diluruskan\", ha=\"left\", x=0.042, fontfamily=[\"Georgia\", \"DejaVu Serif\"])"
+  "    \"\"\"Distance to the middle line, in km, for a point every 50 m along these channels.\"\"\"": "    \"\"\"Jarak ke garis tengah, dalam km, untuk satu titik setiap 50 m di sepanjang alur-alur ini.\"\"\""
+  "print(f\"today's river stays within {today.max():.1f} km of the middle line\")": "print(f\"sungai sekarang paling jauh {today.max():.1f} km dari garis tengah\")"
+  "print(f\"90% of the old channel length lies within {np.percentile(old, 90):.1f} km; the farthest piece is at {old.max():.1f} km\")": "print(f\"90% panjang alur lama berada dalam jarak {np.percentile(old, 90):.1f} km; bagian terjauh berjarak {old.max():.1f} km\")"
+  "#| fig-alt: \"About seventy thin lines stacked above each other, each one a section across the plain. At the left and right the lines are calm. In the middle they jump up and down, with short blue pieces where there is water.\"": "#| fig-alt: \"Sekitar tujuh puluh garis tipis yang bertumpuk, masing-masing sebuah penampang melintang dataran. Di kiri dan kanan garisnya tenang. Di tengah garisnya naik turun, dengan potongan biru pendek di tempat yang berair.\""
+  "       xlabel=\"Kilometres from the middle line. Bottom: west, downstream. Top: east. One line every 600 m. Blue: water.\\n\"": "       xlabel=\"Kilometer dari garis tengah. Bawah: barat, hilir. Atas: timur. Satu garis setiap 600 m. Biru: air.\\n\""
+  "              f\"Heights are strongly exaggerated. {CREDIT}\")": "              f\"Ketinggiannya sangat dilebihkan. {CREDIT}\")"
+  "fig.suptitle(\"Cross sections of the Taritatu plain, every 600 m\", ha=\"left\", x=0.01, fontfamily=[\"Georgia\", \"DejaVu Serif\"])": "fig.suptitle(\"Penampang melintang dataran Taritatu, setiap 600 m\", ha=\"left\", x=0.01, fontfamily=[\"Georgia\", \"DejaVu Serif\"])"
+  "print(len(s), \"cuts\")": "print(len(s), \"irisan\")"
+  "assert 40 < along[-1] / 1000 < 50, \"the middle line has an unexpected length\"": "assert 40 < along[-1] / 1000 < 50, \"panjang garis tengah tidak sesuai harapan\""
+  "assert today.max() < np.percentile(old, 90), \"the old channels should reach farther than today's river\"": "assert today.max() < np.percentile(old, 90), \"alur lama seharusnya lebih jauh daripada sungai sekarang\""
+  "assert -3 < floor < -1.5, \"channel S should be about 2 m deep here\"": "assert -3 < floor < -1.5, \"alur S seharusnya sedalam sekitar 2 m di sini\""
+  "print(\"checkpoint passed\")": "print(\"checkpoint lolos\")"
+  "    \"\"\"A line in strip coordinates, cut where it lies more than HALF from the middle line.\"\"\"": "    \"\"\"Sebuah garis dalam koordinat pita, dipotong di tempat yang lebih jauh dari HALF dari garis tengah.\"\"\""
+  "frame = from_origin(-STEP / 2, HALF + STEP / 2, STEP, STEP)      # x: metres along the middle line; y: metres north of it": "frame = from_origin(-STEP / 2, HALF + STEP / 2, STEP, STEP)      # x: meter di sepanjang garis tengah; y: meter ke utara darinya"
+  "grid = np.where(inside_, height_, np.nan).T[::-1]                # rows: north at the top; columns: west to east": "grid = np.where(inside_, height_, np.nan).T[::-1]                # baris: utara di atas; kolom: barat ke timur"
+  "print(f\"strip: {grid.shape[1]} x {grid.shape[0]} cells of {STEP} m; {(~strip.geometry.is_empty).sum()} channels; \"": "print(f\"pita: {grid.shape[1]} x {grid.shape[0]} sel berukuran {STEP} m; {(~strip.geometry.is_empty).sum()} alur; \""
+  "      f\"{len(lakes)} pieces of water; belt lines at {band:.1f} km\")": "      f\"{len(lakes)} bidang air; garis sabuk pada {band:.1f} km\")"
+cells:
+  - n: 0
+    en: "f41ac595f270"
+    id: |-
+      ---
+      title: "Bab 7: Penampang melintang dan peta sungai yang diluruskan"
+      glance:
+        build: "penampang melintang dataran, dan peta dengan sabuk sungai berkelok yang ditarik lurus"
+        needs: "QGIS 4.4 untuk bagian 1 dan 2. Python untuk gambar-gambar di bagian 3 sampai 5"
+        time: "sekitar 30 menit di QGIS, 1 menit di Python"
+        level: "pemula untuk QGIS, sedikit Python untuk sisanya"
+      ---
+  - n: 1
+    en: "1cb20dd388ab"
+    id: |-
+      # Bab 7: Penampang melintang dan peta sungai yang diluruskan
+
+      Peta menunjukkan di mana alur-alur lama berada. Tetapi peta kurang jelas menunjukkan seberapa dalam alur itu, atau seberapa jauh dari sungai sekarang alur lama
+      masih bisa ditemukan. Untuk itu, iris datarannya seperti kue dan lihat dari samping.
+
+      Dalam bab ini Anda mengiris dataran Sungai Taritatu berkali-kali, menjajarkan irisan-irisannya, lalu menarik seluruh dataran menjadi lurus.
+  - n: 2
+    en: "9040a4b630d0"
+    id: |-
+      **Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+      - menggambar penampang dengan jarak teratur melintasi dataran sungai di QGIS;
+      - mengukur lebar dan dalamnya sebuah alur lama;
+      - menyebutkan seberapa lebar jalur lahan tempat sungai pernah bergerak.
+  - n: 3
+    en: "dedb7fdcf730"
+    id: |-
+      **Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak. Anda memerlukan
+      `taritatu_river_map.tif` dari `sample-data/`: peta sungai yang sudah jadi dari Bab 5. Peta Anda sendiri juga bisa dipakai.
+  - n: 4
+    en: "13b2219367ba"
+    id: |-
+      ## 1. Buat penampang melintang di QGIS
+
+      Penampang melintang, atau irisan, harus melintasi **dataran**, bukan sungainya. Sungai berbelok ke segala arah, jadi garis yang tegak lurus terhadapnya akan menunjuk
+      ke mana saja. Karena itu, gambar dulu garis sederhana yang mengikuti arah dataran.
+
+      1. Seret `taritatu_river_map.tif` ke QGIS. Buka **Properties > Elevation** dan centang **Represents Elevation Surface**.
+      2. Buka **Layer > Create Layer > New Temporary Scratch Layer**. Geometry type: **LineString**. CRS: sama dengan petanya
+         (EPSG:32754).
+      3. Gambar satu garis dari tepi kiri ke tepi kanan melalui tengah semua kelokan. Enam sampai delapan klik sudah cukup. Klik kanan untuk
+         mengakhiri.
+      4. Di **Processing Toolbox**, jalankan **Densify by interval** pada garis Anda, dengan interval `2000`. Alat ini menaruh satu sudut setiap 2 km.
+      5. Jalankan **Transect** pada hasilnya. Length: `6000`. Angle: `90`. Side: **Both**.
+
+      Sekarang Anda punya satu garis melintasi dataran setiap 2 km, masing-masing sepanjang 12 km.
+  - n: 5
+    en: "ecafb815d3d0"
+    id: |-
+      ## 2. Tampilkan penampangnya
+
+      1. Buka **View > Elevation Profiles > New Elevation Profile**.
+      2. Klik **Capture Curve From Feature**, lalu klik salah satu garis transek di peta. Penampangnya muncul.
+      3. Klik garis lain, lalu yang lain lagi. Telusuri ke arah hulu dengan cara ini.
+
+      Karena layer-nya adalah peta sungai, angkanya bukan ketinggian di atas laut. **Nol adalah tinggi tebing sungai.**
+
+      **Lihat dulu sebelum lanjut.** Cari tempat garisnya turun lalu naik lagi, tanpa terputus. Itulah alur lama yang kering. Gerakkan
+      tetikus dari satu sisi ke sisi lainnya, lalu baca jarak dan kedalamannya.
+  - n: 6
+    en: "a8e8200ca172"
+    id: |-
+      ## 3. Satu penampang secara rinci
+
+      Sisa bab ini memakai Python. Sel pertama membuat garis tengah yang sama, tetapi dengan komputer: sungai sekarang dihaluskan
+      sampai kelokannya hilang. Setelah itu, peta sungai dibaca di sepanjang garis-garis yang melintasi dataran.
+  - n: 9
+    en: "d53436f18adc"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Kedua alur lama lebarnya 400 sampai 500 m, kira-kira sama dengan satu cabang sungai sekarang. Itu tanda yang baik: sungai sebesar
+      inilah yang membuatnya. Cekungan yang sepuluh kali lebih sempit lebih mungkin sebuah anak sungai kecil.
+
+      Perhatikan juga puncak-puncak tajam, setinggi beberapa meter dan sangat sempit. Tebing sungai bisa sedikit lebih tinggi daripada dataran, tetapi jarum seperti ini lebih
+      mungkin **pohon yang belum sepenuhnya dihilangkan oleh model komputer**. Bab 8 membahas galat seperti ini.
+  - n: 10
+    en: "dc0a70e32fce"
+    id: |-
+      ## 4. Luruskan sabuk sungai
+
+      Sekarang ambil satu irisan setiap 20 m dan letakkan berdampingan, seperti bilah-bilah kerai. Garis tengahnya menjadi sumbu mendatar, dan dataran
+      menjadi jalur yang lurus.
+  - n: 12
+    en: "6154710ac8db"
+    id: |-
+      Tidak ada yang ditambahkan, tetapi gambarnya terbaca berbeda. Sungai berayun dari sisi ke sisi, dan kelokan-kelokan lama mengisi ruang ayunannya.
+      Ahli geografi menyebut jalur ini **sabuk meander** (*meander belt*). Seberapa lebar? Pakai alur lama yang kita telusuri di Bab 6, dan ukur seberapa jauh
+      letaknya dari garis tengah.
+  - n: 14
+    en: "25bc9116a4af"
+    id: |-
+      Jadi sungai ini sudah memakai jalur selebar kira-kira 10 km, sedangkan kelokannya sekarang memerlukan kurang dari 6 km. Alur lama yang sangat jauh mungkin berasal dari masa ketika
+      sungai mengalir di tempat lain, atau dari sungai yang berbeda. Gambar ini saja tidak bisa memberi tahu Anda.
+  - n: 15
+    en: "f8505e6af8e5"
+    id: |-
+      **Simpan pita ini untuk QGIS.** Halaman gaya bebas di Bab 14 menampilkan sabuk yang diluruskan di samping peta. Sel di
+      bawah menyimpannya di folder `output/`: peta sungai di sepanjang garis tengah sebagai `taritatu_straight.tif`, serta alur,
+      air, dan dua garis yang memuat 9 dari 10 bagian alur lama sebagai layer di `taritatu_straight.gpkg`. Dalam file-file ini x
+      adalah meter di sepanjang garis tengah dan y meter ke utara darinya. File-file ini memakai sistem koordinat peta, supaya
+      QGIS membukanya tanpa bertanya, tetapi tidak menunjukkan tempat di Bumi: tampilkan dalam peta tersendiri.
+  - n: 17
+    en: "4eacc5bcca7f"
+    id: |-
+      ## 5. Semua penampang
+
+      Untuk gambar terakhir, buat satu irisan setiap 600 m, satu di atas yang lain. Tanpa skala warna dan tanpa peta: hanya bentuk lahannya.
+  - n: 19
+    en: "bcc8380dce04"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Sabuknya terlihat tanpa warna apa pun: garis yang tenang di luar, garis yang bergelombang tidak teratur di dalam. Sungai yang bergerak meninggalkan
+      lahan yang tidak rata.
+  - n: 20
+    en: "ee8d49c85e26"
+    id: |-
+      ## 6. Coba sendiri: Bengawan Solo
+
+      1. Buat peta sungai Bengawan Solo (Bab 5), lalu iris di QGIS seperti di bagian 1 dan 2.
+      2. Ukur kelokan lama di selatan sungai, sekitar 8 km dari tepi kiri. Apakah lebarnya sama dengan sungai sekarang?
+      3. Apakah sabuk Bengawan Solo lebih lebar atau lebih sempit daripada sabuk Taritatu? Ukur keduanya dengan cara yang sama.
+  - n: 21
+    en: "b89bd634b211"
+    id: |-
+      ## 7. Keterbatasan
+
+      - **Kedalamannya adalah kedalaman sekarang.** Alur lama terisi lumpur. Alur itu lebih dalam ketika sungai meninggalkannya.
+      - **Dasar sungai tidak ada.** GEM-15 tidak punya ketinggian di bawah air, jadi bagian biru menunjukkan letak airnya, bukan kedalamannya.
+      - **Meluruskan berarti mengubah jarak.** Di jalur itu, hanya garis tengah yang panjangnya benar. Lakukan pengukuran di peta, atau di satu irisan.
+      - **Garis tengah adalah pilihan.** Garis yang lain memberi angka yang sedikit berbeda. Sebutkan cara Anda membuatnya.
+  - n: 22
+    en: "0280347707ec"
+    id: |-
+      ## Checkpoint
+  - n: 24
+    en: "8a362ad53372"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Solusi |
+      |---|---|---|
+      | **Transect** hanya menghasilkan sedikit garis | Garisnya punya sedikit sudut | Jalankan **Densify by interval** dulu, dan pakai hasilnya |
+      | Profilnya kosong | Layernya belum ditandai sebagai ketinggian | **Properties > Elevation > Represents Elevation Surface** |
+      | Irisan-irisannya saling bersilangan | Garis tengahnya berbelok terlalu tajam | Gambar dengan lebih sedikit klik, atau pakai transek yang lebih pendek |
+      | Profil menunjukkan ketinggian sekitar 50, bukan sekitar 0 | Yang Anda lihat adalah model tanah | Pakai peta sungai |
+  - n: 25
+    en: "bcd8e5eef9aa"
+    id: |-
+      ## Selanjutnya
+
+      Di penampang tadi Anda melihat jarum-jarum yang mungkin adalah pohon. Jadi, seberapa jauh ketinggian ini bisa kita percaya?
+      [Bab 8: Uji akurasi dengan ICESat-2](08-accuracy-assessment.ipynb) membandingkannya dengan laser di luar angkasa.

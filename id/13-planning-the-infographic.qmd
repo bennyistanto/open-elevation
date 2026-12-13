@@ -1,0 +1,172 @@
+---
+title: "Bab 13: Merencanakan infografis"
+glance:
+  build: "rencana infografis satu halaman tentang Sungai Taritatu: ceritanya, halamannya, tata letaknya, warnanya, dan kata-katanya"
+  needs: "kertas dan pensil, serta peta dan angka dari Bab 2 sampai 8"
+  time: "sekitar 1 jam"
+  level: "pemula; tidak perlu perangkat lunak"
+translated-from: 25c6aecf5c72
+---
+
+# Bab 13: Merencanakan infografis
+
+Peta-peta dalam tutorial ini berada di antara paragraf yang menjelaskannya. Infografis tidak punya paragraf di
+sekitarnya. Ia digantung di dinding atau diletakkan di meja, dan harus bercerita sendiri, kepada orang yang hanya punya
+waktu semenit dan belum pernah mendengar tentang peta sungai.
+
+Bagian V membuat satu halaman seperti itu tentang Sungai Taritatu, dalam dua versi. Bab 14 membuat versi **gaya bebas**
+di QGIS dan Inkscape: satu peta besar, dengan semua hal lain dibangun di dalamnya. Bab 15 membuat versi **akademik**
+dengan Python: judul, peta berbingkai, dan grafik di atas grid kolom. Bab ini adalah rencana yang dipakai keduanya.
+Sebagian besar pekerjaan untuk halaman yang baik terjadi di sini, sebelum perangkat lunak apa pun dibuka.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- menyatakan cerita sebuah halaman dalam satu kalimat, dan memecahnya menjadi tiga pertanyaan yang akan diajukan pembaca;
+- memilih ukuran halaman dan memeriksa skala peta di halaman itu;
+- menata halaman di atas grid kolom, atau secara bebas di sekitar satu peta utama;
+- memilih warna dan kata yang sudah dikenal pembaca dari bagian lain karya Anda.
+
+**Sebelum menjalankan** bab ini, lihat lagi gambar-gambar di Bab 2, 6, 7, dan 8. Halaman ini memakai ulang hasilnya;
+tidak ada analisis baru.
+
+## 1. Satu cerita dalam satu kalimat
+
+Mulailah dengan kalimat, bukan gambar. Jika Anda tidak bisa mengatakan isi halaman dalam satu kalimat, pembaca juga
+tidak akan bisa. Untuk Sungai Taritatu:
+
+> Di bawah hutan dataran Taritatu terdapat alur-alur lama sungai itu: data elevasi terbuka memperlihatkannya, dan laser
+> di antariksa memberi tahu seberapa jauh peta itu bisa dipercaya.
+
+Pembaca yang melihat halaman ini akan mengajukan tiga pertanyaan, dengan urutan ini. Setiap pertanyaan mendapat satu
+cerita pendek di halaman, dengan satu angka dan satu gambar sebagai bukti. Angka-angkanya sudah ada di tutorial:
+
+| Pembaca bertanya | Jawaban di halaman | Bukti | Dari |
+|---|---|---|---|
+| Mengapa tanah, bukan pohon? | Hutan berdiri sampai 30 m di atas tanah; alur sedalam 2 m hilang di bawahnya | profil permukaan dan tanah | Bab 2, ledger L13 |
+| Apa yang ditunjukkan lahan? | Alur-alur lama dalam sebuah sabuk di sekitar sungai sekarang, dengan urutan yang bisa kita baca | peta alur lama, dan sabuk yang diluruskan | Bab 6 dan 7 |
+| Seberapa yakin kita? | Sekitar separuh titik laser cocok dengan peta dalam 1 m | titik laser di peta, dan grafik selisihnya | Bab 8, ledger L50 |
+
+Tiga cerita sudah cukup. Cerita keempat membuat setiap cerita lebih kecil, dan pembaca lalu tidak membaca satu pun.
+
+## 2. Halaman
+
+Pilih ukuran dari tempat halaman itu akan digantung, dan dari benda terkecil di peta yang harus tetap terlihat. Bagian V
+memakai **A3 mendatar**, 420 kali 297 mm: cukup besar untuk dinding atau meja, dan daerah Taritatu lebih lebar daripada
+tingginya.
+
+Lalu periksa skalanya. Daerah peta lebarnya sekitar 38 km. Jika peta mengisi seluruh lebar halaman, seperti pada gaya
+bebas, skalanya sekitar 1:90.000; pada versi akademik, tempat peta mengambil 7 dari 12 kolom, skalanya sekitar
+1:167.000 (ledger L50 dan L51). Pada 1:90.000, satu sel 15 m menjadi 0,17 mm di kertas, jadi alur selebar 100 m masih
+lebih dari 1 mm: Anda bisa melihatnya tanpa kaca pembesar.
+
+**Lihat dulu sebelum lanjut.** Jika peta Anda sendiri jatuh pada skala yang membuat alur lebih tipis dari sekitar
+0,5 mm, pilih halaman yang lebih besar atau daerah yang lebih kecil. Jangan membuat garis lebih tebal dari alurnya: itu
+memperlihatkan sesuatu yang tidak ada di data.
+
+## 3. Dua versi dari satu cerita
+
+Kedua versi menceritakan kisah yang sama dengan data yang sama, tetapi menuntun mata dengan cara yang berbeda.
+
+![Cerita yang sama dua kali: gaya bebas (kiri, Bab 14) dan akademik (kanan, Bab 15).](images/13-two-versions.png){fig-alt="Dua versi infografis Taritatu berdampingan. Kiri, gaya bebas: sungai dan alur-alur lamanya memenuhi seluruh halaman, yang memudar menjadi putih di tepinya; judul, legenda dengan grafik kecil selisih laser, dan pita dataran yang diluruskan berada di kanan atas yang kosong, grafik profil di kiri bawah yang kosong, dan catatan pendek dengan panah melengkung menunjuk ke bentang alam. Kanan, versi akademik: judul di sepanjang bagian atas, peta berbingkai di kiri, empat peta kecil tentang metode di bawahnya, dan tiga cerita bernomor dengan grafik dalam satu kolom di kanan."}
+
+| | Gaya bebas (Bab 14) | Akademik (Bab 15) |
+|---|---|---|
+| Peta | memenuhi halaman, tanpa bingkai | dalam bingkai, 7 dari 12 kolom |
+| Cerita | catatan pendek di samping bentang alam; profil, grafik, dan dataran yang diluruskan di bagian yang kosong | tiga cerita bernomor, masing-masing dengan grafik |
+| Metode | di baris sumber data | empat peta kecil, satu per langkah |
+| Pembaca | siapa saja yang lewat | pembaca yang ingin memeriksa |
+| Dibuat dengan | QGIS, diselesaikan di Inkscape | Python, dari satu notebook |
+
+Tidak ada yang lebih baik. Poster di balai desa cocok dengan gaya bebas; poster di konferensi, tempat orang bertanya
+"bagaimana Anda membuatnya?", cocok dengan versi akademik. Membuat keduanya adalah ujian yang baik: jika sebuah fakta
+muncul di satu halaman dan tidak di halaman lain, tanyakan apakah fakta itu memang diperlukan.
+
+## 4. Tata letak akademik: grid kolom
+
+Grid adalah sekumpulan garis tak terlihat yang menjadi acuan semua isi halaman. Grid membuat halaman yang penuh hal
+berbeda tampak tenang, karena tepi-tepinya sejajar.
+
+Untuk versi akademik, sisakan tepi 14 mm di setiap sisi dan bagi lebar sisanya menjadi 12 kolom, dengan jarak 5 mm di
+antaranya. Setiap kolom lalu selebar 28,1 mm (ledger L51). Dua belas bisa dibagi dua, tiga, dan empat, jadi grid yang
+sama bisa memuat peta selebar 7 kolom dan cerita selebar 5, atau empat peta kecil masing-masing 3 kolom.
+
+Gambarlah tata letaknya sebagai kotak kosong lebih dulu. Tulis di setiap kotak apa isinya, ukurannya dalam milimeter, dan
+bab asalnya. Baru setelah kotak-kotaknya pas, Anda membuat isinya.
+
+![Versi akademik sebagai kotak kosong di atas grid 12 kolom, digambar sebelum isinya dibuat.](images/13-sketch.png){fig-alt="Kerangka versi akademik pada A3. Pita tegak yang samar menunjukkan 12 kolom. Judul dan subjudul berada di bagian atas, di atas sebuah garis. Di kiri, kotak besar bertanda peta utama, 227 kali 173 mm, dengan kotak lebih kecil untuk peta lokasi di sudut kiri atasnya dan legenda di sudut kanan bawahnya; di bawahnya, empat kotak kecil untuk langkah-langkah metode. Di kanan, tiga cerita bernomor, masing-masing berupa judul, beberapa baris teks, dan kotak untuk grafiknya dengan ukurannya dalam milimeter."}
+
+**Lihat dulu sebelum lanjut.** Kerangka itu sudah berisi teks. Menulis teks sebelum membuat grafik membuat setiap cerita
+tetap pendek, karena ruangnya sudah tetap.
+
+## 5. Tata letak bebas: satu peta, semua dibangun di dalamnya
+
+Tata letak bebas tidak punya grid, tetapi punya aturan. Aturan yang dipakai di sini berasal dari perbaikan tata letak
+peta oleh John Nelson (ledger L48), yang bekerja dengan tiga aturan: seimbangkan halaman, pangkas teks, dan buat
+elemen pendukung peta tetap kecil.
+
+**Keseimbangan.** Lihat bagian peta yang tidak memuat informasi penting. Sungai Taritatu mengalir dari kiri atas ke
+kanan bawah, jadi kanan atas dan kiri bawah adalah dataran yang kosong. Di dua tempat itulah semua yang bukan peta
+diletakkan: judul dan legenda di kanan atas, grafik profil dan skala di kiri bawah. Kedua kelompok itu kira-kira sama
+beratnya, seperti piring-piring di atas nampan.
+
+**Satu pusat perhatian.** Alur-alur lama adalah pusat perhatian halaman. Tidak ada hal lain yang mendapat kotak, bingkai,
+atau warna yang kuat. Peta dasarnya pucat: peta sungai dalam warna kertas yang terang dengan bayangan relief lembut yang
+disinari dari beberapa arah, sehingga dataran memperlihatkan teksturnya tanpa kata-kata.
+
+**Bukti di dalam peta.** Letakkan bukti di tempatnya. Titik laser adalah titik berwarna di peta, bukan grafik di sudut.
+Garis profil digambar di peta, dan grafiknya berada di sampingnya. Sebuah catatan bertuliskan "J berhenti di I" di samping
+tempat hal itu terjadi.
+
+**Elemen pendukung yang kecil.** Prajudul, judul tiga kata, dan satu subjudul abu-abu. Legenda berupa satu baris simbol
+peta itu sendiri. Peta lokasi berupa bentuk abu-abu, dengan tulisan "daerah peta" di atasnya. Panah utara yang lebih kecil
+dari ibu jari, skala batang dengan bilangan bulat, dan satu baris sumber data di sepanjang tepi bawah.
+
+## 6. Warna
+
+Pakai warna yang sudah dipelajari pembaca di tutorial ini, dan pakai setiap warna untuk satu hal saja:
+
+| Hal | Warna | Asalnya |
+|---|---|---|
+| Sungai sekarang | biru pucat `#a9d3dc` | Bab 6 |
+| Satu, dua, tiga langkah mundur | jingga `#e2a24a`, merah `#c4553a`, hijau `#6d8f56` | Bab 6 |
+| Urutan tidak diketahui | pasir `#b9a98a`, putus-putus | Bab 6 |
+| Lahan di bawah tebing sampai lahan di atas tebing | hijau keabuan yang sejuk sampai krem yang hangat (gaya bebas), biru sampai cokelat (akademik) | Bab 5 |
+| Peta lebih rendah dari laser sampai peta lebih tinggi | biru sampai jingga, abu-abu di tengah | Bab 8 |
+
+Buat peta dasar lebih terang daripada semua yang ada di atasnya. Cetak satu halaman hitam putih: alur-alur harus tetap
+menonjol dari dataran, dan nama serta legendanya harus tetap memberi tahu urutannya.
+
+## 7. Kata-kata
+
+- **Judul berupa kata kunci.** "Alur Sungai Lama" menyatakan isi halaman dalam tiga kata. Tempatnya
+  masuk ke prajudul yang lebih kecil di atasnya; metodenya ke subjudul abu-abu di bawahnya.
+- **Setiap angka berasal dari data.** Angka-angka di kedua halaman dihitung oleh skrip yang menggambarnya (ledger L50 dan
+  L51). Jika Anda mengubah alur yang ditelusuri, angkanya ikut berubah, dan memang seharusnya begitu.
+- **Catatan pendek, satu frasa tebal.** Sebuah catatan terdiri atas satu atau dua baris di samping bentang alamnya,
+  dengan satu frasa penting yang dicetak tebal: "J berhenti di I", "kini menjadi danau".
+- **Sumber data wajib ada.** GEM-15 meminta kredit "This dataset is produced by Google" (ledger L1). WorldCover berlisensi
+  CC BY 4.0 (ledger L17). Sebutkan data laser dan tempat Anda memperolehnya (ledger L19).
+
+## 8. Daftar periksa sebelum mencetak
+
+- [ ] Ceritanya muat dalam satu kalimat, dan masing-masing dari ketiga cerita punya satu angka dan satu gambar.
+- [ ] Setiap angka di halaman berasal dari skrip atau baris ledger.
+- [ ] Tidak ada yang lebih tipis dari sekitar 0,25 mm atau lebih kecil dari huruf 6 poin.
+- [ ] Setiap warna berarti satu hal, dan hal yang sama seperti di bagian lain karya Anda.
+- [ ] Halaman memuat sumber setiap dataset, dan menyebutkan bahwa alur yang ditelusuri adalah satu tafsiran, bukan survei.
+- [ ] Orang yang belum pernah melihat karya Anda bisa mengatakan isi halaman setelah satu menit.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Halaman terasa penuh tetapi sedikit isinya | Terlalu banyak cerita | Pertahankan tiga; pindahkan sisanya ke halaman kedua atau selebaran |
+| Mata melompat-lompat di halaman | Isi diletakkan di tempat yang muat, bukan pada satu garis | Pakai grid, atau untuk gaya bebas letakkan semua elemen pendukung dalam satu kelompok |
+| Bagian judul terasa berat | Ada kotak atau pita gelap di belakang judul | Buang kotaknya; letakkan judul di bagian peta yang kosong |
+| Catatan perlu legenda | Catatan terlalu jauh dari bentang alamnya | Pindahkan setiap catatan ke samping bentang alamnya dan tunjuk dengan panah pendek |
+
+## Selanjutnya
+
+Dengan rencana yang siap, buatlah halamannya. [Bab 14: Infografis gaya bebas dengan QGIS dan Inkscape](14-free-style-infographic.qmd)
+membuat peta satu halaman penuh; [Bab 15: Infografis akademik dengan Python](15-academic-infographic-python.ipynb) membuat
+versi di atas grid.

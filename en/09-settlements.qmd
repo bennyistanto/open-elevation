@@ -1,0 +1,171 @@
+---
+title: "Chapter 9: Settlements and floodplain elevation"
+glance:
+  build: "a map and a table that show how high the houses around Bojonegoro stand compared with the riverbanks, and a HAND map to compare"
+  needs: "QGIS 4.4 and the river map of the Bengawan Solo from Chapter 5"
+  time: "about 30 minutes"
+  level: "beginner; no code needed"
+---
+
+# Chapter 9: Settlements and floodplain elevation
+
+So far we have looked at empty forest. Along the Bengawan Solo, people have lived beside the river for a very long time. Where did they build?
+In this chapter you put almost 90,000 buildings on the river map, and they tell you something about the ground.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- combine buildings with the river map, and count them by height;
+- compare a share of buildings with a share of land, so that your numbers mean something;
+- calculate HAND, the height above the nearest drainage, and compare it with the river map;
+- explain why this is not a flood map.
+
+**Before running** this chapter, download the repository (on GitHub: **Code > Download ZIP**) and unzip it. Make the river map of the
+Bengawan Solo with the button from [Chapter 5](05-relative-elevation-model.ipynb) (files `solo_dtm.tif` and `solo_river.fgb`), and save it as `solo_river_map.tif`. You also
+need `sample-data/solo_buildings.fgb`, and for section 4 the HAND tool `qgis/hand.py`.
+
+## 1. Buildings on the river map
+
+![Buildings around Bojonegoro on the river map.](images/09-houses.png){fig-alt="Three maps with black dots for buildings on the river map. The large map shows the winding Bengawan Solo with rows of houses along both banks and few houses in the blue-green low land. A close view shows the town of Bojonegoro around an old river loop that is free of houses. Another shows villages as narrow rows on slightly higher ground."}
+
+Drag the river map and `solo_buildings.fgb` into QGIS, and load the style `qgis/river_rem.qml` for the river map. Each point is
+the middle of one building outline from Overture Maps, which combines OpenStreetMap with outlines found by computers in satellite
+images (ledger L21).
+
+**Look before moving on.** Three things are worth finding:
+
+1. **Houses follow the river** in long rows on both banks. The land right beside the river is often a little higher than the land behind it. When a
+   river floods, it can drop mud and sand next to its channel and build a low ridge there: a **natural levee** (ledger L22).
+2. **The old loop in the town** (map b). Houses fill the inside and the outside, but in the loop itself there are few.
+3. **Rows of houses far from the river** (map c). Many stand on narrow strips of higher ground. Some of these strips may be banks of an
+   older river. Others may be roads, or ground that people raised themselves. The map alone cannot tell you which.
+
+## 2. Count the buildings by height
+
+Eyes like patterns, so count as well. Open **Processing > Toolbox** and run these tools one after the other.
+
+| Step | Tool | Settings |
+|---|---|---|
+| 1 | **Clip raster by extent** | Input: the river map. Clipping extent: **Calculate from Layer > solo_buildings** |
+| 2 | **Reclassify by table** | Input: the result of step 1. Use the six rows below |
+| 3 | **Sample raster values** | Input: the buildings. Raster: the result of step 2. Prefix: `class_` |
+| 4 | **Statistics by categories** | Input: the result of step 3. Field with categories: `class_1`. The column **count** is the number of buildings |
+| 5 | **Raster layer unique values report** | Input: the result of step 2. The column **m²** is the area of each class |
+
+| Minimum | Maximum | Value |
+|---|---|---|
+| -100 | -2 | 1 |
+| -2 | -1 | 2 |
+| -1 | 0 | 3 |
+| 0 | 1 | 4 |
+| 1 | 2 | 5 |
+| 2 | 500 | 6 |
+
+Step 5 matters more than it seems. "Four thousand houses stand on low ground" says little until you know how much low ground there is.
+
+![Share of the land and share of the buildings, by height.](images/09-share.png){fig-alt="Bar chart with six height classes. Land more than 1 metre below the banks is 20 percent of the land but has 5 percent of the buildings. Land 0 to 1 metre above the banks is 18 percent of the land and has 37 percent of the buildings."}
+
+Land more than 1 m below the banks covers 20% of this map, but only 5% of the buildings stand there. Land from 0 to 2 m above the
+banks covers 26%, and has 52% of the buildings (ledger L23).
+
+## 3. Effect of buildings on the ground height
+
+A careful reader asks this now. GEM-15 removes buildings with a computer model. If it leaves a little of each roof behind, every village would
+look like a small hill, and our result would be wrong.
+
+So we asked the laser of Chapter 8. We took 139 laser points in villages and compared each with the open land around it
+(ledger L23):
+
+| | Village higher than the land around it by | At how many points |
+|---|---|---|
+| GEM-15 | 0.9 m | 88% |
+| Laser | 0.6 m | 71% |
+
+The villages do stand higher. But part of the difference, about 30 cm, is probably left over from roofs and trees. The pattern holds; the exact
+number does not. Write it like that in your own work.
+
+## 4. Height above the nearest drainage (HAND)
+
+The river map measures every place against the banks of one river. But rain that falls on a field does not go straight to the Bengawan
+Solo. It first runs into a ditch or a small stream. **HAND**, height above the nearest drainage, follows that path: from every cell downhill
+to the first stream, and gives the height above that stream (ledger L24).
+
+QGIS has no HAND tool of its own, so this repository brings one. Add it once: open **Processing > Toolbox**, click the Python icon at the
+top of the toolbox, choose **Add Script to Toolbox** and pick `qgis/hand.py`. It appears under **Scripts > Open elevation**.
+
+| Step | Tool | Settings |
+|---|---|---|
+| 1 | **Fill NoData** (under *GDAL*) | Input: `solo_dtm.tif`. Maximum distance: `100`. Save as `filled.tif`. This time the river is filled too, because the water must be able to flow through it |
+| 2 | **r.watershed** (under *GRASS*) | Elevation: `filled`. Minimum size of exterior watershed basin: `2000` cells, which is 0.45 km² here. Tick **Enable Single Flow Direction** and **Use positive flow accumulation even for likely underestimates**. Keep the outputs **Drainage direction** and **Stream segments** |
+| 3 | **Height above nearest drainage (HAND)** | Ground height: `filled`. Drainage directions and Streams: the two outputs of step 2 |
+
+Load `qgis/river_rem.qml` as the style of the result, so that it has the same colours as the river map.
+
+![The river map of Chapter 5 and HAND, for the same land.](images/09-hand.png){fig-alt="Two maps of the same land around Bojonegoro, in the same colours. In the upper map, the river map, most of the plain is blue-green: lower than the banks of the Bengawan Solo. In the lower map, HAND, the plain is pale, close to zero, and crossed by many thin dark lines for small streams. Along the Bengawan Solo HAND shows brown strips, higher than the river."}
+
+**Look before moving on.** The two maps disagree in two places:
+
+1. **Behind the river.** On the river map much of the plain is blue-green, lower than the banks. On the HAND map the same land is pale, close
+   to zero, because small streams run all over the plain. The water from these fields never reaches the Bengawan Solo directly.
+2. **Beside the river.** On the narrow ridges along the banks HAND is brown. Water from there runs straight into the Bengawan Solo, which lies
+   metres lower.
+
+Count the buildings again as in section 2, with the HAND map and the classes below 1 m, 1 to 2 m, 2 to 3 m, 3 to 5 m and above 5 m
+(ledger L39):
+
+| | Share of the land | Share of the buildings |
+|---|---|---|
+| HAND below 1 m | 46% | 17% |
+| HAND 1 to 2 m | 18% | 32% |
+| River map more than 1 m below the banks (section 2) | 20% | 5% |
+
+Both maps say the same thing: people avoid the lowest ground and build a little higher. But they draw the line in different places. HAND puts
+almost half of the land within 1 m of a stream.
+
+HAND also depends on how the computer sends the water across flat land. With another program, pysheds, and its own streams, 94% of the land
+gets a HAND within 1 m of ours, but the share of buildings below 1 m becomes 25% instead of 17% (ledger L39). So read HAND like the river
+map: as a pattern, not as exact numbers.
+
+## 5. Difference from a flood map
+
+It is tempting to call the blue-green land "the flood zone". Please don't. The river map knows only height. It does not know:
+
+- **dikes, pumps and gates**, which keep low land dry;
+- **how high the water comes**, and how often;
+- **where the water can flow**. A low place behind a ridge may stay dry, or it may fill with rain and not drain for weeks.
+
+HAND from section 4 does not know these things either. The water service of the United States uses it as one step of its flood maps, but
+together with measured flows (ledger L24). HAND alone is also only height. For real decisions, ask the people who
+measure the water: in Indonesia the river basin office (BBWS) and the disaster agency (BPBD).
+
+And ask the people in the rows of houses. They know where the water stands.
+
+## 6. Try it yourself
+
+1. Filter the buildings with `"class_1" <= 2`: these stand on the lowest ground. Where are they? Look at a few of them in a
+   satellite image.
+2. Buildings have a column `area_m2`. Are the very large ones, such as factories and warehouses, on higher or lower ground than the small ones?
+3. Trace the old loop in the town as in Chapter 6. What is in it today?
+4. Run step 2 of section 4 again with `500` and with `5000` cells. How do the streams and the HAND map change?
+
+## 7. Limitations
+
+- **A building is not a person.** A shop, a school and a chicken house each count as one.
+- **Some buildings are missing, others do not exist.** Two thirds of the outlines were drawn by people for OpenStreetMap, and one third was found by
+  computers (ledger L21).
+- **It shows a pattern, not a reason.** People also build along roads, near fields and near family.
+- **HAND depends on the streams you choose.** With a smaller threshold there are more streams, and more land is close to one.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Statistics by categories** shows a class without a number | Buildings on cells without height | Leave them out. In our test there were only a few |
+| The area in step 5 is far too large | Step 1 was skipped, so the report covers the whole map | Clip first |
+| **Height above nearest drainage** is not in the toolbox | The script was not added, or was added from another folder | Add `qgis/hand.py` again with **Add Script to Toolbox** |
+| HAND is a little below zero in some places | A closed hollow, lower than the stream that its water finally spills into | This is real. Here it is less than 1% of the land |
+| QGIS becomes slow with the points | Almost 90,000 points are drawn each time | Zoom in, or switch the layer off while you work |
+
+## What comes next
+
+Rivers are not the only shapes in a height file. [Chapter 10: Landform classification](10-landforms.qmd) lets the computer name
+hills, ridges and valleys, and looks for a river valley that has lost its river.

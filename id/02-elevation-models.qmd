@@ -1,0 +1,144 @@
+---
+title: "Bab 2: Model elevasi dan acuan ketinggian"
+glance:
+  build: "penampang melintang Sungai Taritatu yang menunjukkan hutan dan tanah di bawahnya"
+  needs: "QGIS 4.4 dan repositori ini yang sudah diunduh"
+  time: "sekitar 20 menit"
+  level: "pemula; tidak perlu kode"
+translated-from: 349dd1f5d496
+---
+
+# Bab 2: Model elevasi dan acuan ketinggian
+
+"Tempat ini tingginya 52 meter." Kedengarannya seperti fakta, tetapi masih ada dua pertanyaan. Ketinggian **apa**:
+tanah, atau pucuk pohon? Dan di atas **apa**: muka laut yang mana?
+
+Kalau jawabannya tertukar, Anda bisa membuat peta alur sungai lama di tempat yang sebenarnya hanya hutan. Dalam bab ini Anda belajar
+mengajukan kedua pertanyaan itu sebelum mengunduh apa pun.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- menjelaskan perbedaan antara model permukaan dan model tanah;
+- menggambar penampang melalui keduanya di QGIS dan membacanya;
+- memeriksa muka laut mana yang dipakai sebuah dataset, dan tahu kapan hal itu penting.
+
+**Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak. Anda memerlukan dua
+file dari `sample-data/`.
+
+## 1. Model permukaan dan model tanah
+
+| File di `sample-data/` | Yang diukur |
+|---|---|
+| `taritatu_dsm.tif` | **Permukaan**: hal pertama yang akan Anda sentuh dari atas. Pucuk pohon, atap, atau tanah jika tidak ada apa-apa di atasnya |
+| `taritatu_dtm.tif` | **Tanah**, dengan pohon yang sudah dihilangkan oleh model komputer |
+
+Keduanya berasal dari GEM-15 dan punya sel 15 m yang sama (ledger L1). Di peta dan makalah keduanya disebut **DSM** (*digital surface model*) dan
+**DTM** (*digital terrain model*). Kata **DEM** dipakai untuk keduanya, jadi kata itu tidak memberi tahu apa-apa: selalu periksa artinya.
+
+![Penampang melintang Sungai Taritatu. Garis antara hijau dan cokelat adalah tanah.](images/02-section.png){fig-alt="Grafik ketinggian di sepanjang garis 12 kilometer. Tanah adalah bidang cokelat antara 47 dan 60 meter. Duri-duri hijau di atasnya, yaitu hutan, mencapai 83 meter. Celah biru adalah sungai dan alur-alur lama."}
+
+Di separuh garis ini, permukaannya sekitar 9 m atau lebih di atas tanah, dan pohon tertinggi mencapai sekitar 30 m (ledger L13). Alur lama
+dalamnya hanya satu atau dua meter. Di model permukaan Anda akan melihat pohon, bukan alur.
+
+## 2. Buat penampang melintang
+
+1. Seret `taritatu_dsm.tif` dan `taritatu_dtm.tif` ke QGIS.
+2. QGIS perlu tahu bahwa kedua layer ini berisi ketinggian. Klik dua kali layer-nya, buka **Elevation**, dan centang **Represents Elevation
+   Surface**. Lakukan untuk kedua layer.
+3. Buka **View > Elevation Profiles > New Elevation Profile**. Sebuah panel baru muncul.
+4. Di panel itu, klik **Capture Curve**. Di peta, klik di sisi kiri sungai, lalu di sisi kanan, dan klik kanan untuk
+   mengakhiri.
+5. Kedua garis muncul di panel. Agar mudah dibedakan, beri warna yang berbeda di **Properties > Elevation**.
+
+**Lihat dulu sebelum lanjut.** Di mana kedua garis itu berimpit? Di situlah tempat tanpa pohon: gosong pasir, rumput,
+atau lumpur baru di tepi sungai. Di mana kedua garis terputus? Di situ ada air: GEM-15 tidak punya ketinggian di sana.
+
+Sekarang geser penampangnya. Klik **Nudge Left** atau **Nudge Right** beberapa kali. Garisnya bergeser melintasi dataran, dan
+alur-alur lama ikut bergeser. Bab 7 melakukan ini di sepanjang sungai.
+
+## 3. Ketelitian model tanah
+
+Tidak ada yang mengukur tanah di bawah setiap pohon. Satelit melihat pucuk pohon, lalu model komputer memperkirakan tanahnya dari banyak petunjuk. Jadi
+model tanah adalah **tebakan yang baik**:
+
+- Di lahan terbuka, permukaan dan tanah seharusnya hampir sama. Itulah pemeriksaan pertama Anda.
+- Di bawah hutan lebat, ketinggian tanah masih bisa meleset beberapa meter. Bab 8 mengukur seberapa besar.
+- Model tanah GEM-15 **dilatih di Amerika Serikat**, dengan peta tanah rinci yang dibuat dari lidar (pemindaian laser).
+  Google tidak menyebutkan data latih dari Indonesia (ledger L38). Di hutan hujan atau sawah, hasilnya mungkin kurang
+  baik. Jadi, periksa dulu sebelum memercayainya.
+- Detail halus di bawah hutan bisa berasal dari pohonnya. Percayalah pada bentuk yang bisa diikuti sepanjang ratusan meter, bukan pada satu gundukan.
+
+## 4. Acuan ketinggian: muka laut dan elipsoid
+
+Ketinggian di peta dihitung dari muka laut. Tetapi laut tidak rata: di beberapa tempat gaya gravitasi sedikit lebih kuat, dan menarik
+air ke atas. Satelit mengukur dari bentuk halus mirip telur, yaitu **elipsoid**. Selisih antara keduanya disebut **tinggi
+geoid**.
+
+![Jarak antara muka laut dan elipsoid.](images/02-geoid.png){fig-alt="Peta Indonesia yang diwarnai menurut tinggi geoid. Biru di barat, dengan -35 meter di Banda Aceh, krem di angka nol dekat Singapura, jingga dengan +28 meter di Bojonegoro, dan cokelat tua dengan +76 meter di Sungai Taritatu, Papua."}
+
+Jadi, tebing yang sama di tepi Sungai Taritatu tingginya sekitar 50 m di atas muka laut, dan sekitar 126 m di atas elipsoid (ledger L14). Kedua
+angka itu benar.
+
+Anda akan bertemu tiga "titik nol":
+
+| Nama | Apa itu | Di mana Anda menemuinya |
+|---|---|---|
+| **EGM2008** | Model muka laut dari tahun 2008 | GEM-15, Copernicus DEM, GEDTM30 (ledger L1, L2, L8) |
+| **EGM96** | Model yang lebih lama, dari tahun 1996 | Data lama seperti SRTM (ledger L16) |
+| **Elipsoid** (WGS84) | Bentuk yang halus itu | Pengukuran satelit seperti ICESat-2 (ledger L15), dan sebagian penerima GPS |
+
+EGM96 dan EGM2008 hampir sama. Di dalam peta di atas, keduanya berselisih lebih dari satu meter di sekitar sepersepuluh wilayah, dan lebih dari
+4 m di beberapa tempat (ledger L14). Itu cukup untuk menyembunyikan alur lama, atau memunculkan yang sebenarnya tidak ada.
+
+**Satu tempat, tiga ketinggian.** Ambil kotak 300 m yang paling padat di file bangunan kami: 472 bangunan di pusat
+Bojonegoro, di 111,88 BT, 7,14 LS. Ketinggian median bangunan-bangunan ini adalah (ledger L47):
+
+| Ketinggian | Di atas | Meter | Sumber |
+|---|---|---|---|
+| Tanah | EGM2008 | 18,5 | `solo_dtm.tif`, GEM-15 |
+| Permukaan: atap dan pohon | EGM2008 | 19,9 | `solo_copdem.tif`, Copernicus DEM |
+| Tanah | Elipsoid | 46,6 | GEM-15 ditambah tinggi geoid di sana, 28,1 m |
+
+Tiga jawaban yang benar untuk satu tempat. Di sini permukaan hanya 1,4 m di atas tanah: sel Copernicus selebar 30 m, jadi
+kebanyakan sel mencampur atap rendah dengan halaman dan jalan. Dan penerima yang memberikan ketinggian elipsoid akan
+menunjukkan 47 m di kota yang tingginya kurang dari 20 m di atas laut.
+
+**Kapan hal ini penting?**
+
+- **Tidak**, jika Anda memakai satu dataset dan membandingkan tempat-tempat yang berdekatan. Peta sungai di Bab 5 begitu: titik nolnya
+  hilang ketika Anda mengurangkan tinggi tebing.
+- **Ya**, jika Anda mengurangkan satu dataset dari dataset lain, atau membandingkan peta dengan ketinggian dari GPS atau laser.
+
+Untuk mengetahui titik nol sebuah file, periksa dulu halaman web dataset-nya. Lalu lihat di QGIS: **Properties > Information**. Banyak file
+tidak menyebutkannya.
+
+## 5. Pilih dataset
+
+Untuk kebanyakan proyek, tiga pertanyaan sudah cukup:
+
+1. **Hutan atau lahan terbuka?** Di hutan Anda memerlukan model tanah. Di lahan pertanian, model permukaan juga bisa dipakai.
+2. **Seberapa kecil hal yang Anda cari?** Alur selebar 300 m berarti 20 sel di GEM-15 dan 10 sel di dataset 30 m. Parit selebar 5 m
+   tidak terlihat di keduanya.
+3. **Untuk apa petanya?** Jika Anda mungkin menjualnya atau memakainya untuk pekerjaan, jangan pakai data dengan lisensi nonkomersial, seperti
+   FABDEM (ledger L9).
+
+Tabel di [Bab 3](03-download-data.ipynb) memuat empat dataset beserta lisensinya.
+
+## 6. Coba sendiri: Bengawan Solo
+
+1. Buka `solo_dtm.tif` (tanah) dan `solo_copdem.tif` (permukaan, dari Copernicus). Gambar penampang melintang sungai.
+2. Cari sebuah desa: tempat yang permukaannya beberapa meter di atas tanah. Cocokkan dengan `solo_satellite.tif`.
+3. Apakah selisih kedua garis itu sebesar di tepi Sungai Taritatu? Mengapa?
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Panel profil tetap kosong | Layernya belum ditandai sebagai ketinggian | **Properties > Elevation > Represents Elevation Surface** |
+| Hanya satu garis yang terlihat | Layer dimatikan di daftar dalam panel profil | Centang di sana |
+| Garisnya hampir datar | Sumbu ketinggian terlalu kecil untuk lahan sedatar ini | Perbesar dengan tetikus di dalam panel |
+| Kedua garis terputus | Air, atau data yang hilang | Bandingkan dengan citra satelit. Bab 4 menjelaskan jenis-jenis celah |
+
+## Selanjutnya
+
+Anda sudah tahu apa yang harus ditanyakan. [Bab 3: Mengunduh data elevasi](03-download-data.ipynb) menunjukkan cara mengambil data ketinggian untuk tempat pilihan Anda sendiri.

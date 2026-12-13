@@ -1,0 +1,141 @@
+---
+title: "Data Elevasi Terbuka"
+description: "Menemukan alur sungai lama di Indonesia dengan data elevasi terbuka dan perangkat lunak bebas."
+toc: false
+---
+
+# Data Elevasi Terbuka
+
+::: {.lead}
+Pemetaan Sungai dan Bentuk Lahan
+:::
+
+![Sungai Taritatu di Papua, diluruskan: 36 km peta sungai di sepanjang garis tengah sabuk kelokannya, selebar 10 km, hulu di kanan (Bab 7). Biru adalah tanah yang lebih rendah dari tebing sungai, cokelat lebih tinggi; biru paling tua adalah air terbuka dan beberapa celah dalam data.](../assets/hero/hero.webp){.hero fig-alt="Sebuah pita panjang mendatar berwarna biru, krem, dan cokelat. Sungai berwarna gelap berkelok rapat dari kiri ke kanan, dan di sekitarnya banyak lengkung dan kelokan biru pucat yang menandai alur lama yang ditinggalkan sungai."}
+
+Sungai berpindah. Ketika sungai memotong leher sebuah kelokan, alur lamanya ditinggalkan. Sebagian alur lama masih
+berisi air. Sebagian lagi terisi lumpur, sawah, atau hutan, sehingga sulit terlihat pada citra satelit. Data
+ketinggian masih bisa menunjukkannya.
+
+Dalam tutorial ini Anda memakai data elevasi terbuka dan perangkat lunak bebas untuk menemukan alur lama **Sungai Taritatu** di
+Papua dan **Bengawan Solo** di Jawa Timur, lalu memetakannya. Bab-bab berikutnya
+mengunjungi lembah kering, dua gunung api, dan dasar Laut Jawa. Sebagian besar pekerjaan dilakukan di QGIS
+dengan tetikus. Python tersedia bagi yang berminat, dan boleh dilewati.
+
+**Untuk siapa.** Siapa saja yang pernah membuka peta di QGIS, atau ingin mencobanya. Sebagian besar bab tidak
+memerlukan pemrograman: Bab 3 dan 5 menawarkan Python sebagai pilihan, Bab 7, 8, dan 11 mengerjakan sebagian
+pekerjaannya dengan Python, dan Bab 15 menggambar satu halaman penuh dengan Python. Baru mengenal peta? Mulailah dari
+Bab 1.
+
+## Cakupan dan batasan tutorial ini
+
+Ini adalah tutorial tentang membaca data elevasi terbuka dengan perangkat lunak bebas. Ini bukan survei geologi atau
+peta banjir.
+
+- **Alur lama dibaca dari ketinggian, tidak diperiksa di lapangan.** Alur yang ditelusuri dalam bab-bab ini adalah
+  satu contoh tafsiran. Urutannya (mana yang lebih tua) berasal dari tempat satu alur berhenti di alur lain, bukan
+  dari penanggalan, dan warna yang sama tidak berarti umur yang sama (Bab 6).
+- **Ketinggian di bawah hutan adalah model.** GEM-15 membuang pohon-pohonnya, tetapi di bawah hutan lebat ketinggian
+  tanah masih bisa meleset beberapa meter. Bab 8 mengukurnya dengan laser dari luar angkasa: di sepanjang Sungai
+  Taritatu, separuh titik cocok dalam sekitar 1 m, dan satu dari sepuluh meleset lebih dari 3 m. Selisih kecil pada
+  peta sungai tidak pasti.
+- **Bangunan di peta sungai bukan peta banjir.** Bab 9 mengukur seberapa tinggi bangunan berdiri di atas sungai; bab
+  itu tidak tahu apa-apa tentang tanggul, pompa, dan pintu air, atau seberapa tinggi air datang.
+- **Dasar laut bukan daratan lama.** Bab 12 menurunkan muka laut 120 m di atas dasar laut hari ini, yang selama ribuan
+  tahun ditimbuni lumpur oleh sungai dan ombak, dan sebagian besar tidak pernah diukur secara langsung.
+
+**QGIS sebagai inti.** Setiap program punya perannya sendiri:
+
+| Perangkat lunak | Perannya di sini |
+|------|------------------|
+| QGIS | membuka, mewarnai, dan mengukur data, membuat peta sungai dengan satu model, menelusuri alur lama, dan menata halaman cetak (semua bab kecuali Bab 13) |
+| GRASS GIS | alat aliran, bentuk lahan, dan cakrawala, dijalankan dari **Processing Toolbox** QGIS tanpa membuka GRASS (Bab 9 sampai 12) |
+| GDAL | membaca dan menulis setiap file raster dan vektor, di dalam QGIS maupun di Python |
+| Python dengan NumPy, SciPy, rasterio, GeoPandas, dan Matplotlib | notebook: unduhan dan peta sungai sebagai pilihan (Bab 3 dan 5), penampang, akurasi, dan matahari terbit sebagian (Bab 7, 8, dan 11), dan halaman akademik (Bab 15) |
+| Inkscape | catatan dan panah pada halaman gaya bebas (Bab 14) |
+
+## Alur kerja
+
+Setiap kotak adalah jenis data atau hasil. Setiap panah memuat nomor bab yang mengerjakan langkah tersebut.
+
+```{mermaid}
+%%{init: {"theme": "neutral"}}%%
+flowchart TB
+  S["Data elevasi terbuka<br/>GEM-15, Copernicus DEM, GEDTM30"] -->|Bab 2, 3| C["Ketinggian untuk satu sungai<br/>tanah, bukan pucuk pohon"]
+  C -->|Bab 4| R["Siap dipakai<br/>air dan celah dipilah"]
+  R -->|Bab 5| M["Peta sungai<br/>tinggi terhadap tebing"]
+  M -->|Bab 6| O["Alur lama<br/>ditelusuri dan diurutkan"]
+  M -->|Bab 7| X["Penampang<br/>dan sabuk yang diluruskan"]
+  L["Ketinggian laser<br/>NASA ICESat-2"] -->|Bab 8| A["Seberapa jauh bisa dipercaya"]
+  M -->|Bab 8| A
+  R -->|Bab 9 sampai 12| Q["Pertanyaan lain, data yang sama<br/>bangunan, bentuk lahan,<br/>matahari terbit, sungai terendam"]
+  O -->|Bab 13 sampai 15| P["Satu halaman cetak<br/>gaya bebas dan akademik"]
+  X -->|Bab 13 sampai 15| P
+  A -->|Bab 13 sampai 15| P
+```
+
+## Bab
+
+{{< include _chapters.md >}}
+
+Bab 1 menunjukkan peta yang sudah jadi. Bab 2 sampai 4 menyiapkan data ketinggian dengan benar, Bab 5 sampai 8
+menemukan sungai lama dan mengukur seberapa jauh peta bisa dipercaya, dan Bab 9 sampai 12 memakai data yang sama untuk
+pertanyaan lain. Bab 13 sampai 15 menceritakan temuannya dalam satu halaman cetak, dalam dua versi.
+
+Setiap bab dibuka dengan "Sekilas": apa yang dibuat, apa yang dibutuhkan dari bab sebelumnya, dan berapa lama
+waktunya.
+
+## Sebelum mulai
+
+- **Perangkat lunak:** semuanya bebas dan sumber terbuka. [QGIS](https://qgis.org/), yang pemasangnya biasanya sudah
+  menyertakan alat-alat GRASS. Untuk bagian Python yang bersifat opsional, pakai environment dalam
+  [`environment.yml`](https://github.com/osgeoid/open-elevation/blob/main/environment.yml). Bab 14 juga memakai
+  [Inkscape](https://inkscape.org/).
+- **Diuji pada:** Windows 11 dengan QGIS 4.4.0, GRASS 8.5.0, Python 3.14 dan GDAL 3.12, serta Inkscape 1.3.2. Bab-bab
+  ini belum dijalankan di macOS atau Linux.
+- **Data:** potongan kecil dari setiap dataset ada di `sample-data/` dan sudah disertakan dalam repositori (sekitar
+  36 MB), sehingga Anda bisa mulai tanpa akun atau unduhan besar. Bab 3 menunjukkan cara memotong data yang sama untuk
+  sungai mana pun di Indonesia.
+- **Notebook:** Bab 3, 5, 7, 8, 11, dan 15 adalah notebook, ditampilkan bersama keluaran dari eksekusi penulis. Tautan
+  "Lihat sumber" di setiap halaman membukanya di GitHub, tempat Anda dapat mengunduh dan menjalankannya sendiri.
+  Setiap notebook diakhiri dengan checkpoint yang berhenti dengan galat bila hasilnya tidak sesuai dengan yang
+  diharapkan bab tersebut.
+- **Nama menu dan alat** ditulis dalam bahasa Inggris, seperti di QGIS berbahasa Inggris. Dalam teks, angka desimal memakai koma;
+  di QGIS dan Python ketiklah titik.
+
+## Asal angka-angka
+
+Setiap angka dalam bab berasal dari keluaran sel di bab yang sama, atau dari satu baris di
+[halaman sumber](sources.qmd), yang menjelaskan bagaimana angka itu diukur, dengan skrip apa, atau di mana dibaca.
+
+## Kredit data
+
+- **GEM-15 v1.1:** dataset ini diproduksi oleh Google ("This dataset is produced by Google"). CC BY 4.0.
+- **Copernicus DEM:** produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+  2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the
+  Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+- **GEDTM30 v1.2:** OpenGeoHub, CC BY 4.0.
+- **Ketinggian laser:** NASA ICESat-2 ATL08, melalui OpenAltimetry.
+- **Tutupan lahan:** © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0.
+- **Perubahan air:** EC JRC/Google, Global Surface Water v1.4.
+- **Bangunan:** © OpenStreetMap contributors, Overture Maps Foundation, ODbL.
+- **Dasar laut:** GEBCO Compilation Group (2025) GEBCO 2025 Grid, doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29.
+- **Citra satelit:** berisi data Copernicus Sentinel 2020 dan 2023 yang telah dimodifikasi.
+- **Garis sungai:** dibuat dari ESA WorldCover 2021 dan JRC Global Surface Water. Garis Barito dibuat dari GEM-15.
+
+## English
+
+Seluruh seri ini juga tersedia dalam [bahasa Inggris](../en/index.qmd).
+
+## Repositori
+
+Kode sumber, isu, dan riwayat: [github.com/osgeoid/open-elevation](https://github.com/osgeoid/open-elevation).
+Koreksi, bab baru, dan terjemahan sangat diterima: lihat
+[cara berkontribusi](https://github.com/osgeoid/open-elevation/blob/main/CONTRIBUTING.id.md).
+Pengelola: Benny Istanto. Bagian dari tutorial [OSGeo Indonesia](https://osgeo.id/).
+
+## Lisensi dan sitasi
+
+Kode berlisensi [MIT](https://github.com/osgeoid/open-elevation/blob/main/LICENSE), teks dan gambar berlisensi
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Data mengikuti ketentuannya masing-masing, yang tercantum di
+atas dan di [halaman sumber](sources.qmd). Untuk mengutip tutorial ini, gunakan
+[file sitasi](https://github.com/osgeoid/open-elevation/blob/main/CITATION.cff) repositori.

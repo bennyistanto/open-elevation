@@ -1,0 +1,135 @@
+---
+title: "Bab 4: Menyiapkan data elevasi"
+glance:
+  build: "peta celah dalam sebuah file ketinggian, dan salinannya dengan celah yang tepat sudah terisi"
+  needs: "QGIS 4.4 dan repositori ini yang sudah diunduh"
+  time: "sekitar 25 menit"
+  level: "pemula; tidak perlu kode"
+translated-from: f1a363f42cff
+---
+
+# Bab 4: Menyiapkan data elevasi
+
+Perbesar sebuah model tanah, dan Anda akan menemukan sel yang tidak berisi apa-apa. Rasanya ingin mengisi semuanya lalu lanjut. Jangan: sel
+kosong bisa jadi sungai, dan justru sungai itulah yang kita cari.
+
+Dalam bab ini Anda memilah dulu sel-sel yang kosong, lalu mengisi hanya yang memang perlu diisi.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- membedakan air dari data yang hilang, dan membuat peta keduanya;
+- mengisi celah kecil di daratan dan membiarkan air tetap kosong;
+- mengubah proyeksi peta sebuah file tanpa merusaknya.
+
+**Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak. Anda memerlukan dua
+file dari `sample-data/`.
+
+| File di `sample-data/` | Isinya |
+|---|---|
+| `taritatu_dtm.tif` | Ketinggian tanah di sepanjang Sungai Taritatu, sel 15 m |
+| `taritatu_landcover.tif` | Apa yang menutupi tanah, pada grid yang sama: ESA WorldCover 2021. Kode 80 adalah air, 10 adalah pohon (ledger L17) |
+
+## 1. Jenis sel kosong
+
+![Di mana model tanah Taritatu kosong, dan mengapa.](images/04-gaps.png){fig-alt="Tiga peta. Yang besar menunjukkan dataran Taritatu dalam warna abu-abu dengan kelokan sungai biru dan daratan tanpa data berwarna merah: kotak-kotak tersebar di timur laut dan satu daerah luas di perbukitan di barat daya. Peta dekat menunjukkan air biru dengan tepi merah tipis. Peta lainnya menunjukkan kotak merah dengan sisi lurus."}
+
+Di peta ini, 15% selnya kosong. Kurang dari setengahnya adalah air (ledger L18):
+
+1. **Air.** GEM-15 mengosongkan sungai dan danau, beserta sedikit tepi di sekelilingnya (ledger L1). Tepi ini adalah garis merah tipis di
+   peta b.
+2. **Blok yang hilang.** Kotak dengan sisi lurus, seperti di peta c. Alam tidak menggambar garis lurus, jadi ini cara dataset
+   mengatakan "kami tidak tahu". Yang terbesar ada di perbukitan.
+3. **Lubang kecil** berukuran satu atau beberapa sel, kebanyakan di dekat alur lama. Sebagian adalah air sempit yang terlewat oleh peta tutupan lahan.
+
+Bentuknya sudah menunjukkan jenisnya. Tetapi biarkan komputer yang memilah, supaya hasilnya bisa dipakai nanti.
+
+## 2. Petakan sel kosong
+
+Buka **Processing > Toolbox** dan cari nama-nama di bawah ini.
+
+1. **Fill NoData cells** (di bawah *Raster tools*). Masukan: `taritatu_dtm`. Nilai isian: `-100`. Simpan hasilnya sebagai `full.tif`. Di sini tidak ada tempat
+   yang tingginya -100 m, jadi sekarang angka ini menandai sel yang kosong.
+2. **Raster calculator** (di bawah *Raster analysis*). Centang layer `full` dan `taritatu_landcover`, lalu ketik:
+
+   ```
+   ("full@1" = -100) * (1 + ("taritatu_landcover@1" != 80))
+   ```
+
+   Simpan sebagai `gaps.tif`. QGIS menghitung pernyataan benar sebagai 1 dan salah sebagai 0. Jadi sebuah sel menjadi **0** jika punya ketinggian, **1** jika
+   kosong dan air, dan **2** jika kosong dan daratan.
+3. Beri warna pada layer: **Properties > Symbology > Paletted/Unique values > Classify**. Buat 0 transparan, 1 biru, dan 2 merah.
+
+**Lihat dulu sebelum lanjut.** Bandingkan dengan peta a di atas. Lalu jalankan **Raster layer unique values report** pada `gaps`: alat ini menghitung sel
+setiap jenis. Apakah Anda akan menerima file ini untuk proyek Anda? Jika warna merah menutupi tempat yang penting bagi Anda, pilih dataset lain
+sekarang (lihat Bab 3).
+
+## 3. Isi sel kosong seperlunya
+
+Tanyakan dulu untuk apa petanya:
+
+| Yang ingin Anda buat | Isi daratan? | Isi air? |
+|---|---|---|
+| Peta sungai (Bab 5) | Tidak perlu | **Jangan.** Sungai yang terisi terlihat seperti daratan |
+| Anak sungai dan aliran (Bab 10) | Ya: satu lubang bisa menghentikan aliran | Ya |
+| Gambar dengan bayangan relief | Hanya lubang kecil | Tidak |
+
+Untuk mengisi lubang kecil di daratan dan membiarkan air tetap kosong:
+
+1. **Fill NoData** (di bawah *GDAL > Raster analysis*). Masukan: `taritatu_dtm`. Jarak maksimum: `8` sel, yaitu 120 m.
+   Simpan sebagai `filled.tif`.
+2. Langkah ini juga mengisi sungai. Keluarkan lagi dengan **Raster calculator**:
+
+   ```
+   "filled@1" / ("taritatu_landcover@1" != 80)
+   ```
+
+   Di daratan Anda membagi dengan 1 dan tidak ada yang berubah. Di air Anda membagi dengan 0, yang tidak punya jawaban, jadi QGIS membiarkan selnya kosong.
+
+Bagian daratan yang kosong turun dari 8,7% menjadi 3,5%. Yang tersisa adalah bagian tengah blok-blok besar (ledger L18).
+
+## 4. Ketelitian sel yang diisi
+
+Sel yang diisi bukan hasil pengukuran. Nilainya adalah rata-rata tetangganya. Kami mengujinya: kami menyembunyikan sel yang sebenarnya punya ketinggian, mengisinya
+dari jarak yang lebih jauh, lalu membandingkannya (ledger L18).
+
+| Di mana | Galat median | Satu dari sepuluh sel lebih buruk dari |
+|---|---|---|
+| Di dataran | 0,2 m | 1,3 m |
+| Di perbukitan | 4,8 m | 42 m |
+
+Di dataran, pengisian berjalan baik. Di perbukitan, pengisian menciptakan lereng yang halus di tempat yang mungkin sebenarnya punggungan. **Simpan `gaps.tif`**, dan letakkan di atas setiap peta
+yang Anda buat dari data isian, supaya Anda tidak pernah menjelaskan bentuk yang Anda buat sendiri.
+
+## 5. Ubah proyeksi
+
+Sebagian file menyimpan posisi dalam derajat, sedangkan untuk jarak dan kemiringan Anda memerlukan meter. `taritatu_dtm.tif` sudah dalam meter (zona UTM 54S). Untuk
+file Anda sendiri:
+
+1. **Warp (reproject)** (di bawah *GDAL > Raster projections*). Pilih zona UTM wilayah Anda sebagai target CRS.
+2. **Resampling method**: pilih **Bilinear** untuk ketinggian. Cara ini mencampur sel-sel tetangga dan menghasilkan permukaan yang halus. Untuk kelas, seperti
+   tutupan lahan, pakai **Nearest Neighbour**: rata-rata kelas 10 dan kelas 80 adalah 45, yang tidak berarti apa-apa.
+3. Tentukan sendiri resolusinya, misalnya `15`.
+
+Lakukan **satu kali saja**, dari file aslinya. Setiap kali Anda mengubah proyeksi, ketinggiannya dicampur lagi dan detail halusnya memudar.
+
+Jika dua raster harus cocok sel demi sel, seperti di bagian 2, pakai **Align rasters** (di bawah *Raster tools*) dan pilih salah satunya sebagai acuan.
+
+## 6. Coba sendiri: Bengawan Solo
+
+1. Buat `gaps.tif` untuk `solo_dtm.tif` dan `solo_landcover.tif`.
+2. Apakah bagian daratan yang hilang lebih besar atau lebih kecil daripada di Sungai Taritatu?
+3. Cari sel kosong di sepanjang sungai yang berwarna merah. Apa yang Anda lihat di sana pada `solo_satellite.tif`?
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Raster calculator tidak menemukan sebuah layer | Nama dalam rumus tidak sama dengan nama di panel **Layers** | Ganti nama layer-nya, atau klik dua kali di kalkulator untuk memasukkan namanya |
+| Seluruh hasilnya 0 | Nilai isian dalam rumus berbeda dari nilai di langkah 1 | Pakai `-100` di keduanya |
+| Ada dua alat bernama "Fill NoData" | Yang satu memasukkan angka tetap, yang lain melihat sel tetangga | **Fill NoData cells** adalah yang pertama, **Fill NoData** di bawah GDAL yang kedua |
+| Muncul garis-garis atau undakan setelah mengubah proyeksi | Nearest Neighbour dipakai untuk ketinggian | Mulai lagi dari file asli dengan Bilinear |
+
+## Selanjutnya
+
+Data ketinggian Anda sudah siap. Di [Bab 5: Model elevasi relatif (REM)](05-relative-elevation-model.ipynb) Anda mengurangkan tinggi
+tebing sungai, dan alur-alur lama pun muncul.

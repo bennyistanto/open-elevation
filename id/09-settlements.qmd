@@ -1,0 +1,172 @@
+---
+title: "Bab 9: Permukiman dan elevasi dataran banjir"
+glance:
+  build: "peta dan tabel yang menunjukkan seberapa tinggi letak rumah-rumah di sekitar Bojonegoro dibandingkan dengan tebing sungai, dan peta HAND sebagai pembanding"
+  needs: "QGIS 4.4 dan peta sungai Bengawan Solo dari Bab 5"
+  time: "sekitar 30 menit"
+  level: "pemula; tidak perlu kode"
+translated-from: 23017ede9260
+---
+
+# Bab 9: Permukiman dan elevasi dataran banjir
+
+Sejauh ini kita melihat hutan yang tidak berpenghuni. Di sepanjang Bengawan Solo, orang sudah sangat lama tinggal di tepi sungai. Di mana mereka membangun?
+Dalam bab ini Anda meletakkan hampir 90.000 bangunan di atas peta sungai, dan bangunan-bangunan itu bercerita tentang tanahnya.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- menggabungkan bangunan dengan peta sungai, dan menghitungnya menurut ketinggian;
+- membandingkan bagian bangunan dengan bagian lahan, supaya angka Anda punya arti;
+- menghitung HAND, ketinggian di atas saluran air terdekat, dan membandingkannya dengan peta sungai;
+- menjelaskan mengapa ini bukan peta banjir.
+
+**Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak. Buat peta sungai
+Bengawan Solo dengan tombol dari [Bab 5](05-relative-elevation-model.ipynb) (file `solo_dtm.tif` dan `solo_river.fgb`), dan simpan sebagai `solo_river_map.tif`. Anda juga
+memerlukan `sample-data/solo_buildings.fgb`, dan untuk bagian 4 alat HAND `qgis/hand.py`.
+
+## 1. Bangunan di peta sungai
+
+![Bangunan di sekitar Bojonegoro di atas peta sungai.](images/09-houses.png){fig-alt="Tiga peta dengan titik hitam untuk bangunan di atas peta sungai. Peta besar menunjukkan Bengawan Solo yang berkelok dengan deretan rumah di kedua tebing dan sedikit rumah di tanah rendah yang biru kehijauan. Peta dekat menunjukkan kota Bojonegoro di sekeliling kelokan sungai lama yang bebas dari rumah. Peta lainnya menunjukkan desa-desa berupa deretan sempit di tanah yang sedikit lebih tinggi."}
+
+Seret peta sungai dan `solo_buildings.fgb` ke QGIS, dan muat gaya `qgis/river_rem.qml` untuk peta sungai. Setiap titik adalah
+bagian tengah satu garis tepi bangunan dari Overture Maps, yang menggabungkan OpenStreetMap dengan garis tepi yang ditemukan komputer di citra
+satelit (ledger L21).
+
+**Lihat dulu sebelum lanjut.** Ada tiga hal yang layak dicari:
+
+1. **Rumah mengikuti sungai** dalam deretan panjang di kedua tebing. Lahan tepat di samping sungai sering sedikit lebih tinggi daripada lahan di belakangnya. Ketika
+   banjir, sungai bisa menjatuhkan lumpur dan pasir di samping alurnya dan membangun gundukan rendah di sana: **tanggul alam** (ledger L22).
+2. **Kelokan lama di dalam kota** (peta b). Rumah memenuhi bagian dalam dan luarnya, tetapi di kelokannya sendiri hanya ada sedikit.
+3. **Deretan rumah yang jauh dari sungai** (peta c). Banyak yang berdiri di jalur sempit tanah yang lebih tinggi. Sebagian jalur ini mungkin tebing
+   sungai yang lebih tua. Yang lain mungkin jalan, atau tanah yang ditinggikan orang. Peta saja tidak bisa memberi tahu Anda yang mana.
+
+## 2. Hitung bangunan menurut ketinggian
+
+Mata menyukai pola, jadi kita hitung juga. Buka **Processing > Toolbox** dan jalankan alat-alat ini satu per satu.
+
+| Langkah | Alat | Pengaturan |
+|---|---|---|
+| 1 | **Clip raster by extent** | Masukan: peta sungai. Clipping extent: **Calculate from Layer > solo_buildings** |
+| 2 | **Reclassify by table** | Masukan: hasil langkah 1. Pakai enam baris di bawah ini |
+| 3 | **Sample raster values** | Masukan: bangunan. Raster: hasil langkah 2. Prefix: `class_` |
+| 4 | **Statistics by categories** | Masukan: hasil langkah 3. Field with categories: `class_1`. Kolom **count** adalah jumlah bangunan |
+| 5 | **Raster layer unique values report** | Masukan: hasil langkah 2. Kolom **m²** adalah luas setiap kelas |
+
+| Minimum | Maximum | Value |
+|---|---|---|
+| -100 | -2 | 1 |
+| -2 | -1 | 2 |
+| -1 | 0 | 3 |
+| 0 | 1 | 4 |
+| 1 | 2 | 5 |
+| 2 | 500 | 6 |
+
+Langkah 5 lebih penting daripada kelihatannya. "Empat ribu rumah berdiri di tanah rendah" tidak banyak berarti sebelum Anda tahu seberapa luas tanah rendahnya.
+
+![Bagian lahan dan bagian bangunan, menurut ketinggian.](images/09-share.png){fig-alt="Diagram batang dengan enam kelas ketinggian. Lahan lebih dari 1 meter di bawah tebing adalah 20 persen dari lahan tetapi hanya punya 5 persen bangunan. Lahan 0 sampai 1 meter di atas tebing adalah 18 persen dari lahan dan punya 37 persen bangunan."}
+
+Lahan lebih dari 1 m di bawah tebing menutupi 20% peta ini, tetapi hanya 5% bangunan berdiri di sana. Lahan 0 sampai 2 m di atas
+tebing menutupi 26%, dan punya 52% bangunan (ledger L23).
+
+## 3. Pengaruh bangunan pada ketinggian tanah
+
+Pembaca yang teliti akan bertanya begitu. GEM-15 menghilangkan bangunan dengan model komputer. Jika model itu menyisakan sedikit dari setiap atap, setiap desa akan
+tampak seperti bukit kecil, dan hasil kita keliru.
+
+Jadi kami bertanya pada laser dari Bab 8. Kami mengambil 139 titik laser di desa dan membandingkan masing-masing dengan lahan terbuka di sekitarnya
+(ledger L23):
+
+| | Desa lebih tinggi daripada lahan di sekitarnya sebesar | Di berapa titik |
+|---|---|---|
+| GEM-15 | 0,9 m | 88% |
+| Laser | 0,6 m | 71% |
+
+Desa-desa itu memang lebih tinggi. Tetapi sebagian selisihnya, sekitar 30 cm, mungkin adalah sisa atap dan pohon. Polanya tetap berlaku; angka
+persisnya tidak. Tuliskan seperti itu juga dalam pekerjaan Anda.
+
+## 4. Ketinggian di atas saluran air terdekat (HAND)
+
+Peta sungai mengukur setiap tempat terhadap tebing satu sungai saja. Padahal hujan yang jatuh di sawah tidak langsung menuju Bengawan Solo.
+Air itu lebih dulu mengalir ke parit atau aliran air kecil. **HAND** (*height above nearest drainage*), ketinggian di atas saluran air terdekat,
+mengikuti jalur itu: dari setiap sel turun ke aliran air pertama yang dicapai, lalu memberikan ketinggian di atas aliran itu (ledger L24).
+
+QGIS tidak punya alat HAND sendiri, jadi repositori ini membawakannya. Tambahkan sekali saja: buka **Processing > Toolbox**, klik ikon Python di
+bagian atas toolbox, pilih **Add Script to Toolbox**, lalu pilih `qgis/hand.py`. Alat itu muncul di **Scripts > Open elevation**.
+
+| Langkah | Alat | Pengaturan |
+|---|---|---|
+| 1 | **Fill NoData** (di bawah *GDAL*) | Input: `solo_dtm.tif`. Maximum distance: `100`. Simpan sebagai `filled.tif`. Kali ini sungainya juga diisi, karena air harus bisa mengalir melewatinya |
+| 2 | **r.watershed** (di bawah *GRASS*) | Elevation: `filled`. Minimum size of exterior watershed basin: `2000` sel, di sini sama dengan 0,45 km². Centang **Enable Single Flow Direction** dan **Use positive flow accumulation even for likely underestimates**. Pertahankan keluaran **Drainage direction** dan **Stream segments** |
+| 3 | **Height above nearest drainage (HAND)** | Ground height: `filled`. Drainage directions dan Streams: kedua keluaran dari langkah 2 |
+
+Muat `qgis/river_rem.qml` sebagai gaya hasilnya, supaya warnanya sama dengan peta sungai.
+
+![Peta sungai dari Bab 5 dan HAND, untuk lahan yang sama.](images/09-hand.png){fig-alt="Dua peta dari lahan yang sama di sekitar Bojonegoro, dengan warna yang sama. Di peta atas, peta sungai, sebagian besar dataran berwarna biru kehijauan: lebih rendah daripada tebing Bengawan Solo. Di peta bawah, HAND, dataran berwarna pucat, mendekati nol, dan dilintasi banyak garis gelap tipis, yaitu aliran air kecil. Di sepanjang Bengawan Solo, HAND menunjukkan jalur cokelat, lebih tinggi daripada sungai."}
+
+**Lihat dulu sebelum lanjut.** Kedua peta berbeda di dua tempat:
+
+1. **Di belakang sungai.** Di peta sungai, sebagian besar dataran berwarna biru kehijauan, lebih rendah daripada tebing. Di peta HAND, lahan yang sama
+   berwarna pucat, mendekati nol, karena aliran air kecil ada di seluruh dataran. Air dari sawah-sawah ini tidak langsung sampai ke Bengawan Solo.
+2. **Di samping sungai.** Di punggungan sempit di sepanjang tebing, HAND berwarna cokelat. Air dari sana langsung mengalir ke Bengawan Solo, yang
+   letaknya beberapa meter lebih rendah.
+
+Hitung lagi bangunannya seperti di bagian 2, dengan peta HAND dan kelas di bawah 1 m, 1 sampai 2 m, 2 sampai 3 m, 3 sampai 5 m, dan di atas 5 m
+(ledger L39):
+
+| | Bagian lahan | Bagian bangunan |
+|---|---|---|
+| HAND di bawah 1 m | 46% | 17% |
+| HAND 1 sampai 2 m | 18% | 32% |
+| Peta sungai lebih dari 1 m di bawah tebing (bagian 2) | 20% | 5% |
+
+Kedua peta mengatakan hal yang sama: orang menghindari tanah yang paling rendah dan membangun sedikit lebih tinggi. Tetapi keduanya menarik batas
+di tempat yang berbeda. HAND menempatkan hampir separuh lahan dalam ketinggian 1 m di atas aliran air.
+
+HAND juga bergantung pada cara komputer mengalirkan air di lahan yang datar. Dengan program lain, pysheds, beserta aliran airnya sendiri, 94% lahan
+mendapat nilai HAND yang selisihnya kurang dari 1 m dari nilai kita, tetapi bagian bangunan di bawah 1 m menjadi 25%, bukan 17% (ledger L39). Jadi
+bacalah HAND seperti peta sungai: sebagai pola, bukan angka yang persis.
+
+## 5. Perbedaan dengan peta banjir
+
+Rasanya ingin menyebut lahan biru kehijauan itu "zona banjir". Jangan. Peta sungai hanya tahu ketinggian. Peta ini tidak tahu:
+
+- **tanggul, pompa, dan pintu air**, yang menjaga tanah rendah tetap kering;
+- **setinggi apa airnya naik**, dan seberapa sering;
+- **ke mana air bisa mengalir**. Tempat rendah di balik gundukan bisa tetap kering, atau bisa terisi hujan dan tidak surut berminggu-minggu.
+
+HAND dari bagian 4 juga tidak tahu hal-hal ini. Dinas air Amerika Serikat memakainya sebagai salah satu langkah dalam peta banjirnya, tetapi
+bersama pengukuran aliran (ledger L24). HAND sendiri pun hanya ketinggian. Untuk keputusan yang sebenarnya, tanyakan kepada pihak yang
+mengukur air: di Indonesia, balai besar wilayah sungai (BBWS) dan badan penanggulangan bencana daerah (BPBD).
+
+Dan tanyakan kepada orang-orang di deretan rumah itu. Mereka tahu sampai di mana airnya.
+
+## 6. Coba sendiri
+
+1. Saring bangunannya dengan `"class_1" <= 2`: ini yang berdiri di tanah terendah. Di mana letaknya? Lihat beberapa di antaranya di
+   citra satelit.
+2. Bangunan punya kolom `area_m2`. Apakah bangunan yang sangat besar, seperti pabrik dan gudang, berada di tanah yang lebih tinggi atau lebih rendah daripada yang kecil?
+3. Telusuri kelokan lama di dalam kota seperti di Bab 6. Apa isinya sekarang?
+4. Jalankan lagi langkah 2 dari bagian 4 dengan `500` dan dengan `5000` sel. Bagaimana aliran air dan peta HAND berubah?
+
+## 7. Keterbatasan
+
+- **Bangunan bukan orang.** Toko, sekolah, dan kandang ayam masing-masing dihitung satu.
+- **Sebagian bangunan tidak tercatat, sebagian lain sebenarnya tidak ada.** Dua pertiga garis tepinya digambar orang untuk OpenStreetMap, dan sepertiganya ditemukan
+  komputer (ledger L21).
+- **Peta ini menunjukkan pola, bukan alasan.** Orang juga membangun di sepanjang jalan, di dekat sawah, dan di dekat keluarga.
+- **HAND bergantung pada aliran air yang Anda pilih.** Dengan ambang yang lebih kecil, aliran airnya lebih banyak, dan lebih banyak lahan yang dekat dengan salah satunya.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| **Statistics by categories** menampilkan kelas tanpa angka | Bangunan di sel tanpa ketinggian | Jangan disertakan. Dalam pengujian kami hanya ada beberapa |
+| Luas di langkah 5 jauh terlalu besar | Langkah 1 terlewat, jadi laporannya mencakup seluruh peta | Potong dulu |
+| **Height above nearest drainage** tidak ada di toolbox | Skripnya belum ditambahkan, atau ditambahkan dari folder lain | Tambahkan lagi `qgis/hand.py` dengan **Add Script to Toolbox** |
+| HAND sedikit di bawah nol di beberapa tempat | Cekungan tertutup, yang lebih rendah daripada aliran air tempat airnya akhirnya meluap | Ini memang nyata. Di sini luasnya kurang dari 1% lahan |
+| QGIS menjadi lambat karena titik-titiknya | Setiap kali, hampir 90.000 titik digambar | Perbesar peta, atau matikan layer-nya selama Anda bekerja |
+
+## Selanjutnya
+
+Sungai bukan satu-satunya bentuk dalam file ketinggian. [Bab 10: Klasifikasi bentuk lahan](10-landforms.qmd) membiarkan komputer memberi nama
+bukit, punggungan, dan lembah, dan mencari lembah sungai yang kehilangan sungainya.

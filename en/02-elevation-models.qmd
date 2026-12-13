@@ -1,0 +1,143 @@
+---
+title: "Chapter 2: Elevation models and height reference"
+glance:
+  build: "a section across the Taritatu that shows the forest and the ground below it"
+  needs: "QGIS 4.4 and this repository downloaded"
+  time: "about 20 minutes"
+  level: "beginner; no code needed"
+---
+
+# Chapter 2: Elevation models and height reference
+
+"This place is 52 metres high." That sounds like a fact, but two questions are still open. The height of **what**: the
+ground, or the treetops? And above **what**: which sea level?
+
+If you mix up the answers, you can make a map of old river channels where there is only forest. In this chapter you learn to
+ask both questions before you download anything.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- explain the difference between a surface model and a ground model;
+- draw a section through both in QGIS and read it;
+- check which sea level a dataset uses, and know when that matters.
+
+**Before running** this chapter, download the repository (on GitHub: **Code > Download ZIP**) and unzip it. You need two
+files from `sample-data/`.
+
+## 1. Surface models and ground models
+
+| File in `sample-data/` | What it measures |
+|---|---|
+| `taritatu_dsm.tif` | The **surface**: the first thing you would touch from above. Treetops, roofs, or the ground where nothing stands on it |
+| `taritatu_dtm.tif` | The **ground**, with the trees taken away by a computer model |
+
+Both come from GEM-15 and have the same 15 m cells (ledger L1). Maps and papers call them **DSM** (digital surface model) and
+**DTM** (digital terrain model). The word **DEM** is used for both, so it tells you nothing: always look it up.
+
+![A section across the Taritatu. The line between green and brown is the ground.](images/02-section.png){fig-alt="Chart of height along a 12 kilometre line. The ground is a brown area between 47 and 60 metres. Green spikes above it, the forest, reach up to 83 metres. Blue gaps are the river and old channels."}
+
+Along half of this line the surface is about 9 m or more above the ground, and the tallest trees reach about 30 m (ledger L13). The old channels
+are only one or two metres deep. On the surface model you would see trees, not channels.
+
+## 2. Draw a cross section
+
+1. Drag `taritatu_dsm.tif` and `taritatu_dtm.tif` into QGIS.
+2. QGIS must know that these layers are heights. Double-click the layer, open **Elevation**, and tick **Represents Elevation
+   Surface**. Do this for both layers.
+3. Open **View > Elevation Profiles > New Elevation Profile**. A new panel appears.
+4. In that panel, click **Capture Curve**. On the map, click at the left side of the river, then at the right side, and right-click to
+   finish.
+5. Both lines appear in the panel. To tell them apart, give them different colours under **Properties > Elevation**.
+
+**Look before moving on.** Where do the two lines lie on top of each other? Those are places without trees: sandbanks, grass,
+or fresh mud beside the river. Where do both lines stop? That is water: GEM-15 has no height there.
+
+Now move the section. Click **Nudge Left** or **Nudge Right** a few times. The line walks across the plain, and
+the old channels walk with it. Chapter 7 does this along the whole river.
+
+## 3. Accuracy of ground models
+
+Nobody measured the ground under each tree. Satellites see the treetops, and a computer model estimates the ground from many clues. So
+a ground model is a **good guess**:
+
+- Where the land is open, surface and ground should be almost the same. That is your first check.
+- Under dense forest the ground can still be wrong by metres. Chapter 8 measures how much.
+- The ground model of GEM-15 was **trained in the United States**, on detailed ground maps made with lidar (laser
+  scanning). Google names no training data from Indonesia (ledger L38). The model may work less well in a rainforest or
+  a rice field, so check it before you trust it.
+- Fine detail under forest may come from the trees. Trust a shape you can follow for hundreds of metres, not a single bump.
+
+## 4. Height reference: sea level and ellipsoid
+
+Heights on a map start at sea level. But the sea is not flat: gravity is a little stronger in some places, and pulls
+the water up there. Satellites measure from a smooth, egg-like shape, the **ellipsoid**. The difference between the two is the **geoid
+height**.
+
+![The distance between sea level and the ellipsoid.](images/02-geoid.png){fig-alt="Map of Indonesia coloured by geoid height. Blue in the west, with -35 metres at Banda Aceh, cream at zero near Singapore, orange with +28 metres at Bojonegoro, and dark brown with +76 metres at the Taritatu in Papua."}
+
+So the same riverbank beside the Taritatu is about 50 m above sea level, and about 126 m above the ellipsoid (ledger L14). Both
+numbers are right.
+
+You will meet three "zeros":
+
+| Name | What it is | Where you meet it |
+|---|---|---|
+| **EGM2008** | A sea level model from 2008 | GEM-15, Copernicus DEM, GEDTM30 (ledger L1, L2, L8) |
+| **EGM96** | An older one, from 1996 | Older data such as SRTM (ledger L16) |
+| **Ellipsoid** (WGS84) | The smooth shape | Satellite measurements such as ICESat-2 (ledger L15), and some GPS receivers |
+
+EGM96 and EGM2008 are close. Within the map above they differ by more than one metre in about a tenth of the area, and by more
+than 4 m in a few places (ledger L14). That is enough to hide an old channel, or to invent one.
+
+**One place, three heights.** Take the busiest 300 m square in our building file: 472 buildings in the centre of
+Bojonegoro, at 111.88 E, 7.14 S. The middle height of these buildings is (ledger L47):
+
+| Height of | Above | Metres | Source |
+|---|---|---|---|
+| The ground | EGM2008 | 18.5 | `solo_dtm.tif`, GEM-15 |
+| The surface: roofs and trees | EGM2008 | 19.9 | `solo_copdem.tif`, Copernicus DEM |
+| The ground | Ellipsoid | 46.6 | GEM-15 plus the geoid height there, 28.1 m |
+
+Three true answers for one place. The surface is only 1.4 m above the ground here: Copernicus cells are 30 m wide, so most
+of them mix low roofs with yards and streets. And a receiver that gives ellipsoid heights would show 47 m in a town that is
+less than 20 m above the sea.
+
+**When does it matter?**
+
+- **Not**, if you use one dataset and compare places near each other. The river map of Chapter 5 does that: the zero
+  disappears when you subtract the banks.
+- **Yes**, if you subtract one dataset from another, or compare a map with GPS or laser heights.
+
+To find the zero of a file, look at the web page of the dataset first. Then look in QGIS: **Properties > Information**. Many files do
+not say it.
+
+## 5. Choose a dataset
+
+Three questions are enough for most projects:
+
+1. **Forest or open land?** In forest you need a ground model. On farmland a surface model works too.
+2. **How small is the thing you look for?** A channel of 300 m is 20 cells wide in GEM-15 and 10 cells in a 30 m dataset. A ditch of 5 m is
+   invisible in both.
+3. **What will you do with the map?** If you may sell it or use it at work, leave out data with a non-commercial licence, such
+   as FABDEM (ledger L9).
+
+The table in [Chapter 3](03-download-data.ipynb) lists four datasets with their licences.
+
+## 6. Try it yourself: Bengawan Solo
+
+1. Open `solo_dtm.tif` (ground) and `solo_copdem.tif` (surface, from Copernicus). Draw a section across the river.
+2. Find a village: a place where the surface is a few metres above the ground. Check it against `solo_satellite.tif`.
+3. Is the difference between the two lines as large as beside the Taritatu? Why?
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The profile panel stays empty | The layers are not marked as heights | **Properties > Elevation > Represents Elevation Surface** |
+| Only one line is visible | The layer is switched off in the list inside the profile panel | Tick it there |
+| The line is almost flat | The height axis is too small for this flat land | Zoom in with the mouse inside the panel |
+| Both lines have a gap | Water, or missing data | Compare with the satellite image. Chapter 4 explains the kinds of gaps |
+
+## What comes next
+
+You know what to ask. [Chapter 3: Downloading elevation data](03-download-data.ipynb) shows how to fetch heights for a place of your own.

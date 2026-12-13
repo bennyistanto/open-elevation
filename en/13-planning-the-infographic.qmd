@@ -1,0 +1,168 @@
+---
+title: "Chapter 13: Planning the infographic"
+glance:
+  build: "a plan for a one-page infographic of the Taritatu: the story, the page, the layout, the colours and the words"
+  needs: "paper and a pencil, and the maps and numbers of Chapters 2 to 8"
+  time: "about 1 hour"
+  level: "beginner; no software needed"
+---
+
+# Chapter 13: Planning the infographic
+
+The maps in this tutorial sit between paragraphs that explain them. An infographic has no paragraphs around it. It
+hangs on a wall or lies on a table, and it has to tell its story alone, to someone who has a minute and has never heard
+of a river map.
+
+Part V makes one such page about the Taritatu, in two versions. Chapter 14 makes a **free-style** version in QGIS and
+Inkscape: one big map, with everything else built into it. Chapter 15 makes an **academic** version in Python: a
+title, a framed map and charts on a grid of columns. This chapter is the plan they share. Most of the work of a good
+page happens here, before any software is opened.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- say the story of a page in one sentence, and split it into the three questions a reader will ask;
+- choose the size of the page and check what scale the map will have on it;
+- lay out a page on a grid of columns, or freely around one main map;
+- choose colours and words that the reader already knows from the rest of your work.
+
+**Before running** this chapter, look again at the figures of Chapters 2, 6, 7 and 8. The page reuses their results;
+it adds no new analysis.
+
+## 1. One story in one sentence
+
+Start with a sentence, not a picture. If you cannot say what the page is about in one sentence, the reader will not be
+able to either. For the Taritatu:
+
+> Under the forest of the Taritatu plain lie the old channels of the river: open elevation data shows them, and a
+> laser in space tells us how far to trust the map.
+
+A reader who sees the page will ask three questions, in this order. Each question gets one short story on the page,
+with one number and one picture as evidence. The numbers are already in the tutorial:
+
+| The reader asks | The answer on the page | Evidence | From |
+|---|---|---|---|
+| Why the ground and not the trees? | The forest stands up to 30 m above the ground; a channel 2 m deep disappears under it | profile of surface and ground | Chapter 2, ledger L13 |
+| What does the land show? | Old channels in a belt around today's river, in an order we can read | the map of old channels, and the belt pulled straight | Chapters 6 and 7 |
+| How sure are we? | About half the laser points agree with the map within 1 m | laser points on the map, and a chart of the misses | Chapter 8, ledger L50 |
+
+Three stories is enough. A fourth story makes every story smaller, and the reader then reads none of them.
+
+## 2. The page
+
+Choose the size from the place where the page will hang, and from the smallest thing on the map that must stay visible.
+Part V uses **A3 in landscape**, 420 by 297 mm: large enough for a wall or a table, and the Taritatu area is wider than
+it is tall.
+
+Then check the scale. The map area is about 38 km wide. If the map fills the whole width of the page, as in the free
+style, it is at about 1:90,000; in the academic version, where the map takes 7 of 12 columns, it is at about 1:167,000
+(ledgers L50 and L51). At 1:90,000 one cell of 15 m is 0.17 mm on paper, so a channel 100 m wide is still more than
+1 mm: you can see it without a magnifier.
+
+**Look before moving on.** If your own map comes out at a scale where the channels are thinner than about 0.5 mm, choose
+a larger page or a smaller area. Do not make the lines thicker than the channels: that shows something the data does not.
+
+## 3. Two versions of one story
+
+The two versions tell the same story with the same data, but they lead the eye in different ways.
+
+![The same story twice: free style (left, Chapter 14) and academic (right, Chapter 15).](images/13-two-versions.png){fig-alt="The two versions of the Taritatu infographic side by side. Left, the free style: the river and its old channels fill the whole page, which fades to white at the edges; the title, a legend with a small chart of the laser misses and a strip of the plain pulled straight sit in the empty top right, a profile chart in the empty bottom left, and short notes with curved arrows point at features. Right, the academic version: a title across the top, a framed map at the left, four small maps of the method under it, and three numbered stories with charts in a column on the right."}
+
+| | Free style (Chapter 14) | Academic (Chapter 15) |
+|---|---|---|
+| The map | fills the page, no frame | in a frame, 7 of 12 columns |
+| The stories | short notes next to the features; a profile, a chart and the straight plain in the empty parts | three numbered stories, each with a chart |
+| The method | in the credits | four small maps, one per step |
+| The reader | anyone passing by | a reader who wants to check |
+| Made with | QGIS, finished in Inkscape | Python, from one notebook |
+
+Neither is better. A poster in a village hall wants the free style; a poster at a conference, where people ask "how did
+you do this?", wants the academic version. Making both is a good test: if a fact appears on one page and not on the
+other, ask whether it is needed at all.
+
+## 4. The academic layout: a grid of columns
+
+A grid is a set of invisible lines that everything on the page lines up with. It makes a page full of different things
+look calm, because the edges agree.
+
+For the academic version, leave a margin of 14 mm on every side and divide the width that is left into 12 columns, with
+a gap of 5 mm between them. Each column is then 28.1 mm wide (ledger L51). Twelve divides into halves, thirds and
+quarters, so the same grid holds a map of 7 columns and stories of 5, or four small maps of 3 columns each.
+
+Draw the layout as empty boxes first. Write in each box what goes there, its size in millimetres and the chapter it comes
+from. Only when the boxes fit do you make the content.
+
+![The academic version as empty boxes on the 12-column grid, drawn before any content was made.](images/13-sketch.png){fig-alt="A wireframe of the academic version on A3. Faint vertical bands show the 12 columns. A title and subtitle run across the top above a line. On the left, a large box marked Main map, 227 by 173 mm, with smaller boxes for the locator in its top left corner and the legend in its bottom right corner; under it, four small boxes for the steps of the method. On the right, three numbered stories, each a heading, a few lines of text and a box for its chart with its size in millimetres."}
+
+**Look before moving on.** The wireframe already has its text. Writing the text before the charts keeps each story short,
+because the space for it is fixed.
+
+## 5. The free layout: one map, everything built in
+
+A free layout has no grid, but it has rules. The ones used here come from John Nelson's makeover of a map layout
+(ledger L48), which works by three rules: balance the page, cut the text down, and make the surrounds small.
+
+**Balance.** Look at where the map has nothing to say. The Taritatu runs from the top left to the bottom right, so the
+top right and the bottom left are empty plain. Those are the two places for everything that is not the map: the title and
+legend top right, the profile chart and scale bottom left. The two groups weigh about the same, like dishes on a tray.
+
+**One hero.** The old channels are the hero of the page. Nothing else gets a box, a frame or a strong colour. The base map
+is pale: the river map in light paper colours with a soft hillshade lit from several sides, so that the plain shows its
+texture without any words.
+
+**Evidence inside the map.** Put the evidence where it belongs. The laser points are coloured dots on the map, not a
+chart in a corner. The profile line is drawn on the map, and its chart sits next to it. A note says "J stops at I" next to
+the place where it does.
+
+**Small surrounds.** A pre-title, a title of three words and one grey subtitle. A legend that is one row of the map's own
+symbols. A locator that is a grey shape, with "area shown" on it. A north arrow smaller than a thumb, a scale bar with
+whole numbers, and one line of credits along the bottom edge.
+
+## 6. Colours
+
+Use the colours the reader has already learned in this tutorial, and use each colour for one thing only:
+
+| Thing | Colour | Where it comes from |
+|---|---|---|
+| Today's river | pale blue `#a9d3dc` | Chapter 6 |
+| One, two, three steps back | orange `#e2a24a`, red `#c4553a`, green `#6d8f56` | Chapter 6 |
+| Order not known | sand `#b9a98a`, dashed | Chapter 6 |
+| Land below the banks to land above | cool green-grey to warm cream (free style), blue to brown (academic) | Chapter 5 |
+| Map lower than the laser to map higher | blue to orange, grey in the middle | Chapter 8 |
+
+Keep the base map lighter than everything on it. Print one page in black and white: the channels should still stand out
+from the plain, and their names and the legend should still tell the order.
+
+## 7. Words
+
+- **Titles in key words.** "Old River Channels" says what the page is about in three words. The place goes in a smaller
+  pre-title above it; the method in a grey subtitle under it.
+- **Every number from the data.** The numbers on both pages are computed by the scripts that draw them (ledgers L50 and
+  L51). If you change the traced channels, the numbers change with them, and they should.
+- **Short notes, one bold phrase.** A note is one or two lines next to its feature, with the one phrase that matters in
+  bold: "J stops at I", "now a lake".
+- **Credits are not optional.** GEM-15 asks for the credit "This dataset is produced by Google" (ledger L1). WorldCover is
+  under CC BY 4.0 (ledger L17). Name the laser data and the place where you got it (ledger L19).
+
+## 8. A checklist before you print
+
+- [ ] The story fits in one sentence, and each of the three stories has one number and one picture.
+- [ ] Every number on the page comes from a script or a ledger row.
+- [ ] Nothing on the page is thinner than about 0.25 mm or smaller than 6 point type.
+- [ ] Each colour means one thing, and the same thing as in the rest of your work.
+- [ ] The page has the credits for every dataset, and says that the traced channels are one reading, not a survey.
+- [ ] Someone who has not seen your work can say what the page is about after one minute.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The page feels full but says little | Too many stories | Keep three; move the rest to a second page or a handout |
+| Your eye jumps around the page | Things are placed where they fit, not on a line | Use the grid, or for the free style put all surrounds in one group |
+| The title panel looks heavy | A box or a dark band behind the title | Take the box away; put the title on the empty part of the map |
+| The notes need a legend | The notes are too far from their features | Move each note next to its feature and point at it with a short arrow |
+
+## What comes next
+
+With the plan ready, make the pages. [Chapter 14: Free-style infographic in QGIS and Inkscape](14-free-style-infographic.qmd)
+builds the full-page map; [Chapter 15: Academic infographic in Python](15-academic-infographic-python.ipynb) builds the
+version on a grid.

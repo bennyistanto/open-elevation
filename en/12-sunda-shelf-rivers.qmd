@@ -1,0 +1,132 @@
+---
+title: "Chapter 12: Submerged rivers of the Sunda Shelf"
+glance:
+  build: "a map of the rivers that ran between Sumatra, Java and Borneo when the sea was 120 metres lower"
+  needs: "QGIS 4.4 with GRASS, which comes with the usual QGIS installer"
+  time: "about 30 minutes"
+  level: "beginner; no code needed"
+---
+
+# Chapter 12: Submerged rivers of the Sunda Shelf
+
+We began with one river and one old bend. Now we end with rivers that are 1,000 km long, and that nobody has ever seen on a map of today,
+because they lie under the sea.
+
+During the last ice age, so much water was frozen on land that the sea was far lower. A study of old shorelines puts the lowest level at about
+134 m below today, around 21,000 years ago (ledger L32). Almost all of the Java Sea is less than 100 m deep (ledger L33). So it was land, and so was a large part of the South China Sea. Geographers call this land
+**Sundaland**. Where did its rivers go?
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- lower the sea in a height file;
+- remove small holes that would swallow your rivers;
+- draw rivers on land that is under water today, and say how sure you are.
+
+**Before running** this chapter, download the repository (on GitHub: **Code > Download ZIP**) and unzip it. You need one file from `sample-data/`:
+`sunda_seabed.tif`. It is made from the GEBCO 2025 grid, and holds the height of land **and** seabed: below zero is under water today. One cell is
+about 1.85 km (ledger L33).
+
+## 1. Seabed data
+
+Drag `sunda_seabed.tif` into QGIS. Under **Symbology**, choose **Singleband pseudocolor** and set the minimum to `-200` and the maximum to `0`.
+
+**Look before moving on.** Most of the sea between the islands is one flat shelf. At its edge, the bottom falls away to thousands of metres.
+
+## 2. Lower the sea level
+
+Open **Processing > Toolbox** and the **Raster calculator**. Type:
+
+```
+"sunda_seabed@1" > -120
+```
+
+Save it as `high.tif`. It is 1 where the land would be dry, and 0 where the sea would still be.
+
+Here the land more than doubles, from 2.0 to 4.2 million square kilometres in this map (ledger L33). You could walk from Java to Borneo.
+
+## 3. Remove small depressions
+
+Zoom in on the shelf. There are small spots of 0 in the middle of the dry land. These are narrow deep places in today's seabed. The computer would take each of
+them for the ocean, and a river that reaches one would simply end there. In our first try, two of the largest rivers did.
+
+1. Run **Sieve** (under *GDAL > Raster analysis*) on `high.tif`, with threshold `1000`. Every spot smaller than 1,000 cells takes the value of the land
+   around it. Save it as `land.tif`. (Small islands in the deep sea disappear as well. They are not important here.)
+2. Open the **Raster calculator** again, with both layers:
+
+   ```
+   max("sunda_seabed@1", -119) / ("land@1" = 1)
+   ```
+
+   The first part lifts the holes just above the new sea. The second part is the trick from Chapter 4: divide by 1 on land and by 0 in the sea, so the sea becomes
+   empty. Save it as `dry.tif`.
+
+## 4. Calculate the rivers
+
+1. Run **r.watershed** (under *GRASS*) with `dry` as elevation. **Minimum size of exterior watershed basin**: `1500` cells, about 5,000 km².
+   Tick **Enable Single Flow Direction**.
+2. Run **r.to.vect** on *Stream segments*, with feature type **line**.
+3. Drag in a map of today's coast to find your way.
+
+![Rivers of Sundaland, calculated from today's seabed.](images/12-drowned.png){fig-alt="Map of Sundaland. Today's islands are cream and the dry shelf between them is sand coloured. Two large blue rivers meet the sea north of Borneo, one from the Gulf of Thailand and one from Sumatra and western Borneo. Another large river runs east through the Java Sea."}
+
+**Look before moving on.** Follow three of them:
+
+- A river collects water from **both** Sumatra and western Borneo and runs north. In this map, the Kapuas and the Musi are two of its side rivers: they meet
+  about 260 km west of today's mouth of the Kapuas (ledger L37).
+- Another comes down the middle of the Gulf of Thailand.
+- A third runs east through the Java Sea, with side rivers from Borneo and from Java.
+
+### Compare with published maps
+
+You are not the first to draw these rivers. Lay your map beside these, from old to new:
+
+| Source | What it says about the rivers |
+|---|---|
+| Molengraaff (1921) | Two main rivers, one to the South China Sea and one to the south of the Strait of Makassar. The Musi and the Kapuas were both branches of the northern one. Many kinds of fish live both in the rivers of east Sumatra and in the Kapuas, which fits (ledger L36) |
+| Tjia (1980), in *The Ecology of Sumatra* by Whitten and others, Figure 1.9 | The shelf as dry land, with its large rivers. The "Great Sunda River" began between Belitung and Borneo and ran north-east, between the North and South Natuna Islands (ledger L35) |
+| Voris (2000) | Maps of the land and its rivers for several sea levels, from the depth of the sea today (ledger L34) |
+
+Our map agrees with Molengraaff about the Musi and the Kapuas. Does your northern river also pass between the Natuna Islands?
+
+One thing has changed since then. *The Ecology of Sumatra* was first published in 1984, and puts the lowest sea about 180 m below today. The study in our introduction,
+from 2014, finds about 134 m (ledger L32).
+
+## 5. Uncertainty
+
+Less sure than in any other chapter. Be honest about why:
+
+- **The seabed is not the old land.** For thousands of years, rivers and waves have dropped mud on it, and currents have cut channels into it. The old valleys are partly
+  filled.
+- **Much of the seabed was never measured directly.** In many places GEBCO fills the space between ship tracks with estimates (ledger L33).
+- **The shelf is nearly flat.** On flat ground a difference of one metre can send a river to the other side. The large lines are more trustworthy than
+  the small ones.
+- **The land itself moves**, up in some places and down in others. We ignored that.
+- **-120 m is our choice.** Try other numbers.
+
+So this map is a good question, not an answer: "If today's seabed were land, where would the water go?" To find the real rivers, people search the mud with sound waves and drill into it.
+
+## 6. Try it yourself
+
+1. Use `-50` instead of `-120`, and `-49` instead of `-119` in section 3. Which islands are still connected? Is there still a river in the Java Sea?
+2. Follow your own river from its source to its place in Sundaland. What was it a side river of?
+3. Compare with the first chapters. The Bengawan Solo lost bends a few hundred metres wide. Sundaland lost whole rivers. Which changes could a person see in one
+   lifetime?
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Rivers end in the middle of the shelf | Holes deeper than your sea level | Section 3 |
+| The result of the calculator is empty | The layer names in the formula do not match | Double-click the names in the calculator |
+| Rivers run along the edge of the map | The map cuts off their real way | Ignore them, or use a larger area |
+| Straight or square rivers | Completely flat areas, or estimated seabed | Do not trust these lines |
+
+## What comes next
+
+This is the last chapter of the analysis. You started with a finished map and five old channels. You can now choose a height, clean it, build a river map, read the order of old bends,
+test your map against a laser, and say what it does not show. Pick a river that you know, and look for the places it has left.
+
+Part V shows how to tell what you found on one printed page, starting with
+[Chapter 13: Planning the infographic](13-planning-the-infographic.qmd).
+
+If you find something, tell us: open an issue in the [repository](https://github.com/osgeoid/open-elevation/issues).

@@ -1,0 +1,192 @@
+---
+title: "Bab 10: Klasifikasi bentuk lahan"
+glance:
+  build: "peta yang memberi nama pada setiap tempat, seperti punggungan, lereng, atau lembah, empat ukuran lahan, dan kunjungan ke lembah yang kehilangan sungainya"
+  needs: "QGIS 4.4 dengan GRASS, yang sudah termasuk dalam pemasang QGIS biasa"
+  time: "sekitar 60 menit"
+  level: "pemula; tidak perlu kode"
+translated-from: 0f1dcc6f2a50
+---
+
+# Bab 10: Klasifikasi bentuk lahan
+
+Di pantai selatan Jawa, dekat Pantai Sadeng, sebuah lembah yang dalam berkelok di antara ribuan bukit kecil. Lebarnya cukup untuk sungai
+besar, tetapi tidak ada sungai besar di dalamnya. Orang bercerita bahwa dulu Bengawan Solo mengalir di sini ke samudra selatan.
+
+Peta sungai seperti di Bab 5 tidak bisa dipakai di sini: tidak ada sungai sebagai patokan. Jadi Anda memerlukan alat yang membaca **bentuk** lahannya sendiri.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- membiarkan komputer memberi nama pada bentuk setiap tempat, dengan geomorphon;
+- membuat peta kemiringan dan aliran air dari file ketinggian;
+- mengukur kekasaran, kelengkungan, dan kebasahan, dan menguji apakah pengisian mengubah dataran Anda;
+- mengikuti dasar lembah dari ujung ke ujung, dan menyebutkan ke arah mana air akan mengalir sekarang.
+
+**Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak. Anda memerlukan dua
+file dari `sample-data/`.
+
+| File di `sample-data/` | Isinya |
+|---|---|
+| `sadeng_dtm.tif` | Ketinggian tanah dari GEM-15, dirata-ratakan ke sel 30 m (ledger L1) |
+| `sadeng_valley.fgb` | Garis di sepanjang dasar lembah, dari dataran Giritontro sampai pantai |
+
+## 1. Alat GRASS di QGIS
+
+GRASS adalah program lama yang andal untuk mengolah data lahan. Anda tidak perlu membukanya: QGIS menampilkan alat-alatnya di **Processing > Toolbox > GRASS**.
+Untuk raster, namanya berawalan `r.`
+
+Isi dulu lubang-lubang kecil, karena GRASS menganggap sel kosong sebagai dinding. Jalankan **Fill NoData** (di bawah *GDAL*) pada `sadeng_dtm.tif` dengan jarak
+maksimum `5`, dan simpan sebagai `filled.tif`. Bab 4 menjelaskan mengapa Anda tidak boleh mengisi lebih dari yang perlu.
+
+## 2. Klasifikasikan bentuk lahan dengan geomorphon
+
+Berdirilah di mana saja dan lihat ke delapan arah. Jika tanahnya naik di semua sisi, Anda berada di dalam lubang. Jika turun
+di semua sisi, Anda di puncak. Jika naik di dua sisi yang berhadapan dan rata di sisi lainnya, Anda di lembah. Alat **r.geomorphon**
+melakukan ini untuk setiap sel dan memberi satu dari sepuluh nama (ledger L25).
+
+1. Buka **r.geomorphon**. Elevation: `filled`.
+2. **Outer search radius**: `15`. Alat ini melihat sejauh 15 sel, yaitu 450 m di sini.
+3. **Flatness threshold**: `2` derajat. Yang lebih landai dari ini dianggap rata.
+4. Jalankan. Warnanya sudah otomatis disertakan dalam hasilnya. Nama-namanya berbahasa Inggris: *flat* (datar), *peak* (puncak), *ridge* (punggungan), *shoulder* (bahu lereng),
+   *spur* (lidah bukit), *slope* (lereng), *hollow* (cekungan), *footslope* (kaki lereng), *valley* (lembah), dan *pit* (lubang).
+
+![Bentuk-bentuk lahan, dan lembah lama itu.](images/10-shapes.png){fig-alt="Dua peta pantai di dekat Sadeng. Di peta pertama, ribuan titik kecil merah dan biru adalah bukit dan lubang, dan satu garis biru panjang dengan sisi krem berkelok dari dataran di utara sampai ke pantai. Di peta kedua, garis yang sama digambar merah di atas relief abu-abu, dengan aliran air berupa garis biru tipis."}
+
+Lihat peta a. Bintik-bintiknya adalah bukit dan cekungan, berdampingan, ribuan jumlahnya. Dan di antaranya terbentang satu garis panjang yang bersih: dasar lembah dengan lereng di
+setiap sisinya. Bukan Anda yang menggambarnya. Komputer tidak tahu apa-apa tentang sungai lama, tetapi tetap menemukan yang satu ini.
+
+**Lihat dulu sebelum lanjut.** Jalankan lagi alatnya dengan radius pencarian `5`, lalu `40`. Dengan 5 Anda melihat sisi setiap bukit. Dengan 40 hanya
+bentuk besar yang tersisa. Keduanya tidak salah: **radius menentukan ukuran bentuk yang Anda lihat.**
+
+## 3. Kemiringan dan aliran air
+
+Ada dua alat lagi yang perlu dikenal:
+
+1. **r.slope.aspect** dengan `filled` sebagai elevation memberi kemiringan dalam derajat. Dinding curam di kedua sisi dasar yang datar adalah ciri khas lembah yang dikikis sungai.
+2. **r.watershed** menjatuhkan hujan di setiap sel dan mengikuti airnya ke bawah. Atur **Minimum size of exterior watershed basin** ke `2000` sel dan
+   centang **Enable Single Flow Direction**. Keluaran *Stream segments* menunjukkan tempat berkumpulnya air dari lahan seluas 1,8 km² atau lebih. Anda tidak perlu mengisi
+   cekungan dulu (ledger L26).
+
+Peta b menunjukkan aliran-aliran ini dengan warna biru. Bandingkan dengan garis merah. Di dataran di utara, alirannya mengalir **menjauhi** lembah.
+
+Satu peringatan: ini daerah batu gamping, dengan gua dan sungai bawah tanah (ledger L27). Air yang sebenarnya bisa hilang ke dalam lubang. Komputer mengalirkannya di
+permukaan ke tempat rendah berikutnya, jadi banyak garis biru di perbukitan itu sebenarnya tidak ada.
+
+## 4. Kekasaran, kelengkungan, dan kebasahan
+
+Geomorphon memberikan nama. Empat alat lain memberikan **angka** untuk setiap sel, dan masing-masing menjawab pertanyaan yang
+berbeda:
+
+| Ukuran | Pertanyaan | Alat di toolbox | Pengaturan |
+|---|---|---|---|
+| Kemiringan | Seberapa curam? | **r.slope.aspect**, keluaran *Slope* | seperti di bagian 3 |
+| Kekasaran | Seberapa bergelombang? | **Roughness** (di bawah *GDAL > Raster analysis*) | Input: `filled` |
+| Kelengkungan profil | Apakah tanah melengkung ke atas atau ke bawah di sepanjang lereng? | **r.slope.aspect**, keluaran *Profile curvature* | Beri nama file di proses yang sama |
+| Indeks kebasahan | Di mana air akan berkumpul? | **r.watershed**, keluaran *Topographic index ln(a / tan(b))* | seperti di bagian 3, tanpa *Single Flow Direction* |
+
+Kekasaran di sini adalah selisih ketinggian terbesar antara satu sel dan sel-sel tetangganya. Kelengkungan dalam satuan 1/m:
+di bawah nol berarti cekung, di atas nol berarti cembung (ledger L42). Indeks kebasahan besar di tempat banyak lahan mengalir
+ke satu sel dan sel itu datar.
+
+![Empat ukuran dari lahan yang sama.](images/10-measures.png){fig-alt="Empat peta pesisir dekat Sadeng dengan lembah lama sebagai garis putus-putus merah. Kemiringan dan kekasaran tampak mirip: cokelat tua di ribuan bukit kecil, pucat di dataran di utara dan di sepanjang dasar lembah. Kelengkungan berupa pola halus cekungan biru dan puncak cembung cokelat. Kebasahan lebih biru tua di sepanjang lembah dan di dataran."}
+
+Bandingkan dasar lembah dengan seluruh peta (ledger L42):
+
+| Ukuran | Dasar lembah, nilai tengah | Seluruh peta, nilai tengah |
+|---|---|---|
+| Kemiringan | 4,8° | 10,4° |
+| Kekasaran | 8,1 m | 16,8 m |
+| Kelengkungan profil | -0,0025 (cekung) | -0,0007 |
+| Indeks kebasahan | 10,4 | 5,8 |
+
+Dasar lembah lebih landai, lebih halus, lebih cekung, dan lebih basah daripada lahan di sekitarnya. Separuh dasar lembah berada
+di sepersepuluh bagian peta yang paling basah. Jadi keempat ukuran menunjuk ke garis yang sama, seperti geomorphon.
+
+**Lihat dulu sebelum lanjut.** Peta a dan b tampak hampir sama. Di lahan ini, curam dan bergelombang berjalan bersama. Itu sering
+terjadi: pilih salah satu, bukan keduanya, kalau Anda menggabungkan ukuran.
+
+## 5. Mengisi dan menjebol di lahan datar
+
+Banyak alat air pertama-tama **mengisi** setiap cekungan tertutup sampai setinggi jalan keluarnya yang paling rendah, supaya air
+bisa terus mengalir. Cara lainnya adalah **menjebol**: membuat jalan keluar yang sempit melalui tepinya. **r.watershed** di GRASS
+melakukan sesuatu yang mirip penjebolan dengan sendirinya: ia mencari jalan keluar termurah dari setiap cekungan, jadi tidak
+perlu pengisian (ledger L26). Alat GRASS untuk mengisi adalah **r.fill.dir**.
+
+Pengisian memiliki reputasi buruk di lahan datar, karena alur lama adalah cekungan yang panjang. Apakah pengisian menenggelamkan alur-alur
+Taritatu?
+
+1. Jalankan **Fill NoData** pada `taritatu_dtm.tif` dengan jarak `100`, supaya air juga mendapat ketinggian. Simpan sebagai
+   `plain.tif`.
+2. Jalankan **r.fill.dir** pada `plain.tif`. Simpan *Depressionless DEM* sebagai `level.tif`.
+3. Di **Raster Calculator**: `"level@1" - "plain@1"`. Inilah kedalaman yang ditambahkan oleh pengisian.
+
+![Apa yang dilakukan pengisian pada dataran Taritatu.](images/10-filling.png){fig-alt="Dua peta dataran Taritatu. Kiri, peta sungai dari Bab 5 dengan kelokan sungai yang gelap dan alur lama berwarna biru kehijauan. Kanan, wilayah yang sama berwarna krem, dengan air gelap, dan hanya bintik-bintik kecil kuning dan jingga yang tersebar di tempat pengisian menaikkan tanah."}
+
+Di sini jawabannya **tidak** (ledger L43). Pengisian menaikkan 6% lahan lebih dari 5 cm, dan hanya 0,1% lebih dari 1 m. Ia mengisi
+puluhan ribu cekungan kecil, tidak satu pun lebih luas dari 0,2 km². Alur lama di peta a tetap seperti semula, karena kebanyakan
+terbuka ke sungai, jadi sudah punya jalan keluar.
+
+Ada dua pelajaran. Pertama, **lihat dulu sebelum memercayai sebuah aturan**: di sini pengisian hampir tidak merusak, tetapi dataran
+dengan danau-danau lama yang tertutup akan berbeda. Kedua, pengisian menyembunyikan cekungan kecil yang mungkin ingin Anda lihat:
+buat peta sungai dan jalankan alat bentuk lahan pada file ketinggian **sebelum** diisi, dan isi hanya untuk alat air yang
+memerlukannya.
+
+## 6. Profil dasar lembah
+
+1. Tandai `sadeng_dtm` sebagai ketinggian: **Properties > Elevation > Represents Elevation Surface**.
+2. Buka **View > Elevation Profiles > New Elevation Profile**.
+3. Klik **Capture Curve From Feature**, lalu klik garis `sadeng_valley` di peta.
+
+Anda melihat jalur dari dataran ke laut. Di grafik di bawah ini kami menghaluskan dasarnya dan menambahkan lahan di sampingnya.
+
+![Dasar lembah, dari dataran sampai pantai.](images/10-valley.png){fig-alt="Grafik ketinggian di sepanjang 32 kilometer. Dasar lembah naik dari 137 meter di dataran ke 198 meter di kilometer 10,5, lalu turun dengan beberapa gundukan sampai 2 meter di pantai. Di sebagian besar jalur, lahan di samping lembah lebih dari 100 meter lebih tinggi daripada dasarnya."}
+
+Baca dari kiri ke kanan (ledger L28):
+
+- Dataran mulai di 137 m dan **naik** ke mulut lembah. Titik tertinggi di sepanjang jalur ini adalah 198 m.
+- Setelah itu dasarnya turun, dengan gundukan-gundukan, dari sekitar 170 m ke pantai.
+- Di sebagian besar jalur, lahan di samping lembah 130 sampai 160 m lebih tinggi daripada dasarnya.
+
+Jadi, jika sekarang Anda menaruh sungai di dataran itu, sungainya tidak akan sampai ke Sadeng. Sungai itu harus mendaki 60 m dulu. Karena itu ia mengalir ke utara.
+
+## 7. Asal-usul lembah kering
+
+Bentuknya menuntut adanya sungai. Lembah kering sebesar ini, yang terpotong begitu dalam di perbukitan, sulit dijelaskan tanpa sungai. Grafiknya menambahkan bahwa
+sungai itu tidak mungkin lewat dengan ketinggian yang sekarang: lahannya pasti dulu berbeda.
+
+Penjelasan yang sering terdengar adalah bahwa bagian selatan Jawa terangkat perlahan-lahan, sampai sungainya tidak bisa lewat lagi. Sungai itu berbalik dan
+menjadi Bengawan Solo yang mengalir ke Laut Jawa. Ahli geologi sudah lama membahas hal ini, dan mereka tidak sepakat dalam segala hal. Satu penelitian mencari danau yang
+seharusnya ditinggalkan sungai itu di cekungan di utara. Yang ditemukan justru lain: lapisan-lapisan yang diendapkan oleh aliran air dan aliran lumpur
+(ledger L29).
+
+Sejauh itulah peta ketinggian bisa membawa Anda. Peta menunjukkan **bahwa** ada yang janggal, dan **di mana** harus mencari. Jawaban untuk **mengapa** dan **kapan** ada di dalam tanah:
+di lapisan-lapisan, kerikil, dan umur batuannya.
+
+## 8. Coba sendiri
+
+1. Jalankan **r.geomorphon** pada `taritatu_dtm.tif` (isi dulu lubang-lubangnya). Atur flatness threshold ke `0.3`, karena datarannya begitu rata. Apakah Anda
+   mengenali kelokan-kelokan lamanya?
+2. Di bagian atas peta a, ada lembah kedua yang berkelok di perbukitan di timur. Ikuti dengan profil. Ke arah mana lembah itu turun?
+3. Cari lembah di dekat rumah Anda yang terlalu besar untuk sungainya.
+
+## 9. Keterbatasan
+
+- **Ukurannya bergantung pada ukuran sel.** File Sadeng kami bersel 30 m; pada sel 15 m angkanya akan berubah. Bandingkan angka hanya antara peta dengan sel yang sama.
+- **Nama bukan penyebab.** "Lembah" di sini hanya berarti: lebih tinggi di dua sisi. Jalan yang memotong bukit mendapat nama yang sama.
+- **Gundukan di dasar lembah mungkin tidak nyata.** Hutan dan dinding curam membuat tanah ini sulit diukur, dan di sini galatnya bisa lebih besar daripada di dataran
+  dalam Bab 8.
+- **Garis lembah kami dipilih oleh komputer** sebagai jalur termudah melalui tanah rendah, di antara beberapa titik yang kami tentukan. Garis lain memberi ketinggian yang sedikit berbeda.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Tidak ada kelompok GRASS di toolbox | Plugin penyedia GRASS dimatikan | **Plugins > Manage and Install Plugins > Installed**, centang **GRASS Processing Provider** |
+| `GRASS folder is not configured` | QGIS dibuka dengan cara yang tidak biasa | Buka QGIS dari ikon biasa yang dibuat pemasangnya |
+| Hasilnya punya daerah kosong yang luas | Masukannya punya lubang | Isi dulu yang kecil (bagian 1) |
+| Semuanya "flat" | Flatness threshold terlalu tinggi untuk lahan ini | Pakai nilai yang lebih kecil |
+
+## Selanjutnya
+
+Selama ini Anda melihat lahan dari atas. Di [Bab 11: Perhitungan cakrawala dan matahari terbit](11-horizon-and-sunrise.ipynb) Anda berdiri
+di tanah, memandang cakrawala, dan menunggu matahari.

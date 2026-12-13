@@ -1,0 +1,238 @@
+# Bab 8, edisi Bahasa Indonesia. Build: python tools/i18n.py build 8
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch08.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 8
+source: en/08-accuracy-assessment.ipynb
+code:
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Folder utama repositori, baik notebook dijalankan dari en/, id/, maupun dari folder utama"
+  "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")          # colours, fonts and margins of our maps": "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")          # warna, huruf, dan tepi peta kami"
+  "CREDIT = (\"Laser: NASA ICESat-2 ATL08 through OpenAltimetry. GEM-15: this dataset is produced by Google, CC BY 4.0. \"": "CREDIT = (\"Laser: NASA ICESat-2 ATL08 melalui OpenAltimetry. GEM-15: this dataset is produced by Google, CC BY 4.0. \""
+  "NAMES = {\"dtm\": \"GEM-15, ground\", \"gedtm\": \"GEDTM30, ground\", \"copdem\": \"Copernicus, surface\"}": "NAMES = {\"dtm\": \"GEM-15, tanah\", \"gedtm\": \"GEDTM30, tanah\", \"copdem\": \"Copernicus, permukaan\"}"
+  "    \"\"\"Laser points with the height of every dataset. Only dry land on the plain, below 80 m, where all have a value.\"\"\"": "    \"\"\"Titik laser dengan ketinggian dari setiap dataset. Hanya daratan kering di dataran, di bawah 80 m, yang punya nilai di semuanya.\"\"\""
+  "        table.append({\"area\": area, \"dataset\": words, \"points\": len(points), \"shift\": error.median(),": "        table.append({\"wilayah\": area, \"dataset\": words, \"titik\": len(points), \"pergeseran\": error.median(),"
+  "                      \"scatter\": (error - error.median()).abs().median(), \"within 1 m\": f\"{np.mean(error.abs() < 1):.0%}\",": "                      \"sebaran\": (error - error.median()).abs().median(), \"dalam 1 m\": f\"{np.mean(error.abs() < 1):.0%}\","
+  "                      \"9 of 10 within\": error.abs().quantile(0.9)})": "                      \"9 dari 10 dalam\": error.abs().quantile(0.9)})"
+  "#| fig-alt: \"Two charts of the difference between map and laser. Taritatu: GEM-15 has a narrow peak at zero, GEDTM30 a wide hump below zero, Copernicus a very wide hump up to 18 metres. Bengawan Solo: all three have a sharp peak at zero, highest for GEM-15.\"": "#| fig-alt: \"Dua grafik selisih antara peta dan laser. Taritatu: GEM-15 punya puncak sempit di nol, GEDTM30 punya gundukan lebar di bawah nol, Copernicus punya gundukan sangat lebar sampai 18 meter. Bengawan Solo: ketiganya punya puncak tajam di nol, yang tertinggi GEM-15.\""
+  "for ax, (area, points), title in zip(axes, laser.items(), (\"Taritatu: forest\", \"Bengawan Solo: fields and villages\")):": "for ax, (area, points), title in zip(axes, laser.items(), (\"Taritatu: hutan\", \"Bengawan Solo: sawah dan desa\")):"
+  "axes[0].set_ylabel(\"Share of the points, %\")": "axes[0].set_ylabel(\"Bagian dari titik, %\")"
+  "axes[0].set_xlabel(f\"Metres too low (left) or too high (right), compared with the laser.\\n{CREDIT}\", ha=\"left\", x=0, fontsize=8)": "axes[0].set_xlabel(f\"Meter terlalu rendah (kiri) atau terlalu tinggi (kanan), dibandingkan dengan laser.\\n{CREDIT}\", ha=\"left\", x=0, fontsize=8)"
+  "fig.suptitle(\"Height differences from ICESat-2\", ha=\"left\", x=0.05, fontfamily=SERIF)": "fig.suptitle(\"Selisih ketinggian terhadap ICESat-2\", ha=\"left\", x=0.05, fontfamily=SERIF)"
+  "#| fig-alt: \"Seven boxes rising from left to right along a dashed diagonal line. Where the river map shows land 3 to 5 metres below the banks, the laser measures about 3 metres below. Where the map shows 3 to 5 metres above, the laser measures about 3 metres above.\"": "#| fig-alt: \"Kotak-kotak yang naik dari kiri ke kanan mengikuti garis diagonal putus-putus. Di tempat peta sungai menunjukkan lahan 3 sampai 5 meter di bawah tebing, laser mengukur sekitar 3 meter di bawah. Di tempat peta menunjukkan 3 sampai 5 meter di atas, laser mengukur sekitar 3 meter di atas.\""
+  "points[\"laser\"] = points.ground_m - (points.dtm - points[\"map\"])              # laser height minus the same bank height": "points[\"laser\"] = points.ground_m - (points.dtm - points[\"map\"])              # ketinggian laser dikurangi tinggi tebing yang sama"
+  "ax.text(-4.85, -4.3, \"perfect match\", color=\"#75695f\", fontsize=8.5, rotation=33, rotation_mode=\"anchor\")": "ax.text(-4.85, -4.3, \"cocok sempurna\", color=\"#75695f\", fontsize=8.5, rotation=33, rotation_mode=\"anchor\")"
+  "    print(f\"map {a:+d} to {b:+d} m: the laser says {middle:+.1f} m  ({len(group)} points)\")": "    print(f\"peta {a:+d} sampai {b:+d} m: menurut laser {middle:+.1f} m  ({len(group)} titik)\")"
+  "ax.set(xlim=(-5, 5), ylim=(-6, 10), ylabel=\"Laser: metres above the banks\")": "ax.set(xlim=(-5, 5), ylim=(-6, 10), ylabel=\"Laser: meter di atas tebing\")"
+  "ax.set_xlabel(\"River map: metres above the banks. Box: half of the points; thin line: 8 of 10; black bar: the middle; number: how many points.\\n\"": "ax.set_xlabel(\"Peta sungai: meter di atas tebing. Kotak: setengah dari titik; garis tipis: 8 dari 10; garis hitam: nilai tengah; angka: jumlah titik.\\n\""
+  "              \"Laser: NASA ICESat-2 ATL08 through OpenAltimetry. GEM-15: this dataset is produced by Google, CC BY 4.0.\", ha=\"left\", x=0, fontsize=8)": "              \"Laser: NASA ICESat-2 ATL08 melalui OpenAltimetry. GEM-15: this dataset is produced by Google, CC BY 4.0.\", ha=\"left\", x=0, fontsize=8)"
+  "fig.suptitle(\"River map compared with ICESat-2\", ha=\"left\", x=0.06, fontfamily=SERIF)": "fig.suptitle(\"Peta sungai dibandingkan dengan ICESat-2\", ha=\"left\", x=0.06, fontfamily=SERIF)"
+  "#| fig-alt: \"Above, a map of the Taritatu plain in shades of green: pale where the surface is close to the ground, dark green where the trees are 20 to 30 metres tall. The river and lakes are dark blue. Below, four boxes of the error of the GEM-15 ground: narrow where the map shows low or no trees, and much wider under trees taller than 20 metres.\"": "#| fig-alt: \"Di atas, peta dataran Taritatu dalam warna hijau: pucat di tempat permukaan dekat dengan tanah, hijau tua di tempat pohonnya setinggi 20 sampai 30 meter. Sungai dan danau berwarna biru tua. Di bawah, empat kotak galat tanah GEM-15: sempit di tempat peta menunjukkan pohon rendah atau tanpa pohon, dan jauh lebih lebar di bawah pohon yang lebih tinggi dari 20 meter.\""
+  "trees = surface - ground                                          # the height of whatever stands on the ground": "trees = surface - ground                                          # tinggi apa pun yang berdiri di atas tanah"
+  "print(f\"surface more than 5 m above the ground: {np.nanmean(trees > 5):.0%} of the land; more than 20 m: {np.nanmean(trees > 20):.0%}\")": "print(f\"permukaan lebih dari 5 m di atas tanah: {np.nanmean(trees > 5):.0%} lahan; lebih dari 20 m: {np.nanmean(trees > 20):.0%}\")"
+  "forest[\"error\"] = forest.dtm - forest.ground_m                    # GEM-15 ground minus laser ground": "forest[\"error\"] = forest.dtm - forest.ground_m                    # tanah GEM-15 dikurangi tanah menurut laser"
+  "print(f\"tree height, map minus laser: middle {(both.trees - both.canopy_m).median():+.1f} m at {len(both)} points\")": "print(f\"tinggi pohon, peta dikurangi laser: nilai tengah {(both.trees - both.canopy_m).median():+.1f} m di {len(both)} titik\")"
+  "LABELS = [\"below 2 m\", \"2 to 10 m\", \"10 to 20 m\", \"20 m and more\"]": "LABELS = [\"di bawah 2 m\", \"2 sampai 10 m\", \"10 sampai 20 m\", \"20 m atau lebih\"]"
+  "    print(f\"trees {words:13s}: {len(group):4d} points, 9 of 10 within {group.error.abs().quantile(0.9):4.1f} m\")": "    print(f\"pohon {words:15s}: {len(group):4d} titik, 9 dari 10 dalam {group.error.abs().quantile(0.9):4.1f} m\")"
+  "top.set_title(\"a   Surface minus ground\", loc=\"left\")": "top.set_title(\"a   Permukaan dikurangi tanah\", loc=\"left\")"
+  "bar.set_label(\"Metres. Dark blue: no data, mostly water. Map edges in km.\", loc=\"left\", fontsize=8)": "bar.set_label(\"Meter. Biru tua: tanpa data, kebanyakan air. Tepi peta dalam km.\", loc=\"left\", fontsize=8)"
+  "bottom.set(ylim=(-16, 16), ylabel=\"GEM-15 ground minus laser, m\")": "bottom.set(ylim=(-16, 16), ylabel=\"Tanah GEM-15 dikurangi laser, m\")"
+  "bottom.set_title(\"b   Error of the ground, by the height of the trees on map a\", loc=\"left\")": "bottom.set_title(\"b   Galat tanah, menurut tinggi pohon di peta a\", loc=\"left\")"
+  "bottom.set_xlabel(\"Box: half of the points; thin line: 8 of 10; black bar: the middle; number: how many points.\\n\" + CREDIT,": "bottom.set_xlabel(\"Kotak: setengah dari titik; garis tipis: 8 dari 10; batang hitam: nilai tengah; angka: jumlah titik.\\n\" + CREDIT,"
+  "fig.suptitle(\"Tree height and accuracy of the ground model\", ha=\"left\", x=0.06, fontfamily=SERIF)": "fig.suptitle(\"Tinggi pohon dan ketelitian model tanah\", ha=\"left\", x=0.06, fontfamily=SERIF)"
+  "find = table.set_index([\"area\", \"dataset\"])": "find = table.set_index([\"wilayah\", \"dataset\"])"
+  "assert abs(find.loc[(\"taritatu\", \"GEM-15, ground\"), \"shift\"]) < 1, \"GEM-15 should be close to the laser in the forest\"": "assert abs(find.loc[(\"taritatu\", \"GEM-15, tanah\"), \"pergeseran\"]) < 1, \"GEM-15 seharusnya dekat dengan laser di hutan\""
+  "assert find.loc[(\"taritatu\", \"Copernicus, surface\"), \"shift\"] > 4, \"Copernicus should be metres too high in the forest\"": "assert find.loc[(\"taritatu\", \"Copernicus, permukaan\"), \"pergeseran\"] > 4, \"Copernicus seharusnya beberapa meter terlalu tinggi di hutan\""
+  "assert all(a < b for a, b in zip(middles, middles[1:])), \"higher classes of the map should be higher in the laser too\"": "assert all(a < b for a, b in zip(middles, middles[1:])), \"kelas peta yang lebih tinggi seharusnya juga lebih tinggi menurut laser\""
+  "assert spread[-1] > 2 * spread[0], \"the ground should be less certain under tall trees\"": "assert spread[-1] > 2 * spread[0], \"tanah seharusnya kurang pasti di bawah pohon yang tinggi\""
+  "assert (both.trees - both.canopy_m).median() < 0, \"the map should show lower trees than the laser\"": "assert (both.trees - both.canopy_m).median() < 0, \"peta seharusnya menunjukkan pohon yang lebih rendah daripada laser\""
+  "print(\"checkpoint passed\")": "print(\"checkpoint lolos\")"
+cells:
+  - n: 0
+    en: "fd8096819e2b"
+    id: |-
+      ---
+      title: "Bab 8: Uji akurasi dengan ICESat-2"
+      glance:
+        build: "perbandingan tiga dataset ketinggian dengan lebih dari 11.000 pengukuran laser dari luar angkasa, dan peta hutan"
+        needs: "QGIS 4.4 untuk bagian 2. Python untuk sisanya"
+        time: "sekitar 20 menit di QGIS, 1 menit di Python"
+        level: "pemula untuk QGIS, sedikit Python untuk sisanya"
+      ---
+  - n: 1
+    en: "a97423d7ef58"
+    id: |-
+      # Bab 8: Uji akurasi dengan ICESat-2
+
+      Alur-alur lama di peta kita dalamnya satu atau dua meter. Hutan di atasnya setinggi sampai 30 m. Apakah file ketinggian
+      yang dibuat oleh model komputer benar-benar bisa menembusnya?
+
+      Anda tidak perlu percaya begitu saja. Ada laser di luar angkasa yang mengukur tanah yang sama, dan datanya gratis.
+  - n: 2
+    en: "044d16431c1e"
+    id: |-
+      **Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+      - memeriksa file ketinggian apa pun dengan titik laser ICESat-2;
+      - membaca dua angka yang penting: pergeseran dan sebaran;
+      - membuat peta hutan dari permukaan dikurangi tanah, dan memakainya untuk melihat di mana tanahnya kurang pasti;
+      - menyebutkan selisih mana di peta Anda yang cukup besar untuk dipercaya.
+  - n: 3
+    en: "1db29d98c634"
+    id: |-
+      **Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak. File-file di bawah ini ada di
+      `sample-data/`, untuk `taritatu_` dan untuk `solo_`.
+  - n: 4
+    en: "23da7a5e0b8f"
+    id: |-
+      ## 1. Data acuan dan dataset yang diuji
+
+      ICESat-2 adalah satelit NASA yang membawa laser. Satelit ini mengirim kilatan cahaya hijau yang singkat ke tanah dan mengukur berapa lama cahaya itu
+      kembali. Sebagian cahaya lolos di sela-sela daun. Produk ATL08 mengubahnya menjadi satu ketinggian tanah untuk setiap 100 m di sepanjang lintasan
+      (ledger L15).
+
+      | File | Isinya | Sel |
+      |---|---|---|
+      | `taritatu_laser.fgb` | Ketinggian tanah dari ICESat-2, 2019 sampai 2023, berupa titik. Kami mengubahnya ke EGM2008 (ledger L19) | 100 m di sepanjang garis |
+      | `taritatu_dtm.tif` | GEM-15 buatan Google: tanah (ledger L1) | 15 m |
+      | `taritatu_gedtm.tif` | GEDTM30: tanah (ledger L8) | 30 m |
+      | `taritatu_copdem.tif` | Copernicus DEM: permukaan (ledger L2) | 30 m |
+
+      Data acuan harus bebas dari data yang diuji. Di antara sumber GEM-15, Google mencantumkan data laser dari instrumen satelit yang **lain**, yaitu GEDI, dan
+      tidak menyebutkan ICESat-2 (ledger L20). GEDTM30 dilatih dengan ICESat-2 sendiri (ledger L8), jadi bagi dataset ini ujiannya lebih mudah daripada seharusnya.
+
+      Ada alasan kedua untuk menguji. Model tanah GEM-15 dilatih dengan peta tanah hasil lidar dari Amerika Serikat, dan Google tidak menyebutkan
+      data latih dari Indonesia (ledger L38). Hasil yang baik di sana belum membuktikan hasil yang baik di sini. Karena itu kami mengujinya di tempat
+      data ini dipakai: di hutan sepanjang Sungai Taritatu, dan di lahan pertanian sepanjang Bengawan Solo.
+  - n: 5
+    en: "a91ffe039d56"
+    id: |-
+      ## 2. Perbandingan di QGIS
+
+      1. Buka `taritatu_dtm.tif` dan `taritatu_laser.fgb`. Titik-titiknya terletak pada garis lurus: lintasan satelitnya.
+      2. Di **Processing Toolbox**, jalankan **Sample raster values**. Masukan: titik laser. Raster: `taritatu_dtm`. Prefix: `map_`.
+         Sekarang setiap titik punya kolom `map_1` yang berisi ketinggian di peta kita.
+      3. Buka tabel atribut layer yang baru, lalu **Field Calculator**. Buat kolom desimal baru bernama `difference` dengan rumus
+         `"map_1" - "ground_m"`.
+      4. Jalankan **Basic statistics for fields** pada `difference`, dan baca nilai **median**.
+
+      Median adalah **pergeserannya**: seberapa tinggi atau rendah peta itu meleset pada titik yang berada di tengah. Pakai median, bukan rata-rata (*mean*). Beberapa titik laser
+      meleset seratus meter, sering kali karena awan, dan titik-titik itu akan merusak rata-ratanya.
+
+      **Lihat dulu sebelum lanjut.** Warnai titik-titiknya menurut `difference`. Apakah galatnya tersebar merata, atau berkumpul di beberapa
+      tempat?
+  - n: 6
+    en: "7392f7286e0f"
+    id: |-
+      ## 3. Perbandingan semua dataset dengan Python
+  - n: 8
+    en: "8a7518f21a28"
+    id: |-
+      Cara membaca tabelnya, dalam meter:
+
+      - **pergeseran**: selisih yang berada di tengah. Di atas nol berarti petanya terlalu tinggi.
+      - **sebaran**: setelah pergeserannya dihilangkan, setengah dari titik lebih dekat daripada angka ini.
+      - **dalam 1 m**: bagian titik yang selisihnya kurang dari 1 m.
+      - **9 dari 10 dalam**: hanya satu dari sepuluh titik yang lebih buruk.
+  - n: 10
+    en: "7a0c1378155d"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Di lahan terbuka, ketiga peta itu baik. Di hutan hasilnya berpisah. Copernicus melihat pucuk pohon, jadi hasilnya beberapa
+      meter terlalu tinggi, dan besarnya berbeda di setiap tempat. GEDTM30 menghilangkan terlalu banyak di sini: tanahnya terlalu rendah. GEM-15 tetap dekat dengan
+      laser.
+
+      Ini satu hutan dan satu lahan pertanian, bukan seluruh Indonesia. Lakukan ujian ini di wilayah Anda sendiri sebelum memilih.
+  - n: 11
+    en: "76cfb1d0c0c6"
+    id: |-
+      ## 4. Pemeriksaan alur lama
+
+      Untuk pertanyaan kita, ketinggian di atas laut tidak penting. Yang penting adalah apakah lahan yang tampak **rendah** di peta sungai kita memang lebih rendah.
+      Jadi kita bertanya pada laser: di semua titik yang menurut peta "dua meter di bawah tebing", berapa yang terukur?
+  - n: 13
+    en: "589d337b8e63"
+    id: |-
+      Keduanya cocok: di tempat petanya lebih rendah, lasernya juga lebih rendah, dengan besar yang hampir sama. Jadi bentuk biru kehijauan di peta kita memang
+      tanah rendah, dan bukan tipuan hutan.
+
+      Tetapi lihat kotak-kotaknya, jangan hanya garis hitamnya. **Satu** titik laser bisa saja berbeda satu atau dua meter dari peta. Tanah rendah itu
+      pasti hanya karena ratusan titik mengatakan hal yang sama.
+  - n: 14
+    en: "24617eabaff9"
+    id: |-
+      ## 5. Permukaan dikurangi tanah: peta hutan
+
+      GEM-15 memberikan dua ketinggian: permukaan beserta pucuk pohonnya, dan tanah di bawahnya (Bab 2). Kurangkan yang satu dari yang lain,
+      dan Anda mendapat tinggi apa pun yang berdiri di atas tanah. Di hutan, itu adalah pohon.
+
+      Di QGIS, buka **Raster > Raster Calculator** dan masukkan `"taritatu_dsm@1" - "taritatu_dtm@1"`. Warnai hasilnya dari 0 sampai 30 m,
+      dari hijau pucat sampai hijau tua. Titik laser juga membawa tinggi pohon, di kolom `canopy_m` (ledger L15), jadi kita bisa memeriksa
+      pohonnya sekaligus tanah di bawahnya.
+  - n: 16
+    en: "42aede4db91a"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Ada tiga hal:
+
+      1. **Hutannya punya pola.** Jalur pohon yang lebih rendah dan lebih tinggi mengikuti kelokan lama sungai. Peta hutan juga bisa membantu
+         Anda menemukan alur lama.
+      2. **Pohonnya terlalu rendah.** Di tempat laser mengukur tinggi pohon, peta memberikan pohon yang sekitar 9 m lebih rendah pada nilai
+         tengahnya (ledger L41). Google sendiri mengingatkan bahwa permukaannya sulit diukur di atas hutan lebat. Jadi bacalah peta a sebagai
+         *lebih tinggi* dan *lebih rendah*, bukan sebagai tinggi pohon dalam meter.
+      3. **Di bawah pohon yang tinggi, tanahnya kurang pasti** (grafik b). Di tempat peta a menunjukkan pohon di bawah 10 m, 9 dari 10 titik
+         laser selisihnya kurang dari sekitar 2,5 m dari tanah GEM-15. Di bawah pohon setinggi 20 m atau lebih, hanya kurang dari sekitar 13 m.
+         Peta a juga peta kepercayaan: di bawah pohon yang paling tinggi, periksa alur yang rendah dua kali.
+  - n: 17
+    en: "514763dcc87b"
+    id: |-
+      ## 6. Pedoman membaca peta sungai
+
+      Di sepanjang Taritatu, setengah dari titik selisihnya kurang dari sekitar 1 m, dan satu dari sepuluh meleset lebih dari 3 m. Jadi:
+
+      | Yang Anda lihat | Percaya? |
+      |---|---|
+      | Alur sedalam 1 sampai 2 m yang bisa diikuti berkilometer-kilometer | **Ya.** Galat di titik-titik tunggal tidak berbaris membentuk sungai |
+      | Satu titik rendah sedalam 2 m | **Tidak.** Itu bisa jadi galat |
+      | Jarum setinggi beberapa meter di hutan | **Tidak.** Mungkin pohon |
+      | Alur rendah di tempat peta a bagian 5 menunjukkan pohon setinggi 20 m atau lebih | **Periksa dua kali.** Di sana satu dari sepuluh titik meleset lebih dari 13 m |
+      | Selisih 20 cm antara dua tempat | **Tidak**, di lahan terbuka sekalipun |
+  - n: 18
+    en: "779104632912"
+    id: |-
+      ## 7. Coba sendiri
+
+      1. Ulangi bagian 2 dengan `taritatu_copdem.tif`. Di mana selisih terbesarnya, dan apa yang tumbuh di sana?
+      2. Warnai titik laser menurut `canopy_m` dan letakkan di atas peta a bagian 5. Di mana keduanya paling berbeda?
+      3. Ambil titik laser untuk sungai Anda sendiri: buka [OpenAltimetry](https://openaltimetry.earthdatacloud.nasa.gov/), atau tambahkan wilayah Anda ke
+         `sample-data/make_laser.py`. Indonesia juga punya dataset ketinggian nasional, DEMNAS, yang bisa diunduh dengan akun gratis di
+         [tanahair.indonesia.go.id](https://tanahair.indonesia.go.id/). Kami belum mengujinya di sini.
+  - n: 19
+    en: "232f180ac60c"
+    id: |-
+      ## 8. Keterbatasan
+
+      - **Laser juga punya galat.** Di bawah hutan lebat hanya sedikit cahaya yang sampai ke tanah, dan laser bisa mengira dahan rendah sebagai tanah. Sebagian
+        sebaran itu milik ICESat-2.
+      - **Ukurannya berbeda.** Satu nilai laser mewakili 100 m lintasan, satu sel peta 15 atau 30 m. Di lahan datar ini tidak banyak berpengaruh, di lereng sangat berpengaruh. Karena
+        itu kami hanya menguji dataran.
+      - **Waktu berjalan.** Laser mengukur dari 2019 sampai 2023. Di tempat sungai bergerak pada tahun-tahun itu, keduanya bisa benar.
+      - **Tidak ada titik di sungai.** Air tidak disertakan dalam ujian ini.
+  - n: 20
+    en: "0280347707ec"
+    id: |-
+      ## Checkpoint
+  - n: 22
+    en: "9f08f8461d98"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Solusi |
+      |---|---|---|
+      | Semua selisih sekitar 30 atau 75 m | Satu ketinggian dihitung dari elipsoid, yang lain dari muka laut | Lihat Bab 2. Di file kami hal ini sudah dibereskan |
+      | `map_1` kosong di banyak titik | GEM-15 tidak punya ketinggian di sana: air, atau data yang hilang | Wajar. Jangan sertakan titik-titik ini |
+      | Rata-ratanya besar tetapi mediannya kecil | Beberapa titik laser meleset jauh | Pakai median |
+      | OpenAltimetry tidak mengembalikan apa-apa | Tidak ada lintasan pada hari itu, atau servernya lambat | Minta daftar lintasannya dulu, dan tunggu beberapa menit |
+  - n: 23
+    en: "9293fa89fb24"
+    id: |-
+      ## Selanjutnya
+
+      Sekarang Anda tahu tanah rendah mana yang nyata. Di [Bab 9: Permukiman dan elevasi dataran banjir](09-settlements.qmd) Anda mencari
+      rumah-rumah yang berdiri di atasnya, di sepanjang Bengawan Solo.

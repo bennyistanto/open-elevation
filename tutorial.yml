@@ -1,0 +1,138 @@
+# The one file that describes the tutorial: its title and its chapters, in reading order.
+# tools/prepare.py reads it before every render and builds the navigation, the chapter tables on the
+# two home pages and a placeholder page for every chapter missing in one language.
+#
+# A chapter is en/<slug>.ipynb or en/<slug>.qmd, and the same in id/. It can exist in both languages or
+# in only one of them. Give a title in each language you have (or plan to have); a missing title falls
+# back to the other language.
+#
+# source: the language a chapter is written in first. The other version is its translation, and
+# tools/translations.py checks whether that translation is still up to date. Default: source-language.
+
+title:
+  en: "Open Elevation Data"
+  id: "Data Elevasi Terbuka"
+
+source-language: en
+
+chapters:
+
+  - slug: 01-introduction
+    title:
+      en: "Introduction to old river channels"
+      id: "Pengenalan alur sungai lama"
+    summary:
+      en: "Open a finished map of the Taritatu in Papua and find five old channels, from a full lake to one you would never notice"
+      id: "Buka peta Sungai Taritatu di Papua yang sudah jadi dan temukan lima alur lama, dari danau yang penuh air sampai yang hampir tak terlihat"
+
+  - slug: 02-elevation-models
+    title:
+      en: "Elevation models and height reference"
+      id: "Model elevasi dan acuan ketinggian"
+    summary:
+      en: "Treetops or ground, and above which sea level? Two questions to ask before you download any height data"
+      id: "Pucuk pohon atau tanah, dan dari muka laut yang mana? Dua pertanyaan sebelum mengunduh data ketinggian"
+
+  - slug: 03-download-data
+    title:
+      en: "Downloading elevation data"
+      id: "Mengunduh data elevasi"
+    summary:
+      en: "Clip free height data for any river in Indonesia, draw its line, and make a river map of a place we did not prepare"
+      id: "Potong data ketinggian gratis untuk sungai mana pun di Indonesia, gambar garisnya, dan buat peta sungai untuk tempat yang belum kami siapkan"
+
+  - slug: 04-prepare-data
+    title:
+      en: "Preparing elevation data"
+      id: "Menyiapkan data elevasi"
+    summary:
+      en: "Sort the empty cells into water and missing data, and fill only the ones you should"
+      id: "Pisahkan sel kosong menjadi air dan data yang hilang, lalu isi hanya yang perlu diisi"
+
+  - slug: 05-relative-elevation-model
+    title:
+      en: "Relative elevation model (REM)"
+      id: "Model elevasi relatif (REM)"
+    summary:
+      en: "Subtract the height of the riverbanks from the ground, with one button in QGIS, by hand or in Python, and old channels appear"
+      id: "Kurangkan tinggi tebing sungai dari permukaan tanah, dengan satu tombol di QGIS, langkah demi langkah, atau dengan Python, lalu alur sungai lama akan terlihat"
+
+  - slug: 06-mapping-old-channels
+    title:
+      en: "Mapping old river channels"
+      id: "Pemetaan alur sungai lama"
+    summary:
+      en: "Trace the old channels by hand, decide which one is older, and draw them as coloured ribbons"
+      id: "Menelusuri alur lama secara manual, menentukan mana yang lebih tua, dan menggambarnya sebagai pita berwarna"
+
+  - slug: 07-cross-sections
+    title:
+      en: "Cross sections and straightened river map"
+      id: "Penampang melintang dan peta sungai yang diluruskan"
+    summary:
+      en: "Draw sections across the plain, measure the width and depth of an old channel, and make a map with the river belt as a straight line"
+      id: "Buat penampang melintang dataran, ukur lebar dan kedalaman alur lama, dan buat peta dengan sabuk sungai sebagai garis lurus"
+
+  - slug: 08-accuracy-assessment
+    title:
+      en: "Accuracy assessment with ICESat-2"
+      id: "Uji akurasi dengan ICESat-2"
+    summary:
+      en: "Compare three height datasets with more than 11,000 laser measurements from space"
+      id: "Bandingkan tiga data ketinggian dengan lebih dari 11.000 pengukuran laser dari luar angkasa"
+
+  - slug: 09-settlements
+    title:
+      en: "Settlements and floodplain elevation"
+      id: "Permukiman dan elevasi dataran banjir"
+    summary:
+      en: "Put 89,000 buildings on the river map of the Bengawan Solo, measure how many stand on higher ground, and compare with HAND"
+      id: "Letakkan 89.000 bangunan di peta Bengawan Solo, hitung berapa yang berdiri di tanah yang lebih tinggi, dan bandingkan dengan HAND"
+
+  - slug: 10-landforms
+    title:
+      en: "Landform classification"
+      id: "Klasifikasi bentuk lahan"
+    summary:
+      en: "Let the computer name ridges and valleys, measure slope, roughness, curvature and wetness, test filling on a flat plain, and follow a deep valley near Sadeng that has no river"
+      id: "Biarkan komputer memberi nama punggungan dan lembah, ukur kemiringan, kekasaran, kelengkungan, dan kebasahan, uji pengisian di dataran datar, lalu telusuri lembah dalam dekat Sadeng yang tidak punya sungai"
+
+  - slug: 11-horizon-and-sunrise
+    title:
+      en: "Horizon and sunrise calculation"
+      id: "Perhitungan cakrawala dan matahari terbit"
+    summary:
+      en: "Calculate the horizon of Borobudur and find the two days when the sun rises behind the top of Merapi"
+      id: "Hitung cakrawala Borobudur dan temukan dua hari saat matahari terbit di balik puncak Merapi"
+
+  - slug: 12-sunda-shelf-rivers
+    title:
+      en: "Submerged rivers of the Sunda Shelf"
+      id: "Sungai yang terendam di Paparan Sunda"
+    summary:
+      en: "Lower the sea by 120 metres and calculate the rivers between Sumatra, Java and Borneo"
+      id: "Turunkan muka laut 120 meter dan hitung sungai-sungai di antara Sumatra, Jawa, dan Kalimantan"
+
+  - slug: 13-planning-the-infographic
+    title:
+      en: "Planning the infographic"
+      id: "Merencanakan infografis"
+    summary:
+      en: "Plan one A3 page about the Taritatu: the story in one sentence, three questions, the scale, a grid or a free layout, colours and words"
+      id: "Rencanakan satu halaman A3 tentang Sungai Taritatu: cerita dalam satu kalimat, tiga pertanyaan, skala, grid atau tata letak bebas, warna, dan kata"
+
+  - slug: 14-free-style-infographic
+    title:
+      en: "Free-style infographic in QGIS and Inkscape"
+      id: "Infografis gaya bebas dengan QGIS dan Inkscape"
+    summary:
+      en: "Fill the page with the map of old channels, put the title, legend and profile in its empty corners, and add short notes with curved arrows in Inkscape"
+      id: "Isi halaman dengan peta alur lama, letakkan judul, legenda, dan profil di sudut yang kosong, lalu tambahkan catatan singkat dengan panah melengkung di Inkscape"
+
+  - slug: 15-academic-infographic-python
+    title:
+      en: "Academic infographic in Python"
+      id: "Infografis akademik dengan Python"
+    summary:
+      en: "Draw the same story on a 12-column grid with a framed map, four steps of the method and three charts, every number computed from the data"
+      id: "Gambar cerita yang sama pada grid 12 kolom dengan peta berbingkai, empat langkah metode, dan tiga grafik, dengan setiap angka dihitung dari data"

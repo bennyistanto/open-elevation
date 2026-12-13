@@ -1,0 +1,169 @@
+---
+title: "Chapter 6: Mapping old river channels"
+glance:
+  build: "a map of the Taritatu and its old channels, coloured by order, in the style of Harold Fisk's maps of the Mississippi"
+  needs: "QGIS 4.4, the river map from Chapter 5, and the folders sample-data/ and qgis/"
+  time: "about 45 minutes for the first three channels, half a day for the whole map"
+  level: "beginner; no code needed"
+---
+
+# Chapter 6: Mapping old river channels
+
+In 1944 Harold Fisk published a report on the Mississippi with fifteen map sheets of the river's old courses
+(ledger L7). The old courses are coloured ribbons, laid over each other like a tangle of string. The
+[sheets are online](https://biotech.law.lsu.edu/climate/mississippi/fisk/fisk.htm): look at one or two before you
+start.
+
+In this chapter you draw the Taritatu in that style, with one rule: the younger ribbon lies on top. You trace old
+channels on the river map, decide which one is older, and say how sure you are. It is drawing with evidence: every line
+needs a reason.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- trace an old channel in QGIS and fill in what you saw;
+- tell which of two channels is older from the way one cuts the other;
+- leave the order open when the map does not show it.
+
+**Before running** this chapter, make the Taritatu river map from Chapter 5 and keep it open in QGIS. Make a copy of
+`qgis/old_channels.gpkg` and draw in the copy, so that you can always start again.
+
+## 1. Rule for the relative age of channels
+
+Look at one place first, a little left of the middle of the map.
+
+![The same place three times. The scale is the same in all three.](images/06-cut.png){fig-alt="Three maps of the same loops south of the Taritatu. Left, the river map with dark loops. Middle, a satellite image of brown and black water in green forest. Right, the tracing: green channel J ends at red channel I, I ends below orange channel H, and H ends at today's blue river."}
+
+Start at the bottom with today's river and work backwards:
+
+- **H stops at today's river.** Today's river runs on without a break, and both ends of H end beside it. So H is
+  older than today's river: **1 step back**.
+- **I stops at H.** H runs on, and both ends of the loop I end below it. So I is older than H: **2 steps back**.
+- **J stops at I.** I runs on, and the upper end of J ends beside it. So J is older than I: **3 steps back**.
+
+That is the whole rule: **the channel that runs on is younger, the channel that stops is older.**
+
+**Look before moving on.** "3 steps back" means *at least* three. There may have been channels in between that left
+no trace. And steps can only be compared where channels touch. Loop F, further up the river, is 2 steps back too. Is it as
+old as I? We do not know: they never meet.
+
+The satellite image adds a warning. H, the youngest of the three, holds almost no water, while the older I and J are lakes.
+More water does not mean younger.
+
+## 2. Set up the map
+
+1. Drag two things into QGIS: `sample-data/taritatu_satellite.tif` (Sentinel-2, ledger L5) and your copy of
+   `old_channels.gpkg`. QGIS asks which layers to add: choose **taritatu_channels**.
+2. The layer opens with its own colours, and with today's river already drawn.
+3. Put the layers in this order, from top to bottom: `taritatu_channels`, your river map, the satellite image. Switch
+   the river map off and on to compare it with the satellite image below.
+4. Keep the strong colours from Chapter 5 for now. They are better for finding channels.
+
+## 3. Trace your first three channels
+
+Do H, I and J first, because you already know the answer.
+
+1. Select `taritatu_channels` in the Layers panel and click the pencil, **Toggle Editing**.
+2. Click **Add Line Feature**. Click along the middle of H, every 200 m or so, closer together in sharp bends.
+   Zoom with the mouse wheel while you draw.
+3. Right-click to finish. The form opens:
+
+![The form, filled in for channel I.](images/06-form.png){fig-alt="A form with five fields. Name or letter: I. How many steps back: 2 steps back, or more. How sure are you: Clear. What do you see: Still holds water. Why this order: The upper ends stop at H." width=70%}
+
+4. Fill it in. The last field is the important one: write the reason for the order in a few words.
+5. Repeat for I and J. Then click **Save Layer Edits**.
+
+**Look before moving on.** Look at the colours: H is orange, I is red and J is green. Where two channels meet, the younger one lies on top. QGIS draws
+the ribbons in the order you gave, not in the order you drew them. If one lies wrong, open the form again and check
+*How many steps back?*
+
+## 4. Trace the remaining channels
+
+Now follow the river from right to left. These questions help:
+
+| Question | If yes |
+|---|---|
+| Is it about as wide as today's river, and does it bend like the river? | Probably an old channel. Trace it |
+| Is it much narrower, with many small bends or branches? | Probably a stream. Leave it |
+| Does it have square corners? | Missing data. Leave it |
+| Is it one of many thin, curved stripes side by side? | A scroll mark inside a bend. Leave it, but use it: the stripes follow the old channel |
+| Can you see it on the river map **and** on the satellite image? | *How sure are you?* Clear |
+| Only on one of them, but the shape is easy to follow? | Likely |
+| Would someone else perhaps not see it? | Guess. Trace it anyway, so that others can check it |
+| Does an end stop at another channel? | Use the rule from section 1 |
+| Does it touch nothing? | *Order not known*. This is a good answer, not a failure |
+
+The outline shows how sure you are, as on many geological maps: an unbroken line is *Clear*, a dashed line is *Likely*, and
+a dotted line is a *Guess*.
+
+When you are done, give the map its paper look. Open the properties of the river map, then **Symbology > Style > Load
+Style**, and pick `qgis/river_rem_paper.qml`.
+
+## 5. Compare with our tracing
+
+Here is one finished tracing. It is an example, not the truth. We placed a few points by eye, and a script
+followed the water or the lowest ground between them (ledger L6). It has not been checked in the field.
+
+![One example tracing. Dashed and dotted outlines are less sure.](images/06-fisk.png){fig-alt="Map in paper colours. Today's Taritatu winds across as a pale blue ribbon. Orange channels end at it on both sides. Red loop F ends at orange loop E, red loop I at orange channel H, and green channel J at I. A few beige channels have no known order."}
+
+It has 24 old channels, about 122 km in total, in a map where today's river is 92 km long (ledger L6). For 5 of
+the 24 we could not tell the order.
+
+To lay it over yours, drag `old_channels.gpkg` in again and choose **taritatu_example**. Then look for three kinds of
+difference:
+
+- **You have it, we do not.** Are you sure, or is it a guess? You may be right.
+- **We have it, you do not.** Look at H, S and T, which are low ground and not water. Would you have drawn them?
+- **We both have it, in a different order.** Read the *Why this order?* field of both.
+
+**With a group.** Let everybody trace the same part without talking, each in their own copy of the file. Then
+open all copies together. Channels that everybody drew are strong candidates. The ones that only one person
+drew are the interesting ones to discuss.
+
+## 6. Check with satellite data, 1984 to 2021
+
+The rule gives an order. For the last forty years there is a second witness: satellites have photographed this river since
+the 1980s. `sample-data/taritatu_change.tif` compares the first and the last years of that record, 1984 to 2021 (ledger L12).
+
+![What changed between 1984 and 2021.](images/06-change.png){fig-alt="Map of the Taritatu. Red along the outside of many bends is land that became water, yellow along the inside is water that became land, and blue is water in both years. Old loops away from the river are blue. Loop E, beside today's river, has red and yellow edges like the river itself."}
+
+1. Drag the file into QGIS. Give it three colours under **Symbology > Paletted/Unique values > Classify**: 1 is water in both
+   periods, 2 is land that became water, 3 is water that became land.
+2. Follow today's river. New water lies along the outside of the bends, and new land along the inside. That is how a bend moves.
+3. Now look at loop E. It has the same red and yellow edges, so it was still a moving river in this period. The river cut
+   it off **after 1984**.
+4. Look at F and I. They are only blue: quiet lakes in both periods. They were cut off before the record starts.
+
+This agrees with the rule: E is 1 step back, F and I are 2. In these 37 years, 17 km² of river became land in this one map
+(ledger L12).
+
+## 7. Try it yourself: Bengawan Solo
+
+Use `solo_satellite.tif`, the layer **solo_channels** and your Solo river map from Chapter 5. There are fewer
+channels than along the Taritatu, and most of the land is farmland.
+
+1. Trace the old loop south of the river, about 8 km from the left edge and 5 km from the bottom.
+2. Look in the upper right corner of the map for more curved, low shapes. Are they old channels?
+3. On the satellite image, what is in the old channels today: water, fields or houses?
+
+## 8. Limitations
+
+- The tracing gives an **order, not dates**. Only the satellites add a date, and only for the channels left after 1984.
+- The order is a **minimum**. "2 steps back, or more" leaves room for channels that left no trace.
+- **Same colour does not mean same age.** Orange channels are all older than today's river, but they may be very
+  different in age from each other.
+- A date needs other evidence, such as old maps, or samples of the mud in the channel. Old maps near you are a
+  good next thing to look for.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Add Line Feature** is grey | The layer is not selected, or not in editing mode | Select `taritatu_channels` and click the pencil |
+| A new channel is beige | The form starts with *Order not known* | Choose the steps in the form |
+| The ribbons hide the river map | They are drawn 400 m wide on the ground, so they stay true to scale | Switch the layer off while you search, or make it see-through under **Symbology > Layer Rendering** |
+| The colours and the form are missing | The layer was exported to another file without its style | **Load Style**, `qgis/old_channels.qml` |
+
+## What comes next
+
+You now have the content of a poster: a river, its old channels and a story in the right order. Later chapters use this
+map to cut the river into sections, and to ask how far the height data can be trusted.

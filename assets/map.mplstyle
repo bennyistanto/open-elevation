@@ -1,0 +1,30 @@
+# The look of the figures drawn in the notebooks, to match the maps drawn in QGIS (qgis/sheet.py).
+# In a notebook: plt.style.use(ROOT / "assets" / "map.mplstyle")
+figure.facecolor: "fbf8f0"
+savefig.facecolor: "fbf8f0"
+axes.facecolor: "fffdf6"
+figure.dpi: 125
+savefig.pad_inches: 0.5
+figure.constrained_layout.use: True
+figure.constrained_layout.w_pad: 0.08
+figure.constrained_layout.h_pad: 0.12
+
+font.family: Segoe UI, DejaVu Sans
+font.size: 9
+text.color: "2b2320"
+axes.edgecolor: "2b2320"
+axes.linewidth: 0.9
+axes.labelcolor: "75695f"
+axes.titlesize: 10.5
+axes.titlelocation: left
+axes.titlepad: 8
+figure.titlesize: 17
+figure.titleweight: bold
+xtick.color: "2b2320"
+ytick.color: "2b2320"
+xtick.labelcolor: "75695f"
+ytick.labelcolor: "75695f"
+xtick.labelsize: 8
+ytick.labelsize: 8
+xtick.major.size: 3.5
+ytick.major.size: 3.5

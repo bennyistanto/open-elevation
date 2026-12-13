@@ -1,0 +1,274 @@
+# Bab 5, edisi Bahasa Indonesia. Build: python tools/i18n.py build 5
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch05.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 5
+source: en/05-relative-elevation-model.ipynb
+code:
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Folder utama repositori, baik notebook dijalankan dari en/, id/, maupun dari folder utama"
+  "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")          # colours, fonts and margins of our maps": "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")          # warna, huruf, dan tepi peta kami"
+  "    \"\"\"Height compared with the riverbanks. Returns the map, its edges for drawing, and the bank heights.\"\"\"": "    \"\"\"Ketinggian dibandingkan dengan tebing sungai. Menghasilkan peta, tepinya untuk menggambar, dan tinggi tebing.\"\"\""
+  "    # 1. Points along the river": "    # 1. Titik-titik di sepanjang sungai"
+  "    # 2 and 3. Middle height of the cells with data inside each circle": "    # 2 dan 3. Nilai tengah ketinggian sel yang punya data di dalam setiap lingkaran"
+  "    # 4. Spread them: near points count more than far ones": "    # 4. Sebarkan: titik yang dekat lebih berpengaruh daripada yang jauh"
+  "    # 5. Subtract": "    # 5. Kurangkan"
+  "print(f\"{len(bank)} points on the river; bank height from {bank.min():.1f} to {bank.max():.1f} m above sea level\")": "print(f\"{len(bank)} titik di sungai; tinggi tebing dari {bank.min():.1f} sampai {bank.max():.1f} m di atas muka laut\")"
+  "#| fig-alt: \"Map of the Taritatu plain coloured by height compared with the riverbanks. The river is a dark line with very wide bends. Dark loops, blue-green arcs and fine curved stripes lie all around it, and brown hills stand in two corners.\"": "#| fig-alt: \"Peta dataran Taritatu yang diwarnai menurut ketinggian dibandingkan dengan tebing sungai. Sungainya berupa garis gelap dengan kelokan yang sangat lebar. Kelokan gelap, lengkungan biru kehijauan, dan garis lengkung halus ada di sekelilingnya, dan perbukitan cokelat ada di dua sudut.\""
+  "# The same colours as qgis/river_rem.qml": "# Warnanya sama dengan qgis/river_rem.qml"
+  "    \"\"\"A title and one colour bar, both in line with the left edge of the maps.\"\"\"": "    \"\"\"Judul dan satu skala warna, keduanya sejajar dengan tepi kiri peta.\"\"\""
+  "    bar.set_label(\"Metres above or below the riverbanks. Almost black: no data, mostly water. Map edges in km.\\n\"": "    bar.set_label(\"Meter di atas atau di bawah tebing sungai. Hampir hitam: tidak ada data, kebanyakan air. Tepi peta dalam km.\\n\""
+  "image = draw(ax, rem, edges, \"GEM-15 ground height, minus the height of the banks\")": "image = draw(ax, rem, edges, \"Ketinggian tanah GEM-15, dikurangi tinggi tebing\")"
+  "finish(fig, ax, image, \"The Taritatu, compared with its banks\")": "finish(fig, ax, image, \"Sungai Taritatu, dibandingkan dengan tebingnya\")"
+  "#| fig-alt: \"Four maps. Top row, Taritatu: the GEM-15 map shows the plain and its old channels, the Copernicus map is mostly brown, because it shows the forest. Bottom row, Bengawan Solo: both maps show the plain and the river, and the Copernicus one has brown speckles along roads and the river.\"": "#| fig-alt: \"Empat peta. Baris atas, Taritatu: peta GEM-15 menunjukkan dataran dan alur-alur lamanya, peta Copernicus hampir seluruhnya cokelat karena menunjukkan hutan. Baris bawah, Bengawan Solo: kedua peta menunjukkan dataran dan sungai, dan peta Copernicus punya bintik-bintik cokelat di sepanjang jalan dan sungai.\""
+  "names = {\"taritatu\": \"Taritatu\", \"solo\": \"Bengawan Solo\", \"dtm\": \"GEM-15, ground\", \"copdem\": \"Copernicus, surface\"}": "names = {\"taritatu\": \"Taritatu\", \"solo\": \"Bengawan Solo\", \"dtm\": \"GEM-15, tanah\", \"copdem\": \"Copernicus, permukaan\"}"
+  "finish(fig, axes, image, \"River maps from ground and surface models\")": "finish(fig, axes, image, \"Peta sungai dari model tanah dan model permukaan\")"
+  "    ground = ground[::2, ::2][: surface.shape[0], : surface.shape[1]]      # 15 m cells to the 30 m grid": "    ground = ground[::2, ::2][: surface.shape[0], : surface.shape[1]]      # sel 15 m ke grid 30 m"
+  "    print(f\"{names[area]:14s} more than 6 m above the banks:  GEM-15 {np.mean(ground[use] > 6):5.1%}   Copernicus {np.mean(surface[use] > 6):5.1%}\")": "    print(f\"{names[area]:14s} lebih dari 6 m di atas tebing:  GEM-15 {np.mean(ground[use] > 6):5.1%}   Copernicus {np.mean(surface[use] > 6):5.1%}\")"
+  "assert rem.shape == (1921, 2523), \"the Taritatu grid has an unexpected size\"": "assert rem.shape == (1921, 2523), \"ukuran grid Taritatu tidak sesuai harapan\""
+  "assert len(bank) == 370 and np.isfinite(bank).all(), \"some circles found no bank\"": "assert len(bank) == 370 and np.isfinite(bank).all(), \"ada lingkaran yang tidak menemukan tebing\""
+  "assert abs(at_banks) < 1, \"the plain should be close to the height of the banks\"": "assert abs(at_banks) < 1, \"dataran seharusnya hampir setinggi tebing\""
+  "    print(f\"your QGIS map: 99% of cells are within {np.nanpercentile(difference, 99):.2f} m of the Python map\")": "    print(f\"peta QGIS Anda: 99% sel berselisih paling banyak {np.nanpercentile(difference, 99):.2f} m dari peta Python\")"
+  "print(\"checkpoint passed\")": "print(\"checkpoint lolos\")"
+cells:
+  - n: 0
+    en: "c5405a253b98"
+    id: |-
+      ---
+      title: "Bab 5: Model elevasi relatif (REM)"
+      glance:
+        build: "peta ketinggian yang dibandingkan dengan tebing sungai (Relative Elevation Model, atau REM) untuk Sungai Taritatu di Papua dan Bengawan Solo di Jawa"
+        needs: "QGIS 4.4 (versi yang dipakai untuk menguji bab ini), dan repositori ini yang sudah diunduh. Python opsional"
+        time: "sekitar 30 menit di QGIS langkah demi langkah, 2 menit dengan model yang sudah jadi"
+        level: "pemula; tidak perlu kode"
+      ---
+  - n: 1
+    en: "f4eba1b1c56d"
+    id: |-
+      # Bab 5: Model elevasi relatif (REM)
+
+      Peta elevasi biasa menunjukkan ketinggian di atas laut. Di dataran sungai, cara itu menyembunyikan yang kita cari: seluruh
+      dataran miring perlahan mengikuti sungai, dan alur lama yang dalamnya hanya beberapa meter tenggelam di dalamnya. Dalam bab ini
+      Anda mengurangkan tinggi tebing sungai dari tinggi tanah. Yang tersisa adalah **Relative Elevation Model
+      (REM)**: seberapa tinggi atau rendah setiap tempat dibandingkan dengan tebing sungai di dekatnya. Alur sungai lama pun
+      menonjol, bahkan yang sudah kering.
+  - n: 2
+    en: "f96ef76ee528"
+    id: |-
+      **Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+      - menjelaskan apa yang ditunjukkan REM tetapi tidak terlihat di peta elevasi biasa;
+      - membuat REM di QGIS dengan satu tombol, dan sendiri dalam enam langkah;
+      - menentukan kapan model permukaan seperti Copernicus DEM bisa dipakai, dan kapan Anda memerlukan model tanah.
+  - n: 3
+    en: "ffa188ed2476"
+    id: |-
+      **Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak.
+      Anda memerlukan dua folder di dalamnya: `sample-data/` dan `qgis/`. File-file-nya adalah potongan kecil dari dataset publik,
+      yang dibuat oleh `sample-data/make_sample.py`.
+  - n: 4
+    en: "856e04003689"
+    id: |-
+      ## 1. Metode dan data
+
+      | File di `sample-data/` | Isinya |
+      |---|---|
+      | `taritatu_dtm.tif` | Ketinggian **tanah**, dari GEM-15 buatan Google, sel 15 m (ledger L1) |
+      | `taritatu_copdem.tif` | Ketinggian **permukaan**: tanah, pucuk pohon, dan atap, dari Copernicus DEM, sel 30 m (ledger L2) |
+      | `taritatu_river.fgb` | Garis di tengah sungai sekarang (ledger L3) |
+
+      Tiga file yang sama juga ada untuk Bengawan Solo di Bojonegoro, dengan awalan `solo_`.
+
+      GEM-15 **tidak punya data di atas air** (ledger L1). Kedengarannya seperti masalah, tetapi di sini justru membantu. Kita menempatkan titik-titik
+      di sepanjang sungai dan menggambar lingkaran di sekeliling setiap titik. Air di dalam lingkaran itu kosong, jadi lingkaran
+      hanya bisa mengambil lahan di kedua sisinya: tebing sungai.
+
+      1. Letakkan satu titik di sungai setiap 250 m.
+      2. Gambar lingkaran 400 m di sekeliling setiap titik.
+      3. Ambil nilai tengah (median) ketinggian tanah di dalam setiap lingkaran. Itulah tinggi tebing.
+      4. Sebarkan tinggi tebing itu ke seluruh dataran, sebagai permukaan yang halus.
+      5. Kurangkan: **tanah dikurangi tinggi tebing**.
+  - n: 5
+    en: "23324815d5cd"
+    id: |-
+      ## 2. Jalankan model di QGIS
+
+      1. Buka QGIS. Seret `taritatu_dtm.tif` dan `taritatu_river.fgb` dari `sample-data/` ke jendelanya.
+      2. Buka **Processing > Toolbox**. Di bagian atas toolbox, klik ikon **Models** dan pilih **Add Model
+         to Toolbox**. Pilih `qgis/river_rem.model3`.
+      3. Di toolbox, buka **Models > Open elevation** dan klik dua kali **River REM**.
+      4. Pilih `taritatu_dtm` sebagai model tanah dan `taritatu_river` sebagai garis sungai. Biarkan angka-angkanya apa adanya.
+         Klik **Run**.
+      5. Klik dua kali layer yang baru untuk membuka propertinya. Di **Symbology**, klik **Style > Load Style** dan pilih
+         `qgis/river_rem.qml`.
+
+      **Lihat dulu sebelum lanjut.** Krem sama tinggi dengan tebing sungai, biru kehijauan lebih rendah, cokelat lebih tinggi, dan hampir
+      hitam berarti tidak ada data, yang di sini kebanyakan adalah air. Peta Anda seharusnya mirip dengan peta pertama di bagian 4.
+  - n: 6
+    en: "179e636b91ac"
+    id: |-
+      ## 3. Perhitungan langkah demi langkah di QGIS
+
+      Tombol itu menyembunyikan langkah-langkah di bawah ini. Untuk melihatnya, klik kanan **River REM** di toolbox dan pilih
+      **Edit Model...**: Model Designer terbuka dengan model seperti yang tergambar di sini.
+
+      ![Model di Model Designer QGIS. Kuning: yang Anda pilih saat menjalankannya. Putih: langkah-langkahnya, dari atas ke bawah. Hijau: hasilnya. Setiap garis berwarna membawa layer atau angka ke langkah yang memakainya.](images/05-model.png){fig-alt="Diagram model River REM. Lima kotak masukan berwarna kuning di kiri dan di atas: Ground model (DTM), River line, Distance between points, Circle radius, dan Interpolation power. Satu kolom berisi delapan kotak langkah berwarna putih, dari 1. River line in the DTM's coordinate system, melalui 2. Points along the river, Keep only the distance along the river, 3. A circle around each point, 4. Middle height of the ground in each circle, 5. Circles back to points, dan 6. Spread the bank height over the plain, sampai 7. Ground minus bank height, dan satu kotak keluaran berwarna hijau, REM, di bawah. Garis-garis lengkung menghubungkan masukan dengan langkah yang memakainya."}
+
+      Langkah 2 sampai 7 dalam model adalah enam alat di tabel di bawah. Model ini punya dua langkah lagi: langkah 1
+      memindahkan garis sungai ke sistem koordinat model tanah, dan langkah tanpa nomor membuang semua kolom titik kecuali
+      jarak di sepanjang sungai, karena garis sungai dari GeoPackage membawa kolom `fid` yang ditolak oleh langkah
+      berikutnya. File contoh tidak memerlukan keduanya: garis sungainya sudah berada di sistem koordinat yang sama dengan
+      model tanah, dan bukan GeoPackage.
+
+      Jalankan keenam alat itu satu per satu sekali saja, untuk melihat apa peran masing-masing. Semuanya ada di Processing
+      Toolbox; ketik namanya di kotak pencarian. Biarkan pengaturan yang tidak disebut di sini apa adanya.
+
+      | Langkah | Alat | Pengaturan |
+      |---|---|---|
+      | 1 | **Points along geometry** | Masukan: `taritatu_river`. Distance: `250` |
+      | 2 | **Buffer** | Masukan: titik-titiknya. Distance: `400`. Segments: `16` |
+      | 3 | **Zonal statistics** (bukan yang "in place") | Masukan: lingkaran-lingkarannya. Raster: `taritatu_dtm`. Prefix: `bank_`. Statistics: hanya **Median** |
+      | 4 | **Centroids** | Masukan: hasil langkah 3 |
+      | 5 | **IDW interpolation** | Vector layer: titik pusatnya. Attribute: `bank_median`, lalu klik **+** hijau. Distance coefficient: `3`. Extent: sama dengan `taritatu_dtm`. Pixel size: `30`. Simpan hasilnya sebagai `bank.tif` |
+      | 6 | **Raster calculator** | `"taritatu_dtm@1" - "bank@1"`. Extent: sama dengan `taritatu_dtm` |
+
+      Lalu muat gayanya seperti di bagian 2.
+
+      **Lihat dulu sebelum lanjut.** Setelah langkah 3, buka tabel atributnya: setiap lingkaran punya `bank_median`, antara
+      48 dan 57 m. Setelah langkah 5 Anda mendapat permukaan halus tanpa sungai di dalamnya. Petanya baru muncul di langkah 6.
+      Dalam pengujian kami, pengaturan di atas memberi nilai yang sama dengan model yang sudah jadi (ledger L4).
+  - n: 7
+    en: "678d98592aed"
+    id: |-
+      ## 4. Perhitungan dengan Python
+
+      Bagian ini opsional. Kodenya mengikuti lima gagasan yang sama, dan juga menggambar peta yang bisa Anda bandingkan dengan peta Anda.
+  - n: 11
+    en: "947676b95ae1"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Ikuti sungai dari kanan ke kiri. Di sampingnya ada kelokan dan lengkungan yang berakhir
+      begitu saja. Sebagian masih berisi air dan berwarna gelap. Yang lain hanya berupa garis biru kehijauan: lebih rendah daripada
+      lahan di sekitarnya, tetapi tidak ditandai GEM-15 sebagai air. Bentuk-bentuk inilah calon alur sungai lama kita.
+      Di dalam banyak kelokan terlihat garis-garis lengkung halus, seperti garis pada sidik jari: bekas guratan (*scroll marks*), gundukan memanjang yang ditinggalkan
+      sungai ketika kelokannya bergeser ke samping. Ada dua hal yang **bukan** alur lama: garis tipis berkelok di paruh atas, yang
+      merupakan sungai yang lebih kecil, dan blok hitam dengan sudut siku, tempat dataset memang tidak punya data.
+  - n: 12
+    en: "e5758dedf224"
+    id: |-
+      ## 5. Perbandingan dengan Copernicus DEM
+
+      GEM-15 masih baru dan disebut eksperimental oleh pembuatnya (ledger L1). Copernicus DEM banyak dipakai dan tidak punya
+      celah di atas air. Tetapi yang diukurnya adalah permukaan, jadi hutan tampak seperti tanah tinggi. Sel berikut
+      membuat keempat peta dengan pengaturan yang sama. Di QGIS, jalankan lagi modelnya dengan file `_copdem`.
+
+      **Sel lambat:** sel ini membuat empat peta, dan memakan sebagian besar dari dua menit waktu notebook ini di komputer kami.
+  - n: 14
+    en: "ef5baf518a7f"
+    id: |-
+      Mata bisa terkecoh, jadi kita hitung juga. Dataran di dekat sungai seharusnya sebagian besar hampir setinggi
+      tebing. Berapa bagian yang oleh masing-masing dataset ditempatkan lebih dari 6 m di atasnya? Kita hanya menghitung sel dalam jarak 2 km dari sungai
+      yang punya data di kedua dataset.
+  - n: 16
+    en: "10fe6f7ac920"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Di sepanjang Taritatu, kedua dataset bercerita lain. Sebagian besar lahan di sana
+      tertutup pohon (89% dari kotak peta, ledger L3), dan Copernicus menempatkan sebagian besar lahan di dekat sungai lebih dari 6 m di atas
+      tebing. Yang Anda lihat adalah hutannya, bukan tanahnya. Di sepanjang Bengawan Solo lahannya kebanyakan terbuka, dan kedua
+      peta jauh lebih mirip. Bintik-bintik cokelat di peta Copernicus adalah tempat yang permukaannya lebih tinggi daripada
+      tanah, seperti pohon dan desa.
+
+      Jadi:
+
+      - **Lahan pertanian terbuka:** Copernicus DEM bisa dipakai, dan merupakan pembanding yang baik.
+      - **Hutan:** pakai model tanah seperti GEM-15.
+
+      Di Copernicus, lingkarannya juga mengambil sebagian air sungai, jadi tinggi tebingnya sedikit berbeda. Bandingkan
+      bentuk-bentuk di kedua peta, bukan angka persisnya.
+  - n: 17
+    en: "54fd034ceda8"
+    id: |-
+      ## 6. Jalan pintas: RiverREM
+
+      RiverREM adalah paket Python gratis dari OpenTopography yang membuat peta sungai dalam dua baris (ledger L44). Hasilnya
+      sama dengan tombol kita, dengan tiga perbedaan:
+
+      - Garis sungai diambilnya sendiri dari **OpenStreetMap**. Anda juga bisa memberikan garis Anda sendiri, sebagai shapefile.
+      - Ketinggian sungai dicarinya **di garis sungai** itu sendiri, di paling banyak 1000 titik, lalu disebarkan dengan IDW dari
+        titik-titik terdekat. Model kita justru mengukur tebing di dalam lingkaran, karena GEM-15 tidak punya ketinggian di air.
+      - Lisensinya GPL 3.0, dan bisa dipasang dengan conda: `conda install -c conda-forge riverrem`.
+
+      ```python
+      from riverrem.REMMaker import REMMaker
+
+      maker = REMMaker(dem="sample-data/taritatu_dtm.tif", centerline_shp="temp/taritatu_river.shp", out_dir="temp")
+      maker.make_rem()                 # peta sungai
+      maker.make_rem_viz(cmap="topo")  # gambar berwarna dari peta itu
+      ```
+
+      Simpan dulu `taritatu_river.fgb` sebagai shapefile (**Export > Save Features As**, format *ESRI Shapefile*).
+
+      **Uji kami** (ledger L44). Kami menjalankan RiverREM 1.1.2 di Taritatu, di environment conda terpisah, dengan garis sungai
+      kita. Setiap proses memakan waktu beberapa detik.
+
+      - Pada **Copernicus DEM**, yang punya ketinggian di air, RiverREM sejalan dengan model kita: selisih tengahnya 0,05 m, dan
+        70% sel selisihnya kurang dari 1 m.
+      - Pada **GEM-15**, 962 dari 1000 titik sungainya jatuh di air, tempat tidak ada ketinggian. Ia membangun ketinggian sungai
+        dari 38 titik sisanya, hanya di beberapa tempat, dan menghubungkannya dengan garis lurus: segitiga bersisi tajam di peta b.
+        Petanya 0,85 m lebih rendah daripada peta kita pada nilai tengahnya, dan satu dari sepuluh sel lebih dari 2,2 m lebih
+        rendah. Jadi ia menempatkan 37% lahan lebih dari 1 m di bawah sungai, dibandingkan 22% di peta kita.
+
+      ![RiverREM pada GEM-15, dan seberapa jauh bedanya dari peta sungai kita.](images/05-riverrem.png){fig-alt="Dua peta dataran Taritatu. Kiri, peta RiverREM dengan warna yang sama seperti peta kita, dengan lingkaran merah di beberapa tempat di sepanjang sungai. Kanan, selisihnya dari peta kita, kebanyakan ungu, yang berarti lebih rendah, dengan segitiga besar bersisi lurus yang bertemu di lingkaran-lingkaran itu."}
+
+      Jadi RiverREM adalah jalan pintas yang baik untuk file ketinggian yang punya nilai di air, seperti Copernicus DEM atau peta
+      lidar. Untuk GEM-15, pakai model kita, yang mengukur tebing, bukan air. Ujinya ada di `figures/check_riverrem.py`.
+  - n: 18
+    en: "ed88bb88329f"
+    id: |-
+      ## 7. Coba sendiri: Bengawan Solo
+
+      Jalankan model dengan `solo_dtm` dan `solo_river`, lalu muat gayanya.
+
+      1. Temukan kelokan lama di selatan sungai, sekitar 8 km dari tepi kiri dan 5 km dari tepi bawah. Warnanya
+         biru kehijauan, dengan bintik-bintik gelap kecil di dalamnya.
+      2. Jalankan lagi modelnya dengan jari-jari lingkaran `800`. Apa yang berubah di dekat sungai, dan apa yang tetap?
+      3. Gambar garis sungai Anda sendiri di layer baru, hanya di satu kelokan, lalu pakai garis itu. Di mana petanya mulai tidak masuk
+         akal? Jauh dari garis Anda, tinggi tebing hanyalah tebakan.
+      4. **Sungai lain: Fly di perbatasan.** Sebagian perbatasan antara Indonesia dan Papua Nugini mengikuti Sungai Fly
+         (ledger L40). Potong ketinggian tanah dari kotak `w140sm7` seperti di Bab 3, dengan batas
+         `140.72,140.99,-6.82,-6.43 [EPSG:4326]`, gambar garis sungai di sepanjang Sungai Fly dari tepi atas sampai tepi bawah, lalu jalankan modelnya. Dataran ini
+         sangat datar: kalau petanya tampak pucat, atur warnanya dari `-2` sampai `2`. Berapa banyak kelokan terpotong yang bisa Anda temukan?
+  - n: 19
+    en: "e90c5d1a771d"
+    id: |-
+      ## 8. Keterbatasan
+
+      - Peta ini menunjukkan **bentuk, bukan umur**. Lengkungan rendah di samping sungai adalah calon alur lama, bukan bukti. Bab
+        berikutnya menambahkan jenis petunjuk kedua: alur mana yang memotong alur lainnya.
+      - Ini **bukan peta banjir**. Peta ini membandingkan lahan dengan tebing sungai, dan tidak tahu apa-apa tentang muka air, tanggul,
+        atau hujan.
+      - **Selisih kecil belum pasti.** Bab 8 menguji ketinggian ini dengan laser. Sampai saat itu, lebih percayalah pada bentuk
+        yang bisa diikuti sepanjang ratusan meter daripada selisih satu meter di satu titik.
+  - n: 20
+    en: "e242f40dd644"
+    id: |-
+      ## Checkpoint
+
+      Sel di bawah berhenti dengan pesan galat jika petanya tidak sesuai dengan yang diharapkan bab ini. Jika Anda menyimpan hasil QGIS sebagai
+      `temp/my_rem.tif` di repositori, sel ini juga membandingkan file itu dengan peta Python.
+  - n: 22
+    en: "26bf6f67d615"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Solusi |
+      |---|---|---|
+      | Modelnya selesai, tetapi REM-nya kosong | Model dijalankan di luar jendelanya sendiri (dari skrip atau baris perintah), dan QGIS tidak mengisi angka standarnya | Berikan semuanya: `spacing=250 radius=400 power=3` |
+      | `UNIQUE constraint failed` tentang `fid` ketika menyimpan titik | Garis sungainya berasal dari GeoPackage, dan setiap titik mendapat `fid` yang sama | Pakai file `.fgb`, atau hapus kolom `fid` dari titik-titiknya. Model yang sudah jadi melakukannya untuk Anda |
+      | `bank_median` kosong di beberapa lingkaran | Lingkarannya lebih kecil dari setengah lebar sungai, jadi isinya hanya air | Pakai jari-jari yang lebih besar |
+      | Seluruh peta cokelat | Anda memakai model permukaan di hutan | Pakai file `_dtm` |
+      | Petanya hanya satu warna | Gayanya belum dimuat | Symbology > Style > Load Style, `qgis/river_rem.qml` |
+  - n: 23
+    en: "671cb5fcd504"
+    id: |-
+      ## Selanjutnya
+
+      Sekarang Anda punya peta yang penuh dengan calon alur lama. Di [Bab 6: Pemetaan alur sungai lama](06-mapping-old-channels.qmd) Anda menelusurinya secara manual,
+      menentukan mana yang lebih tua, dan memberi setiap langkah mundur dalam waktu warnanya sendiri.

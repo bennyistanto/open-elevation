@@ -1,0 +1,134 @@
+---
+title: "Open Elevation Data"
+description: "Find old river channels in Indonesia with open elevation data and free software."
+toc: false
+---
+
+# Open Elevation Data
+
+::: {.lead}
+River and Landform Mapping
+:::
+
+![The Taritatu in Papua, pulled straight: 36 km of the river map along the middle line of its meander belt, 10 km across, upstream on the right (Chapter 7). Blue is ground lower than the riverbanks, brown is higher; the darkest blue is open water and a few gaps in the data.](../assets/hero/hero.webp){.hero fig-alt="A long horizontal strip in blue, cream and brown. A dark river winds through it from left to right in tight loops, and around it many paler blue arcs and loops mark old channels the river has left behind."}
+
+Rivers move. When a river cuts through the neck of a bend, it leaves the old channel behind. Some old channels still
+hold water. Others fill with mud, fields or forest, and are hard to see in a satellite image. Height still
+shows them.
+
+In this tutorial you use open elevation data and free software to find the old channels of the **Taritatu** in
+Papua and the **Bengawan Solo** in East Java, and to map them. Later chapters
+visit a dry valley, two volcanoes and the bottom of the Java Sea. Most of the work is done in QGIS, with
+the mouse. Python is there for those who want it, and you can skip it.
+
+**Who it is for.** Anyone who has opened a map in QGIS, or wants to. Most chapters need no programming: Chapters 3
+and 5 offer Python as an option, Chapters 7, 8 and 11 do part of their work in it, and Chapter 15 draws a whole page
+with it. New to maps? Start with Chapter 1.
+
+## What this tutorial is, and is not
+
+This is a tutorial about reading open elevation data with free software. It is not a geological survey or a flood map.
+
+- **The old channels are read from heights, not checked in the field.** The channels traced in the chapters are one
+  example reading. Their order (which is older) comes from where one channel stops at another, not from dating, and
+  the same colour does not mean the same age (Chapter 6).
+- **Height under forest is a model.** GEM-15 removes the trees, but under dense forest the ground can still be a few
+  metres off. Chapter 8 measures it with a laser from space: along the Taritatu, half of the points are within about
+  1 m, and one in ten is more than 3 m off. Small differences on the river map are uncertain.
+- **Buildings on the river map are not a flood map.** Chapter 9 measures how high buildings stand above the river; it
+  knows nothing of dikes, pumps and gates, or of how high the water comes.
+- **The seabed is not the old land.** Chapter 12 lowers the sea by 120 m over today's seabed, on which rivers and
+  waves have dropped mud for thousands of years, and much of which was never measured directly.
+
+**QGIS at the centre.** Each program has its own part:
+
+| Software | What it does here |
+|------|------------------|
+| QGIS | opens, styles and measures the data, makes the river map with one model, traces the old channels, and lays out the printed page (every chapter but 13) |
+| GRASS GIS | flow, landform and horizon tools, run from the QGIS **Processing Toolbox** without opening GRASS (Chapters 9 to 12) |
+| GDAL | reads and writes every raster and vector file, inside QGIS and in Python |
+| Python with NumPy, SciPy, rasterio, GeoPandas and Matplotlib | the notebooks: download and river map as an option (Chapters 3 and 5), cross sections, accuracy and sunrise in part (Chapters 7, 8 and 11), and the academic page (Chapter 15) |
+| Inkscape | the notes and arrows on the free-style page (Chapter 14) |
+
+## The workflow
+
+Each box is a kind of data or a result. Each arrow carries the chapters that take this step.
+
+```{mermaid}
+%%{init: {"theme": "neutral"}}%%
+flowchart TB
+  S["Open elevation data<br/>GEM-15, Copernicus DEM, GEDTM30"] -->|Ch 2, 3| C["Heights for one river<br/>ground, not treetops"]
+  C -->|Ch 4| R["Ready to use<br/>water and gaps sorted"]
+  R -->|Ch 5| M["River map<br/>height above the banks"]
+  M -->|Ch 6| O["Old channels<br/>traced and ordered"]
+  M -->|Ch 7| X["Cross sections<br/>and the belt pulled straight"]
+  L["Laser heights<br/>NASA ICESat-2"] -->|Ch 8| A["How far to trust it"]
+  M -->|Ch 8| A
+  R -->|Ch 9 to 12| Q["Other questions, same data<br/>buildings, landforms,<br/>sunrise, drowned rivers"]
+  O -->|Ch 13 to 15| P["One printed page<br/>free style and academic"]
+  X -->|Ch 13 to 15| P
+  A -->|Ch 13 to 15| P
+```
+
+## Chapters
+
+{{< include _chapters.md >}}
+
+Chapter 1 shows a finished map. Chapters 2 to 4 get the height data right, Chapters 5 to 8 find the old river and
+measure how far to trust the map, and Chapters 9 to 12 use the same data for other questions. Chapters 13 to 15 tell
+what was found on one printed page, in two versions.
+
+Each chapter opens with "At a glance": what it builds, what it needs from the chapters before it, and how long it
+takes.
+
+## Before you start
+
+- **Software:** all of it is free and open source. [QGIS](https://qgis.org/), whose usual installer brings the GRASS
+  tools along. For the optional Python parts, use the environment in
+  [`environment.yml`](https://github.com/osgeoid/open-elevation/blob/main/environment.yml). Chapter 14 also uses
+  [Inkscape](https://inkscape.org/).
+- **Tested on:** Windows 11 with QGIS 4.4.0, GRASS 8.5.0, Python 3.14 and GDAL 3.12, and Inkscape 1.3.2. The
+  chapters have not been run on macOS or Linux yet.
+- **Data:** small pieces of the datasets are in `sample-data/`, included in the repository (about 36 MB), so you can
+  start without an account or a large download. Chapter 3 shows how to cut the same data for any river in Indonesia.
+- **The notebooks:** Chapters 3, 5, 7, 8, 11 and 15 are notebooks, shown with the outputs of the author's run. The
+  "View source" link of each page opens it on GitHub, where you can download it and run it yourself. Each one ends
+  with a checkpoint that stops with an error if its results are not what the chapter expects.
+
+## Where the numbers come from
+
+Every number in the chapters comes from a cell output in the same chapter, or from a row of the
+[sources page](sources.qmd), which says how it was measured, with which script, or where it was read.
+
+## Data credits
+
+- **GEM-15 v1.1:** this dataset is produced by Google. CC BY 4.0.
+- **Copernicus DEM:** produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+  2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the
+  Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+- **GEDTM30 v1.2:** OpenGeoHub, CC BY 4.0.
+- **Laser heights:** NASA ICESat-2 ATL08, through OpenAltimetry.
+- **Land cover:** © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0.
+- **Changes of water:** EC JRC/Google, Global Surface Water v1.4.
+- **Buildings:** © OpenStreetMap contributors, Overture Maps Foundation, ODbL.
+- **Seabed:** GEBCO Compilation Group (2025) GEBCO 2025 Grid, doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29.
+- **Satellite images:** contain modified Copernicus Sentinel data 2020 and 2023.
+- **River lines:** made from ESA WorldCover 2021 and JRC Global Surface Water. The Barito line is made from GEM-15.
+
+## Bahasa Indonesia
+
+The whole series is also available in [Bahasa Indonesia](../id/index.qmd).
+
+## Repository
+
+Source, issues and history: [github.com/osgeoid/open-elevation](https://github.com/osgeoid/open-elevation).
+Corrections, new chapters and translations are welcome: see
+[how to contribute](https://github.com/osgeoid/open-elevation/blob/main/CONTRIBUTING.md).
+Maintainer: Benny Istanto. Part of the tutorials of [OSGeo Indonesia](https://osgeo.id/).
+
+## Licence and citation
+
+Code under the [MIT licence](https://github.com/osgeoid/open-elevation/blob/main/LICENSE), text and figures under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data keep their own terms, listed above and on the
+[sources page](sources.qmd). To cite the tutorial, use the
+[citation file](https://github.com/osgeoid/open-elevation/blob/main/CITATION.cff) of the repository.

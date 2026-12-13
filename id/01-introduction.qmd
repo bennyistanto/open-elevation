@@ -1,0 +1,110 @@
+---
+title: "Bab 1: Pengenalan alur sungai lama"
+glance:
+  build: "belum ada: Anda menjelajahi peta yang sudah jadi dan menemukan lima alur sungai lama"
+  needs: "QGIS 4.4 dan repositori ini yang sudah diunduh"
+  time: "sekitar 15 menit"
+  level: "pemula; tidak perlu pengalaman"
+translated-from: 09d9e9d675d4
+---
+
+# Bab 1: Pengenalan alur sungai lama
+
+Sungai Taritatu di Papua, salah satu dari dua sungai yang membentuk Mamberamo, berkelok ke kiri dan ke kanan di dataran yang luas. Sesekali
+sungai ini memotong leher sebuah kelokan dan mengambil jalur yang lebih pendek. Kelokan lamanya tertinggal. Mula-mula ia menjadi danau
+yang melengkung. Lama-kelamaan ia bisa terisi lumpur dan tumbuhan, sampai tidak ada lagi orang di sana yang menyebutnya sungai.
+
+Dalam bab ini Anda mencari alur-alur lama itu di peta yang sudah jadi. Anda tidak perlu membuat apa pun.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- membuka proyek QGIS, bergerak di dalamnya, serta menyalakan dan mematikan layer;
+- membaca peta sungai: warna mana yang rendah, dan mana yang tinggi;
+- mengenali alur lama, bahkan ketika airnya hampir tidak ada lagi.
+
+**Sebelum menjalankan** bab ini, pasang [QGIS](https://qgis.org/) dan unduh repositorinya (di GitHub: **Code >
+Download ZIP**). Ekstrak dulu: QGIS tidak bisa menemukan peta di dalam file ZIP.
+
+## 1. Citra satelit dan peta sungai
+
+![Tempat yang sama, dilihat dengan dua cara. Angka-angkanya adalah lima lokasi dalam bab ini.](images/01-two-views.png){fig-alt="Dua peta dari ruas Sungai Taritatu yang sama, selebar 37 kilometer, dengan lima lingkaran bernomor. Di atas, citra satelit dengan sungai cokelat yang berkelok di tengah hutan hijau. Di bawah, peta sungai, tempat sungai dan banyak kelokan di sampingnya tampak hampir hitam atau biru kehijauan, dengan garis-garis lengkung halus di antaranya."}
+
+Gambar pertama adalah citra satelit. Gambar kedua menunjukkan **ketinggian**, dibandingkan dengan tebing sungai:
+
+- **krem** sama tinggi dengan tebing sungai;
+- **biru kehijauan** lebih rendah daripada tebing;
+- **cokelat** lebih tinggi;
+- **hampir hitam** tidak punya data. Bentuk yang melengkung adalah air; kotak dengan sudut siku adalah tempat yang tidak tercakup dataset.
+
+Satelit menunjukkan warna, jadi yang terlihat adalah air dan daun. Peta kedua menunjukkan bentuk. Alur lama yang sudah kering berwarna
+sama dengan lahan di sekitarnya, tetapi letaknya tetap lebih rendah.
+
+## 2. Buka petanya
+
+1. Di folder `qgis`, klik dua kali `first_look.qgz`.
+2. Anda melihat citra satelit dengan lima lingkaran bernomor. Perbesar dengan roda tetikus, dan tahan tombol kiri untuk
+   menggeser peta.
+3. Di panel **Layers** di sebelah kiri, centang kotak **River map** (peta sungai). Layer itu menutupi citra satelit.
+4. Hilangkan lagi centangnya. Ulangi beberapa kali sambil memperhatikan satu tempat. Itulah seluruh cara kerja bab ini.
+
+## 3. Lima contoh lokasi
+
+Buka **View > Show Spatial Bookmark Manager**. Di daftar itu, klik dua kali sebuah lokasi, dan peta akan berpindah ke sana.
+
+![Lima lokasi. Di atas, citra satelit. Di bawah, peta sungai.](images/01-five-locations.png){fig-alt="Sepuluh peta kecil dalam dua baris. Lokasi 1 adalah kelokan ganda panjang berwarna cokelat, lokasi 2 punya garis-garis lengkung halus, lokasi 3 adalah danau hitam berbentuk kait di tengah hutan, lokasi 4 lengkungan hijau dengan sedikit air, dan lokasi 5 lengkungan biru kehijauan yang hampir tidak terlihat di citra satelit."}
+
+Di setiap lokasi, lihat dulu citra satelitnya dan tentukan di mana alur lamanya. Setelah itu, nyalakan peta sungai.
+
+1. **Kelokan ganda yang panjang.** Kedua ujungnya sampai ke sungai sekarang. Bagian bawahnya mulai menjadi daratan: hijau di
+   citra satelit, tetapi masih rendah di peta sungai.
+2. **Bekas guratan.** Di dalam kelokan terlihat garis-garis lengkung tipis, seperti garis pada sidik jari. Setiap garis adalah
+   tebing sungai yang lama. Garis-garis itu menunjukkan bagaimana kelokan bergerak ke luar, selangkah demi selangkah, sebelum sungai meninggalkannya.
+3. **Danau yang jauh dari sungai.** Bentuknya seperti kait, lebarnya kira-kira sama dengan sungai, dan jaraknya lebih dari 5 km.
+   Di sini tidak ada lagi garis-garis, hanya danaunya.
+4. **Setengah air, setengah daratan.** Satelit memperlihatkan lengkungan hijau dengan sedikit air cokelat. Di peta sungai, seluruh lengkungan itu rendah.
+5. **Daratan kering, tetapi tetap sebuah alur.** Di utara danau yang gelap ada lengkungan kedua yang lebih lebar. Di citra satelit isinya
+   hampir hanya hutan. Di peta sungai ia tampak jelas sebagai pita biru kehijauan, sekitar 1,6 m lebih rendah daripada lahan di sekitarnya
+   (ledger L11).
+
+**Lihat dulu sebelum lanjut.** Air di lokasi 5 lebih sedikit daripada di lokasi 1. Mudah sekali menyimpulkan bahwa lokasi 5 "lebih tua". Tetapi peta ini
+tidak mengatakan itu. Sebuah alur bisa terisi dengan cepat atau lambat. Bab 6 menunjukkan cara yang lebih baik untuk mengetahui mana yang lebih tua.
+
+## 4. Cari alur keenam
+
+Masih ada yang lain. Matikan layer **Locations** dan cari sendiri.
+
+1. Ikuti sungai sekarang dari tepi kanan ke kiri. Perhatikan kedua sisinya.
+2. Coba lahan di selatan sungai, di sebelah kiri lokasi 4, dan sudut kiri atas peta.
+3. Klik **Identify Features**, lalu klik di peta sungai. Angka yang muncul adalah ketinggian dalam meter dibandingkan dengan
+   tebing sungai: -1,5 berarti satu setengah meter lebih rendah.
+
+Ada tiga hal yang bisa mengecoh Anda. **Sungai yang lebih kecil**, seperti yang melintasi paruh atas peta, sempit dan punya banyak kelokan kecil.
+**Kotak hitam dengan sudut siku** adalah tempat tanpa data. Dan **lahan biru kehijauan yang luas** di tengah adalah daerah rendah yang
+lebar; bentuknya tidak berkelok seperti sungai.
+
+Kami menemukan 24 alur lama di sini. Bab 6 menunjukkan semuanya, dan bisa saja Anda menemukan satu yang kami lewatkan.
+
+## 5. Kegunaan dan keterbatasan
+
+- **Dataran jadi lebih mudah dipahami.** Danau yang melengkung, batas sawah yang janggal, dan jalan yang berbelok sering mengikuti alur lama.
+- **Muncul pertanyaan yang bisa dijawab warga.** Siapa yang ingat ketika sungai masih di tempat lamanya? Apakah alur lama itu punya
+  nama?
+- **Ini peta pertama yang baik.** Anda melihat hasilnya sebelum belajar alat apa pun.
+
+Satu peringatan: tempat yang rendah di peta ini **bukan peta banjir**. Peta ini membandingkan lahan dengan tebing sungai, dan tidak tahu
+apa-apa tentang hujan, tanggul, atau muka air.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| QGIS mengatakan ada layer yang hilang | File ZIP belum diekstrak, atau file proyek dipindahkan dari foldernya | Ekstrak semuanya, dan buka `first_look.qgz` di foldernya sendiri |
+| Yang terlihat hanya citra satelit | Pada awalnya peta sungai dimatikan | Centang **River map** di panel Layers |
+| Panel Layers hilang | Panel itu tidak sengaja ditutup | **View > Panels > Layers** |
+| Anda tersesat di peta | Semua orang pernah mengalaminya | Klik dua kali sebuah lokasi di daftar bookmark, atau pakai **View > Zoom Full** |
+
+## Selanjutnya
+
+Anda sudah melihat apa yang bisa dilakukan peta yang sudah jadi. Untuk membuat peta sungai di dekat Anda, buka
+[Bab 3: Mengunduh data elevasi](03-download-data.ipynb). Untuk mempelajari cara kerja peta ini, langsung saja ke
+[Bab 5: Model elevasi relatif (REM)](05-relative-elevation-model.ipynb), yang memakai file-file yang sudah Anda punya.

@@ -1,0 +1,21 @@
+# Environment for the Python parts of the chapters (3, 5, 7, 8, 11 and 15). Create it with:
+#   conda env create -f environment.yml     (or mamba / micromamba), then: conda activate open-elevation
+# The chapters were run on Windows 11 with Python 3.14, GDAL 3.12.3, rasterio 1.5.0, GeoPandas 1.2.0, NumPy 2.5.4,
+# SciPy 1.18.1 and Matplotlib 3.11.2. QGIS (4.4) is installed on its own, not from this file.
+name: open-elevation
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.11
+  - numpy
+  - scipy
+  - rasterio
+  - geopandas
+  - matplotlib
+  - pyyaml
+  - jupyterlab
+  - ipykernel
+  - nbformat
+  - nbclient
+  - pystac-client      # Chapter 3, section 8
+  - planetary-computer # Chapter 3, section 8

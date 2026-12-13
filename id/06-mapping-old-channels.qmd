@@ -1,0 +1,177 @@
+---
+title: "Bab 6: Pemetaan alur sungai lama"
+glance:
+  build: "peta Sungai Taritatu dan alur-alur lamanya, diwarnai menurut urutan, dengan gaya peta Mississippi karya Harold Fisk"
+  needs: "QGIS 4.4, peta sungai dari Bab 5, serta folder sample-data/ dan qgis/"
+  time: "sekitar 45 menit untuk tiga alur pertama, setengah hari untuk seluruh peta"
+  level: "pemula; tidak perlu kode"
+translated-from: 13773dada51b
+---
+
+# Bab 6: Pemetaan alur sungai lama
+
+Pada 1944, Harold Fisk menerbitkan laporan tentang Sungai Mississippi dengan lima belas lembar peta alur-alur lamanya
+(ledger L7). Alur-alur lama itu berupa pita berwarna yang saling bertumpuk seperti benang kusut.
+[Lembar-lembarnya tersedia di internet](https://biotech.law.lsu.edu/climate/mississippi/fisk/fisk.htm): lihat satu atau dua sebelum Anda
+mulai.
+
+Dalam bab ini Anda menggambar Sungai Taritatu dengan gaya itu, dengan satu aturan: pita yang lebih muda terletak di atas. Anda menelusuri alur
+lama di peta sungai, menentukan mana yang lebih tua, dan menyatakan seberapa yakin Anda. Ini menggambar dengan bukti: setiap garis
+perlu alasan.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- menelusuri alur lama di QGIS dan mengisi apa yang Anda lihat;
+- menentukan mana yang lebih tua dari dua alur dengan melihat cara yang satu memotong yang lain;
+- membiarkan urutannya terbuka jika peta tidak menunjukkannya.
+
+**Sebelum menjalankan** bab ini, buat peta Sungai Taritatu dari Bab 5 dan biarkan terbuka di QGIS. Buat salinan
+`qgis/old_channels.gpkg` dan menggambarlah di salinan itu, supaya Anda selalu bisa mengulang dari awal.
+
+## 1. Aturan umur relatif alur
+
+Lihat dulu satu tempat, sedikit di kiri tengah peta.
+
+![Tempat yang sama, tiga kali. Skalanya sama di ketiganya.](images/06-cut.png){fig-alt="Tiga peta dari kelokan yang sama di selatan Sungai Taritatu. Kiri, peta sungai dengan kelokan gelap. Tengah, citra satelit dengan air cokelat dan hitam di hutan hijau. Kanan, hasil penelusuran: alur hijau J berakhir di alur merah I, I berakhir di bawah alur jingga H, dan H berakhir di sungai sekarang yang biru."}
+
+Mulailah dari sungai sekarang dan telusuri mundur:
+
+- **H berhenti di sungai sekarang.** Sungai sekarang terus mengalir tanpa putus, dan kedua ujung H berakhir di sampingnya. Jadi H
+  lebih tua daripada sungai sekarang: **1 langkah mundur**.
+- **I berhenti di H.** H terus berlanjut, dan kedua ujung kelokan I berakhir di bawahnya. Jadi I lebih tua daripada H: **2 langkah mundur**.
+- **J berhenti di I.** I terus berlanjut, dan ujung atas J berakhir di sampingnya. Jadi J lebih tua daripada I: **3 langkah mundur**.
+
+Itulah seluruh aturannya: **alur yang terus berlanjut lebih muda, alur yang berhenti lebih tua.**
+
+**Lihat dulu sebelum lanjut.** "3 langkah mundur" berarti *paling sedikit* tiga. Mungkin ada alur lain di antaranya yang tidak meninggalkan
+jejak. Dan langkah hanya bisa dibandingkan di tempat alur-alur bersentuhan. Kelokan F, di bagian lain sungai, juga 2 langkah mundur. Apakah umurnya
+sama dengan I? Kita tidak tahu: keduanya tidak pernah bertemu.
+
+Citra satelit menambahkan satu peringatan. H, yang termuda dari ketiganya, hampir tidak berisi air, sedangkan I dan J yang lebih tua adalah danau.
+Lebih banyak air tidak berarti lebih muda.
+
+## 2. Siapkan petanya
+
+1. Seret dua hal ke QGIS: `sample-data/taritatu_satellite.tif` (Sentinel-2, ledger L5) dan salinan
+   `old_channels.gpkg` Anda. QGIS menanyakan layer mana yang akan ditambahkan: pilih **taritatu_channels**.
+2. Layer itu terbuka dengan warnanya sendiri, dan sungai sekarang sudah tergambar.
+3. Susun layer dari atas ke bawah: `taritatu_channels`, peta sungai Anda, citra satelit. Matikan dan nyalakan
+   peta sungai untuk membandingkannya dengan citra satelit di bawahnya.
+4. Untuk sementara, tetap pakai warna kuat dari Bab 5. Warna itu lebih baik untuk mencari alur.
+
+## 3. Telusuri tiga alur pertama Anda
+
+Kerjakan H, I, dan J dulu, karena Anda sudah tahu jawabannya.
+
+1. Pilih `taritatu_channels` di panel Layers dan klik ikon pensil, **Toggle Editing**.
+2. Klik **Add Line Feature**. Klik di sepanjang bagian tengah H, kira-kira setiap 200 m, lebih rapat di kelokan tajam.
+   Perbesar dengan roda tetikus sambil menggambar.
+3. Klik kanan untuk mengakhiri. Sebuah formulir terbuka. Isinya berbahasa Inggris; artinya ada di tabel di bawah gambar.
+4. Isi formulirnya. Isian terakhir adalah yang terpenting: tulis alasan urutannya dalam beberapa kata, dalam bahasa apa pun.
+5. Ulangi untuk I dan J. Lalu klik **Save Layer Edits**.
+
+![Formulir yang sudah diisi untuk alur I.](images/06-form.png){fig-alt="Formulir berbahasa Inggris dengan lima isian. Name or letter: I. How many steps back: 2 steps back, or more. How sure are you: Clear. What do you see: Still holds water. Why this order: The upper ends stop at H." width=70%}
+
+| Isian | Artinya |
+|---|---|
+| *Name or letter* | Nama atau huruf |
+| *How many steps back?* | Berapa langkah mundur? *Order not known*: urutannya tidak diketahui |
+| *How sure are you?* | Seberapa yakin Anda? *Clear*: jelas. *Likely*: mungkin. *Guess*: tebakan |
+| *What do you see?* | Apa yang Anda lihat? |
+| *Why this order?* | Mengapa urutannya begitu? |
+
+**Lihat dulu sebelum lanjut.** Perhatikan warnanya: H jingga, I merah, dan J hijau. Di tempat dua alur bertemu, yang lebih muda terletak di atas. QGIS menggambar
+pita menurut urutan yang Anda isi, bukan menurut urutan Anda menggambarnya. Jika ada yang letaknya salah, buka lagi formulirnya dan periksa
+*How many steps back?*
+
+## 4. Telusuri alur lainnya
+
+Sekarang ikuti sungai dari kanan ke kiri. Pertanyaan-pertanyaan ini membantu:
+
+| Pertanyaan | Jika ya |
+|---|---|
+| Apakah lebarnya kira-kira sama dengan sungai sekarang, dan berkelok seperti sungai itu? | Mungkin alur lama. Telusuri |
+| Apakah jauh lebih sempit, dengan banyak kelokan kecil atau cabang? | Mungkin anak sungai. Lewati |
+| Apakah sudut-sudutnya siku? | Data yang hilang. Lewati |
+| Apakah itu salah satu dari banyak garis lengkung tipis yang berdampingan? | Bekas guratan di dalam kelokan. Lewati, tetapi manfaatkan: garis-garis itu mengikuti alur lama |
+| Apakah terlihat di peta sungai **dan** di citra satelit? | *How sure are you?* Clear |
+| Hanya di salah satunya, tetapi bentuknya mudah diikuti? | Likely |
+| Apakah orang lain mungkin tidak melihatnya? | Guess. Tetap telusuri, supaya orang lain bisa memeriksanya |
+| Apakah salah satu ujungnya berhenti di alur lain? | Pakai aturan dari bagian 1 |
+| Apakah ia tidak menyentuh apa pun? | *Order not known*. Ini jawaban yang baik, bukan kegagalan |
+
+Garis tepinya menunjukkan seberapa yakin Anda, seperti di banyak peta geologi: garis utuh berarti *Clear*, garis putus-putus berarti *Likely*, dan
+garis titik-titik berarti *Guess*.
+
+Setelah selesai, beri peta itu tampilan seperti kertas. Buka properti peta sungai, lalu **Symbology > Style > Load
+Style**, dan pilih `qgis/river_rem_paper.qml`.
+
+## 5. Bandingkan dengan penelusuran kami
+
+Ini satu penelusuran yang sudah selesai. Ini contoh, bukan kebenaran. Kami menempatkan beberapa titik secara visual, lalu sebuah skrip
+mengikuti air atau tanah terendah di antaranya (ledger L6). Hasilnya belum diperiksa di lapangan.
+
+![Satu contoh penelusuran. Garis tepi putus-putus dan titik-titik berarti kurang pasti.](images/06-fisk.png){fig-alt="Peta dengan warna kertas. Sungai Taritatu sekarang berkelok sebagai pita biru muda. Alur-alur jingga berakhir padanya di kedua sisi. Kelokan merah F berakhir di kelokan jingga E, kelokan merah I di alur jingga H, dan alur hijau J di I. Beberapa alur krem tidak diketahui urutannya."}
+
+Ada 24 alur lama, seluruhnya sekitar 122 km, di peta yang memuat 92 km sungai sekarang (ledger L6). Untuk 5 dari
+24 alur itu, kami tidak bisa menentukan urutannya.
+
+Untuk menumpangkannya di atas hasil Anda, seret lagi `old_channels.gpkg` dan pilih **taritatu_example**. Lalu cari tiga jenis
+perbedaan:
+
+- **Anda punya, kami tidak.** Apakah Anda yakin, atau itu tebakan? Bisa jadi Anda benar.
+- **Kami punya, Anda tidak.** Lihat H, S, dan T, yang berupa tanah rendah dan bukan air. Apakah Anda akan menggambarnya?
+- **Kita sama-sama punya, dengan urutan yang berbeda.** Baca isian *Why this order?* pada keduanya.
+
+**Dengan kelompok.** Minta semua orang menelusuri bagian yang sama tanpa berdiskusi, masing-masing di salinan file-nya sendiri. Lalu
+buka semua salinan bersama-sama. Alur yang digambar semua orang adalah calon yang kuat. Yang hanya digambar satu orang
+justru menarik untuk dibahas.
+
+## 6. Periksa dengan data satelit, 1984 sampai 2021
+
+Aturan tadi memberi urutan. Untuk empat puluh tahun terakhir ada saksi kedua: satelit sudah memotret sungai ini sejak
+1980-an. `sample-data/taritatu_change.tif` membandingkan tahun-tahun pertama dan terakhir dari rekaman itu, 1984 sampai 2021 (ledger L12).
+
+![Yang berubah antara 1984 dan 2021.](images/06-change.png){fig-alt="Peta Sungai Taritatu. Merah di sisi luar banyak kelokan adalah daratan yang menjadi air, kuning di sisi dalam adalah air yang menjadi daratan, dan biru adalah air pada kedua masa. Kelokan lama yang jauh dari sungai berwarna biru. Kelokan E, di samping sungai sekarang, punya tepi merah dan kuning seperti sungainya sendiri."}
+
+1. Seret file-nya ke QGIS. Beri tiga warna di **Symbology > Paletted/Unique values > Classify**: 1 adalah air pada kedua
+   masa, 2 adalah daratan yang menjadi air, 3 adalah air yang menjadi daratan.
+2. Ikuti sungai sekarang. Air baru ada di sisi luar kelokan, dan daratan baru di sisi dalamnya. Begitulah sebuah kelokan bergerak.
+3. Sekarang lihat kelokan E. Tepinya juga merah dan kuning, jadi pada masa ini ia masih sungai yang bergerak. Sungai
+   memotongnya **setelah 1984**.
+4. Lihat F dan I. Warnanya hanya biru: danau yang tenang pada kedua masa. Keduanya terpotong sebelum rekaman ini dimulai.
+
+Ini cocok dengan aturannya: E 1 langkah mundur, F dan I 2 langkah. Dalam 37 tahun itu, 17 km² sungai menjadi daratan di satu peta ini saja
+(ledger L12).
+
+## 7. Coba sendiri: Bengawan Solo
+
+Pakai `solo_satellite.tif`, layer **solo_channels**, dan peta sungai Solo Anda dari Bab 5. Alurnya lebih
+sedikit daripada di sepanjang Taritatu, dan sebagian besar lahannya adalah lahan pertanian.
+
+1. Telusuri kelokan lama di selatan sungai, sekitar 8 km dari tepi kiri dan 5 km dari tepi bawah.
+2. Cari bentuk melengkung dan rendah lainnya di sudut kanan atas peta. Apakah itu alur lama?
+3. Di citra satelit, apa isi alur-alur lama itu sekarang: air, sawah, atau rumah?
+
+## 8. Keterbatasan
+
+- Penelusuran ini memberi **urutan, bukan tanggal**. Hanya satelit yang menambahkan tanggal, dan hanya untuk alur yang ditinggalkan setelah 1984.
+- Urutannya adalah **batas bawah**. "2 langkah mundur atau lebih" memberi ruang untuk alur yang tidak meninggalkan jejak.
+- **Warna yang sama tidak berarti umur yang sama.** Semua alur jingga lebih tua daripada sungai sekarang, tetapi umur
+  masing-masing bisa sangat berbeda.
+- Untuk tanggal diperlukan bukti lain, seperti peta lama, atau sampel lumpur dari alurnya. Peta lama daerah Anda
+  layak dicari setelah ini.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| **Add Line Feature** berwarna abu-abu | Layernya belum dipilih, atau belum dalam mode penyuntingan | Pilih `taritatu_channels` dan klik ikon pensil |
+| Alur baru berwarna krem | Formulir dimulai dengan *Order not known* | Pilih jumlah langkahnya di formulir |
+| Pita-pitanya menutupi peta sungai | Pita digambar selebar 400 m di lapangan, jadi selalu sesuai skala | Matikan layer-nya ketika Anda mencari, atau buat tembus pandang di **Symbology > Layer Rendering** |
+| Warna dan formulirnya hilang | Layer diekspor ke file lain tanpa gayanya | **Load Style**, `qgis/old_channels.qml` |
+
+## Selanjutnya
+
+Sekarang Anda punya bahan untuk sebuah poster: sungai, alur-alur lamanya, dan cerita dengan urutan yang benar. Bab-bab berikutnya memakai peta
+ini untuk mengiris sungai menjadi penampang, dan untuk menanyakan seberapa jauh data ketinggiannya bisa dipercaya.

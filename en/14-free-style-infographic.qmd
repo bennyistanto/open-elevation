@@ -1,0 +1,425 @@
+---
+title: "Chapter 14: Free-style infographic in QGIS and Inkscape"
+glance:
+  build: "the free-style version of the Taritatu infographic: a full-page map in a QGIS print layout, finished with notes and arrows in Inkscape"
+  needs: "QGIS 4.4, Inkscape 1.3, the folders sample-data/ and qgis/, the strip saved by Chapter 7, and the plan of Chapter 13"
+  time: "about 3 hours the first time"
+  level: "intermediate; no code needed"
+---
+
+# Chapter 14: Free-style infographic in QGIS and Inkscape
+
+In this chapter you make the free-style page planned in Chapter 13. The map of old channels fills the whole A3 sheet.
+Everything else, the title, the legend, the plain pulled straight, a profile and four short notes, sits in the empty parts
+of the map, without boxes.
+QGIS does the map and the layout; Inkscape adds the notes with their curved arrows, which are easier to place by hand.
+
+All the steps are done by the script `qgis/build_infographic.py` (sections 1 to 9) and `qgis/finish_infographic.py`
+(section 10), and the tools they use were tested in QGIS 4.4.0 and Inkscape 1.3.2 (ledger L49). If a step does not
+work for you, run the scripts and compare: the project they make, `qgis/infographic.qgz`, opens in QGIS with every
+setting in place.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- make a quiet base map with a hillshade lit from several directions;
+- lift lines off a map with a white casing and a soft shadow;
+- build a full-page print layout without frames, with a fade to white at the edges;
+- put a live number from the data into a layout title, and a chart into a legend;
+- finish a layout in Inkscape and export it for print.
+
+**Before running** this chapter, read Chapter 13. Open QGIS with the projection of the sample data (EPSG:32754). You
+need `qgis/old_channels.gpkg` with the traced channels of Chapter 6 (the example layer `taritatu_example`, or your own),
+and from `sample-data/`: `taritatu_river_map.tif`, `taritatu_dtm.tif`, `taritatu_dsm.tif`, `taritatu_landcover.tif`,
+`taritatu_gedtm.tif`, `taritatu_copdem.tif` and `taritatu_laser.fgb`. Run the notebook of Chapter 7 to the end of
+section 4 as well: it saves the straightened plain as `output/taritatu_straight.tif` and `output/taritatu_straight.gpkg`.
+
+## 1. Fill the holes
+
+The river map and the ground model have holes: square patches a few hundred metres across where GEM-15 has no height.
+On a map in a tutorial they are honest; on a poster they print as pale squares that pull the eye away from the river.
+Close the small ones for the picture only.
+
+1. In the **Processing Toolbox**, open **Raster analysis > Fill NoData**.
+2. Input layer: `taritatu_river_map.tif`. Maximum distance: `50` pixels (750 m). Smoothing iterations: `0`.
+   Save as `qgis/infographic_rem.tif`. A larger distance also fills the wide empty areas, and the heights it invents
+   there show as streaks in the relief.
+3. Run it again with `taritatu_dtm.tif`, and save as `qgis/infographic_ground.tif`.
+
+Use the filled layers only for the look of the page. Every number on the page comes from the original files.
+
+## 2. A quiet base map
+
+The base map should show the plain without saying anything: light colours, and relief you can feel rather than see.
+
+**Colours.** Open the properties of `infographic_rem`. **Symbology**: **Singleband pseudocolor**, interpolation
+**Linear**, with these five stops:
+
+| Value (m above the banks) | Colour |
+|---|---|
+| -5 | `#bfd0cc` |
+| -2 | `#d9e0d6` |
+| 0 | `#ece9e0` |
+| 2 | `#f0ece4` |
+| 5 | `#f3f0ea` |
+
+These are the river map colours of Chapter 5, made very pale: low ground is a little cooler and greener, the banks and
+above are warm paper.
+
+**Relief.** The mountains in the south-west are far higher than the plain, and their shadows would darken the whole
+corner. Flatten them first. Open **Raster > Raster Calculator** and enter:
+
+```
+("infographic_ground@1" < 90) * "infographic_ground@1"
+  + ("infographic_ground@1" >= 90) * (90 + 20 * ("infographic_ground@1" - 90) / ("infographic_ground@1" - 70))
+```
+
+Below 90 m the ground stays as it is. Above, it bends towards 110 m and never gets there, so the mountains become a quiet
+surface. The bend starts at the same slope as the ground, so it draws no line along the foot of the hills, as a plain cut
+at 90 m would.
+
+Tick **Create on-the-fly raster instead of writing layer to disk** and call the result `relief`. Then:
+
+1. **Symbology**: **Hillshade**, Z factor `14`, and tick **Multidirectional**. One sun casts shadows that hide the
+   other side of every bank; several suns show every bank at once.
+2. **Layer Rendering**: blending mode **Multiply**, opacity `40%`. The relief now darkens the colours below it,
+   and the white parts of the hillshade leave them as they are.
+3. Put `relief` above `infographic_rem` in the **Layers** panel.
+
+**Water.** Add `taritatu_landcover.tif` again and call it `water`. **Symbology**: **Paletted/Unique values**,
+**Classify**, then delete every class except `80` and give it `#c3d6de`.
+
+**The river belt, clear; the rest, faded.** The channels are the story, so the land away from them fades to white. This
+keeps the eye on the belt, and leaves white ground for the small maps and the text around it.
+
+1. **Processing Toolbox > Vector conversion > Rasterize (vector to raster)**: input the channel layer, a fixed value to
+   burn `1`, output raster size units **Georeferenced units**, width and height `50`, the extent of
+   `taritatu_river_map`, pre-initialize with `0`, data type **Byte**. Save as `qgis/infographic_lines.tif`.
+2. **Raster analysis > Proximity (raster distance)**: input `infographic_lines`, target pixels `1`, distance units
+   **Georeferenced coordinates**, nodata `-1`. Save as `qgis/infographic_distance.tif`. Each cell now holds its
+   distance to the nearest channel, in metres.
+3. **Raster analysis > Gaussian blur**: input `infographic_distance`, blur radius `48` pixels. Save as
+   `qgis/infographic_belt.tif`. The blur rounds off the bumps a plain buffer would have, so the edge of the belt is one
+   smooth curve.
+4. **Symbology**: **Singleband pseudocolor**, interpolation **Linear**, every stop white, with the opacity rising
+   gently:
+
+   | Value (m from a channel) | Colour | Opacity |
+   |---|---|---|
+   | 800 | `#ffffff` | 0% |
+   | 1175 | `#ffffff` | 12% |
+   | 1550 | `#ffffff` | 38% |
+   | 1925 | `#ffffff` | 63% |
+   | 2300 | `#ffffff` | 75% |
+
+   Untick **Clip out of range values**, so everything beyond 2,300 m stays three quarters white.
+5. Put `infographic_belt` above `infographic_rem`, `relief` and `water`, and under the channel layer. The laser dots
+   of section 4 go under it too: they fade with the land.
+
+**Look before moving on.** Zoom to the whole area. Within the belt the plain should look like soft paper with ripples,
+and away from the channels it should fade to near white. If the belt is grey or dark, lower the opacity of `relief`.
+
+## 3. Lift the channels off the map
+
+The channels are the hero of the page. They get the order colours of Chapter 6, a white casing so they stand out from
+any background, and a soft shadow, so they seem to lie on top of the map.
+
+1. Open the properties of the channel layer. **Symbology**: **Categorized** by `steps_back`, **Classify**.
+2. Give each category a line symbol of two symbol layers. The lower one is white and 0.5 mm wider than the upper one; the
+   upper one has the colour:
+
+   | steps_back | Colour | Width (mm) |
+   |---|---|---|
+   | 3 | `#6d8f56` | 0.62 |
+   | 2 | `#c4553a` | 0.62 |
+   | 1 | `#e2a24a` | 0.62 |
+   | -1 (order not known) | `#b9a98a`, dash pattern 2.5 and 1.6 mm | 0.42 |
+   | 0 (today's river) | `#a9d3dc`, with a third layer under it in `#2f6d8c` that is 0.25 mm wider | 0.85 |
+
+   The dark line under today's river shows only at its edges, as a bank.
+3. Select the white symbol layer, tick **Draw effects** and edit them: add a **Drop Shadow** with offset `0`, blur `4`
+   and opacity `35%`. With no offset, the shadow is a soft dark halo around the line.
+4. Under **Layer Rendering**, tick **Control feature rendering order** and order by
+   `if("steps_back" = -1, 9, "steps_back")`, descending. The oldest channels are drawn first, today's river last, so
+   the younger line always lies on top, as in Chapter 6.
+
+**Names.** Under **Labels**, choose **Rule-based Labeling** and add two rules.
+
+The first rule, with the filter `"steps_back" = 0`, names today's river. Its value is the text 'Taritatu River today',
+in Georgia italic, 9 pt, in `#2f6d8c`, with a white buffer of 0.9 mm. Under **Placement**, choose **Parallel**, above the
+line, at a distance of 1.4 mm; under **Line Anchor Settings**, set the anchor to 70.5% along the line, make it
+**Strict**, let the text start there (**Start of Text**), and measure along the **entire line**, since the river runs
+off the page. The name then sits on one quiet bend, not wherever QGIS finds room.
+
+The second rule, with the filter `"steps_back" <> 0`, labels the old channels with the field `name`. Use Georgia, bold
+italic, 8 pt, with a white buffer of 0.9 mm. Under the **Data defined** override of the colour, enter an expression that
+gives each name the colour of its channel:
+
+```
+CASE WHEN "steps_back" = 1 THEN '#e2a24a' WHEN "steps_back" = 2 THEN '#c4553a'
+     WHEN "steps_back" = 3 THEN '#6d8f56' ELSE '#77726b' END
+```
+
+Make the names of J, I, H and R larger, with a data-defined size of `if("name" IN ('J', 'I', 'H', 'R'), 9.5, 7.5)`:
+these are the channels the notes talk about.
+
+## 4. Put the laser on the map
+
+In the free style the check of Chapter 8 is not a chart in a corner: each laser point is a dot on the map, coloured by how
+far the map misses it. A reader sees at once where the map is good and where it is not.
+
+1. Run **Vector table > Field calculator** on `taritatu_laser.fgb`. Field name `miss`, type **Decimal (double)**, length
+   `20`, precision `6`, and the formula `raster_value('taritatu_dtm', 1, $geometry) - "ground_m"`: the map minus the
+   laser. Keep the precision high. A precision of 2 rounds 0.996 to 1.00, and the share within 1 m drops.
+2. Run it again on the result: field `dry`, type **Integer**, formula
+   `raster_value('taritatu_landcover', 1, $geometry) <> 80 AND raster_value('taritatu_dtm', 1, $geometry) < 80 AND raster_value('taritatu_gedtm', 1, $geometry) IS NOT NULL AND raster_value('taritatu_copdem', 1, $geometry) IS NOT NULL`.
+   These are the points Chapter 8 used: on land, on the plain, with a height in all three models.
+3. Save the result with **Save vector features to file** to a GeoPackage, for example `qgis/infographic.gpkg`, layer
+   `laser`. Right-click the layer, **Filter...**, and enter `"dry" = 1`.
+4. **Symbology**: **Graduated** on `miss`, with five classes by hand and small dots without an outline:
+
+   | From | To | Colour | Means |
+   |---|---|---|---|
+   | -99 | -2 | `#2c7bb6` | map more than 2 m lower |
+   | -2 | -1 | `#8fbfdc` | 1 to 2 m lower |
+   | -1 | 1 | `#b0aaa0` | within 1 m (dot 0.5 mm, the rest 0.65 mm) |
+   | 1 | 2 | `#f0a868` | 1 to 2 m higher |
+   | 2 | 99 | `#d7601e` | more than 2 m higher |
+
+**Look before moving on.** Open the attribute table: 5,620 points are left after the filter. Grey dots should be the most
+common colour along the tracks (ledger L50).
+
+## 5. The page
+
+1. **Project > New Print Layout**, name `Old River Channels`. Right-click the page, **Page Properties**: size **A3**,
+   orientation **Landscape**.
+2. From the **Add Item** menu, add a **Map** anywhere. In **Item Properties > Position and Size**, set X `0`, Y `0`,
+   width `420`, height `297` mm: the map fills the sheet.
+3. Turn off its **Frame**. Set its **Background** to `#f3f0ea`, the colour of high ground in the river map, so that
+   the empty areas left in the hills look like high ground and not like holes.
+4. Set the scale to about `90000` and move the content (**Move Item Content**) until the river runs from the top-left
+   corner to the bottom-right one. At this scale the full width of the area fits the page (ledger L50).
+5. Tick **Lock layers**, so that the map keeps these layers when you change the main window.
+
+**The fade to white.** Add a **Shape**, **Rectangle**, again at `0`, `0`, `420`, `297`. Give it a **Shapeburst Fill**
+with two colours: white, and white with opacity 0. Untick **Shade whole shape**, choose **Set distance** and enter
+`30` mm, and set the blur to `10`. The map now fades to white on all four edges, without a frame.
+
+**Three clouds under the text.** The text will stand on the map in three places: the title group top right, the
+straight plain under it, and the profile bottom left. Under each, add a **Shape**, **Ellipse**, with a **Gradient Fill**:
+type **Radial**, white at 82% opacity in the centre to fully transparent at the edge. The title cloud: X `220`, Y `-40`,
+width `230`, height `170`. The cloud of the straight plain: X `190`, Y `66`, width `250`, height `80`, at 85%. The profile
+cloud: X `-60`, Y `205`, width `270`, height `125`. They run off the page on purpose: only their soft side shows.
+
+**Look before moving on.** The page should be light, with the river belt strong in the middle and the top right and
+bottom left pale enough to read text on. If the clouds show an edge, make them larger, not stronger.
+
+## 6. The title group
+
+All the text that is not about one place on the map goes in one group, top right, right-aligned on one line 63 mm from
+the right edge of the page. Leave the last 42 mm for the locator, the logo and the credits.
+
+1. **Pre-title**: a **Label** "Taritatu River, Papua", Century Gothic bold, 15 pt, in `#4a4640`.
+2. **Title**: "Old River Channels", Century Gothic bold, 40 pt, in `#2e2b28`.
+3. **Subtitle**: "Read from open elevation data and checked from space", Century Gothic bold, 11 pt, light grey `#a7a29a`.
+4. **The result in one line**, in grey, 8.5 pt. Instead of typing the numbers, let QGIS compute them from the layer,
+   so the line stays right if you change the filter:
+
+   ```
+   [% format_number(aggregate('laser', 'count', "miss"), 0) %] laser heights from ICESat-2: [% round(100 * aggregate('laser', 'count', "miss", filter:=abs("miss") < 1) / aggregate('laser', 'count', "miss")) %]% agree with the map within 1 m
+   ```
+
+   It should read: 5,620 laser heights from ICESat-2: 51% agree with the map within 1 m.
+5. **Legend as one row.** Instead of a legend box, draw five short curved lines with the **Polyline** item, each with the
+   symbol of one category from section 3: today's river, then one, two and three steps back, a little up and down like
+   steps. Write "Today" at the left end and "three steps back" at the right. Under the row, from the left: the letters
+   *A*, *F* and *J* in Georgia bold italic, in the colours of one, two and three steps back, with "the 24 old channels,
+   A to X", since the letters on the map name the channels and the notes use them; a small dark ring for "end", the
+   ring that marks the ends on the map; and a short dashed line for "order unknown".
+6. **The laser dots as a chart.** The five colours of the laser dots are clearer as a small bar chart: how many points
+   the map misses by how much. Add a **Chart** item at X `293`, Y `73`, 64 by 9 mm, and choose **Bar Chart**.
+   - Source layer `laser`, with the features sorted by `"miss"`, ascending.
+   - One series: X `to_string(floor("miss" * 2) / 2)`, Y `1`, filter `abs("miss") < 5`. Each point adds 1 to the bar
+     of its half-metre step, so each bar counts its points, from -5 m on the left to +5 m on the right.
+   - Under **Bar Chart Plot Options**: **X Axis**, **Axis type** **Categorical**; **Minimum Y axis** `0`; no grid lines,
+     no labels, no border and no background.
+   - Give the bars the colour of their dots: in the symbol of the series, a data-defined fill colour with
+     `CASE WHEN to_real(@chart_category) < -2 THEN '#2c7bb6' WHEN to_real(@chart_category) < -1 THEN '#8fbfdc' WHEN to_real(@chart_category) < 1 THEN '#b0aaa0' WHEN to_real(@chart_category) < 2 THEN '#f0a868' ELSE '#d7601e' END`.
+     `@chart_category` is the step of the bar being drawn.
+
+   Under the bars, a thin grey line, "map lower" in blue at the left, "0" in the middle and "map higher" in orange at the
+   right. To the left of the chart, right-aligned: "Laser heights, the dots on the map: map minus laser, -5 to +5 m".
+7. **Locator.** Add the world map of QGIS (`world_map.gpkg`, layer `countries`, in the `resources/data` folder of QGIS)
+   and give it a **Rule-based** symbol: `"ISO_A3" = 'IDN'` in `#9c978f`, everything else in `#d3cfc8`, no outlines.
+   Add a second **Map** item, 42 by 24 mm, in the top-right corner, with only this layer, no frame and no background,
+   showing longitude 130.5 to 151 E and latitude 11 to 0.3 S. Put a small white square with a thin dark outline on the
+   Taritatu, and the words "area shown" above it. Write "Indonesia" and "Papua New Guinea" in 5 pt grey on their
+   halves of the island.
+8. **Logo and credits.** Add your organisation's logo with a **Picture** item under the locator, and under it three
+   short lines in 6 pt grey: the name of the work, where to find it, and the date. Under them, who made it: "Made
+   with ♥ by" and your name, then "for" and your organisation. To make only the heart red, write it in one label as
+   `Made with <span style="color:#d62f2f">♥</span> by Benny Istanto<br>for OSGeo Indonesia` and, in the label's font
+   settings, tick **Allow HTML formatting**.
+
+## 7. The plain pulled straight
+
+The second question of Chapter 13 is "what does the land show?". The map answers with the channels; the strip of
+Chapter 7 answers with the belt they fill. On the free-style page it sits under the title group, as a second, small map.
+
+At one scale the strip, 44 km long and 12 km across, would need a panel 41 mm high, and it would reach down onto
+channel X. So it is squeezed across: every y is multiplied by 0.519, which fits 6 km either side of the middle into
+26 mm. The page says so: "6 km either side".
+
+1. **Squeeze the lines and the water.** For each of the three layers of `output/taritatu_straight.gpkg` (`water`,
+   `channels` and `belt`), run **Vector geometry > Affine transform** with scale (y) `0.519` and the other scales `1`.
+   Save them as layers of `qgis/infographic_straight.gpkg`, with the same names.
+2. **Squeeze the heights.** Run **Raster conversion > Translate (convert format)** on `output/taritatu_straight.tif`,
+   with the additional command-line parameters `-a_ullr -10 3639 44070 -3639`: new corner coordinates, the y of the old
+   ones (7010 and -7010) times 0.519. Save as `qgis/infographic_straight.tif`.
+3. Add `infographic_straight.tif` twice: call one `straight river map` and give it the pale colours of section 2, and
+   call the other `straight relief` and give it the hillshade of section 2 at `30%`, because squeezed, its slopes look
+   steeper. The strip has its own heights above the banks, so the same styles work on it.
+4. Add the three squeezed layers: `water` in `#c3d6de` with no outline; `channels` with the style of the channel layer
+   (right-click the channel layer, **Styles > Copy Style**, then **Paste Style** on this one), with every width about
+   0.6 of the main map's, since the strip is smaller; and `belt`, two dark dashed lines, 0.25 mm, dash 2.4 and gap
+   1.6 mm, at 75% opacity.
+5. In the layout, add a **Map** item at X `222`, Y `98`, 184 by 26 mm, with only these five layers (**Lock layers**),
+   no frame and no background. Its extent is x 0 to 44,080 and y -3,114 to 3,114: the whole length of the middle line,
+   and 6 km to either side, squeezed.
+6. **Soft edges, from inside.** Do not paint white over the edges: wherever the page under the strip is not pure
+   white, a white rim shows as a box. Let the strip itself fade out instead. Run **Vector creation > Create layer from
+   extent** with the extent `0,44080,-3114,3114` and save it as layer `fade` of `qgis/infographic_straight.gpkg`. Give
+   it a **Shapeburst Fill** from black at opacity 0 at the edge to black at full opacity, with **Set distance** `4` mm
+   and blur `3`, and under **Layer Rendering** the blending mode **Mask Below**. Put it on top of the five strip
+   layers and add it to the strip map. Every layer under it now keeps only as much of itself as the rectangle is
+   solid: the strip fades into whatever is beneath it.
+7. Above it, a bold title "The plain pulled straight" and a line in Georgia: "44 km of the river belt laid flat, west
+   on the left. Dashed: 9 in 10 points of the old channels lie within 4.7 km of the middle." Write "north" and
+   "south" at the right end, and under the strip the units: "0 to 44 km along the middle, west to east; 6 km either side".
+
+The strip is not a place on Earth: its x is metres along the middle line and its y metres north of it, squeezed. It
+carries the map's coordinate system only so that QGIS opens it without asking. Keep it out of the main map.
+
+**Look before moving on.** Today's river should wind along the middle of the strip, the old channels should fill the
+space it swings through, and nearly all of them should lie between the two dashed lines (ledger L50). White should
+separate the strip from channel X below it, and its edges should melt into the page, with no pale box.
+
+## 8. The profile
+
+The first question of Chapter 13 is "why the ground and not the trees?". The answer is the profile of Chapter 2, and in
+the free style it sits bottom left, next to the line on the map that it shows.
+
+1. **The line.** Draw the profile line of Chapter 2 in a new line layer, 14.6 km above the lower edge of the map, from
+   6.4 to 18.2 km from its left edge (ledger L13), or load the layer `profile_line` from `qgis/infographic.gpkg`. Style
+   it as a dark dashed line, 0.3 mm, with a dash of 3 and a gap of 2 mm. Add a **Marker Line** symbol layer to it,
+   **On first vertex** and **On last vertex**, with a simple marker of the shape "line", 4 mm, so that a short bar marks
+   each end.
+2. **The layers.** In the properties of `taritatu_dsm` and `taritatu_dtm`, open **Elevation** and choose **Represents
+   Elevation Surface**. Under the profile appearance, choose **Fill Below**: green `#9dbb7f` for the surface and brown
+   `#c9a27e` for the ground.
+3. **The profile in the main window.** Open **View > Elevation Profile**, use **Capture Curve From Feature** and click
+   the profile line. Check that both layers are ticked, the surface below the ground in the list, so that the ground is
+   drawn on top of the trees.
+4. **The profile on the page.** In the layout, add an **Elevation Profile** item at X `14`, Y `236`, 150 by 30 mm. In its
+   properties, use **Copy From Profile** to take the curve and the layers from the window of step 3. Set the distance
+   unit to kilometres, the distance axis from 0 to 11.8 with a label every 2, the height axis from 40 to 85 m with a label
+   every 10, a grey 6.5 pt font, light grid lines across, and no chart border or background.
+5. Above it, a bold title "Forest top and ground along the dashed line" and a line in Georgia: "The map uses the ground:
+   channels a metre or two deep hide under the trees." Under it, the units in grey.
+6. Name the colours inside the chart: "forest top" in bold green `#56743e` over the green, and "ground" in bold brown
+   `#7b5634` over the brown, both with a white buffer. Where the forest stands highest, at 6.0 km, draw a thin bar from
+   the ground to the forest top with the **Polyline** item, and write "30 m" next to it in bold Georgia. Under each gap,
+   where the line crosses water, draw a short blue bar `#2f6d8c`, 0.8 mm, along the floor of the chart.
+
+**Look before moving on.** The green should stand up to about 30 m above the brown at its highest (ledger L13), and the
+gaps in the profile should fall where the line crosses water.
+
+## 9. Scale, north and credits, then export
+
+1. **Scale bar**: style **Line Ticks Up**, 5 segments of 1 km, units km, a grey 0.2 mm line and 6.5 pt labels, at the
+   bottom left under the profile. Leave a clear space between the profile and the scale bar.
+2. **North arrow**: a **Picture** item with the default north arrow, linked to the main map, about 6 by 8 mm: smaller
+   than a thumb. Next to it, in grey 6 pt: "About 1:90,000 on A3" and "UTM zone 54S (WGS 84)".
+3. **Credits**: one line along the bottom edge, in 6 pt grey: the height data (with the credit GEM-15 asks for,
+   ledger L1), the laser data, the water data, that the channels are one example reading, not checked in the field, and
+   that small gaps in the height data are filled from the cells around them, for display only.
+4. **Layout > Export as SVG...** Untick the export of layers as groups, and keep the resolution at 200 dpi. This is the
+   file you finish in Inkscape. Also export a PNG to look at the whole page.
+
+![The QGIS layout before the finish in Inkscape.](images/14-qgis-layout.png){fig-alt="An A3 map page without frames. The winding Taritatu runs from the top left to the bottom right in pale blue, with old channels in orange, red and green, each with a white edge and a soft shadow, and their letters in the same colours. Along the river belt the plain is pale grey-green with soft relief and coloured laser dots in lines from north to south; away from the channels the land fades to near white, and the page fades to white at its edges. Top right: Taritatu River, Papua, the large title Old River Channels, a grey subtitle, the laser result in one line, a legend of short curved lines, three coloured letters, a ring and a small bar chart of the laser misses in blue, grey and orange, a small grey map of New Guinea and the OSGeo Indonesia logo. Under the title group, on white ground and well above channel X, a long pale strip of the plain pulled straight with soft edges, with today's river winding along its middle between two dashed lines. Along the river, its name in blue italics. Bottom left: a green and brown profile of trees over ground with a 30 m mark and blue bars under its gaps, a scale bar, a north arrow and one line of credits."}
+
+**Look before moving on.** Look at the page from two metres away. The river and its old channels should be the first
+thing you see, the title the second. If the laser dots catch the eye first, make them smaller.
+
+## 10. Finish in Inkscape
+
+The notes are the voice of the page: four short sentences next to the features they talk about, each with a small curved
+arrow. You could add them in QGIS, but curved arrows that start at the side of the text facing the feature are much
+easier to draw by hand.
+
+1. Open the SVG in Inkscape. Open **Layer > Layers and Objects** and add a new layer `Notes` on top. Draw only in it, so
+   the map below cannot move.
+2. For each note, write the text with the **Text** tool in Georgia, about 8.4 pt, and make the key phrase **bold**. Then
+   draw a white rectangle just larger than the text, with 85% opacity, and put it under the text with **Object > Lower**.
+3. Draw the arrow with the **Pen** tool: click at the side of the note that faces the feature, then click and drag near
+   the feature to bend the line a little. Give it a grey stroke of 0.25 mm and an arrowhead at its end, under
+   **Object > Fill and Stroke > Stroke style > Markers**. Stop the arrow about 2.5 mm before the feature, so it does
+   not cover what it points at.
+4. The four notes:
+
+   | Note | Points at | Where |
+   |---|---|---|
+   | Read age from the ends. **J stops at I**, I stops at H, H at today's river: J is **three steps** older than the river. | the end of J at I | left of the loops, middle height |
+   | Old loop R was cut off and is **now a lake**. | the middle of R | right of R |
+   | The river has wandered: an old channel lies **9.0 km** from the middle of the plain. | channel X | right edge, middle height |
+   | Here the forest stands **30 m** above the ground. | the dashed line, where the gap is largest | left, above the line |
+
+   The 9.0 km is the old channel farthest from the middle line of Chapter 7, and the 30 m is the largest gap on the
+   profile line (ledgers L13 and L50).
+5. Draw a small dark ring, about 2.3 mm across, around each of the three ends that give the order: J at I, I at H, H at
+   today's river. The first note explains them.
+6. **File > Save a Copy...** as PDF for the printer, and export a PNG with **File > Export** to share on screen.
+
+![The finished free-style page, with the notes added in Inkscape.](images/14-finished.png){fig-alt="The same A3 map page as before, with the title group, the bar chart of the laser misses and the strip of the plain pulled straight, now with four short notes on white boxes, in a serif font with bold key phrases, each with a thin grey curved arrow: one at the left explains that J stops at I, I at H and H at today's river, with small dark rings on those three ends; one says that old loop R is now a lake; one at the right says that an old channel lies 9.0 km from the middle of the plain; one at the left points at the dashed profile line where the forest stands 30 m above the ground."}
+
+**Look before moving on.** Give the page to someone who has not seen the tutorial, for one minute. Ask them what it is
+about, and which channel is the oldest of J, I and H. If they can answer both, the page works.
+
+## 11. Limitations
+
+- **The filled holes are invented.** Fill NoData guesses heights where there were none, for the look of the page. Do not
+  measure on `infographic_rem` or `infographic_ground`.
+- **The relief is not the height.** Above 90 m the relief layer is bent towards 110 m. It shapes the shading only.
+- **The faded land is still there.** The belt is drawn from the traced channels: land more than about 2 km from any of
+  them is shown faint, not because it is unimportant, but because this page is about the belt.
+- **The strip is squeezed.** Across, it is at about half the scale it has along the river. Read distances across it
+  from the dashed lines and the "6 km either side", not with a ruler.
+- **The chart leaves out the far misses.** It counts the 5,275 points within 5 m of the map; 345 of the 5,620 miss by more
+  (ledger L50). The share within 1 m in the title line uses all 5,620.
+- **The SVG is part picture.** QGIS writes the rasters, the hillshade and the shadows as images inside the SVG. You can
+  move the notes in Inkscape, but not restyle the map: go back to QGIS for that.
+- **The notes do not move with the data.** The numbers in the layout title come from the laser layer, but the numbers in
+  the Inkscape notes are typed. If you change the channels, run `qgis/finish_infographic.py` again, or check each note.
+- **One reading of the channels.** The page shows the example tracing of Chapter 6. The credits say so; keep that line.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Grey or white squares on the map | The holes were not filled, or the relief uses the original ground | Use `infographic_rem` and the relief made from `infographic_ground` (section 1) |
+| Fill NoData leaves the squares in your own river map | The holes are stored as NaN, which GDAL does not read as no data | Use `sample-data/taritatu_river_map.tif`, whose holes are -9999, or save your map with -9999 in its holes |
+| Streaks in the hills | The maximum distance of Fill NoData is too large | Use 50 pixels (section 1) |
+| The south-west corner is dark, or a line runs along the foot of the hills | The relief is made from the ground as it is, or cut flat at 90 m | Make `relief` with the Raster Calculator expression of section 2 |
+| One bar per point, or bars out of order | The X of the series is the miss itself, or the features are not sorted | X `to_string(floor("miss" * 2) / 2)`, sorted by `"miss"` (section 6) |
+| The strip map is empty | The strip files do not exist | Run the notebook of Chapter 7 to the end of section 4 |
+| A pale box around the strip | White is painted over its edges | Fade the strip itself with a rectangle in **Mask Below** mode (section 7) |
+| The whole strip disappears | The fade rectangle is not on top, or not in the strip's layers, or its fill is solid black to the edge | Put `fade` first in the strip's layers, with a shapeburst from opacity 0 at the edge |
+| The river name stands on the wrong bend | The anchor is measured along the visible part of the river | Under **Line Anchor Settings**, measure along the entire line, and start the text at the anchor |
+| The share within 1 m is lower than 51% | The field `miss` was rounded | Make it again with precision 6 (section 4) |
+| The profile shows only green | The surface is drawn over the ground | Put the surface first in the list of layers, so the ground is drawn on top |
+| The fade has a hard edge | **Shade whole shape** is ticked | Untick it, and set the distance to 30 mm |
+| Inkscape opens the SVG slowly | The SVG holds large images at 200 dpi | Wait; or export at a lower resolution while you try notes, and at 200 dpi for the final page |
+
+## What comes next
+
+[Chapter 15: Academic infographic in Python](15-academic-infographic-python.ipynb) tells the same story on a grid, with
+three charts, and computes every number in its text from the data.

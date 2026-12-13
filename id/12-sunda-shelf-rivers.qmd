@@ -1,0 +1,133 @@
+---
+title: "Bab 12: Sungai yang terendam di Paparan Sunda"
+glance:
+  build: "peta sungai-sungai yang mengalir di antara Sumatra, Jawa, dan Kalimantan ketika muka laut 120 meter lebih rendah"
+  needs: "QGIS 4.4 dengan GRASS, yang sudah termasuk dalam pemasang QGIS biasa"
+  time: "sekitar 30 menit"
+  level: "pemula; tidak perlu kode"
+translated-from: 8a326a6a2ab5
+---
+
+# Bab 12: Sungai yang terendam di Paparan Sunda
+
+Kita mulai dengan satu sungai dan satu kelokan lama. Sekarang kita menutupnya dengan sungai-sungai sepanjang 1.000 km yang tidak pernah terlihat di peta masa kini,
+karena letaknya di bawah laut.
+
+Pada zaman es terakhir, begitu banyak air membeku di daratan sehingga muka laut jauh lebih rendah. Sebuah penelitian tentang garis pantai lama menempatkan titik terendahnya sekitar
+134 m di bawah muka laut sekarang, sekitar 21.000 tahun yang lalu (ledger L32). Hampir seluruh Laut Jawa dalamnya kurang dari 100 m (ledger L33). Jadi dulu tempat itu daratan, begitu juga sebagian besar Laut Cina Selatan. Ahli geografi menyebut daratan ini
+**Sundaland** atau Paparan Sunda. Ke mana sungai-sungainya pergi?
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- menurunkan muka laut dalam file ketinggian;
+- menghilangkan lubang kecil yang akan menelan sungai Anda;
+- menggambar sungai di daratan yang sekarang di bawah air, dan menyatakan seberapa yakin Anda.
+
+**Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak. Anda memerlukan satu file dari `sample-data/`:
+`sunda_seabed.tif`. File ini dibuat dari grid GEBCO 2025, dan berisi ketinggian daratan **dan** dasar laut: di bawah nol berarti sekarang di bawah air. Satu sel berukuran
+sekitar 1,85 km (ledger L33).
+
+## 1. Data dasar laut
+
+Seret `sunda_seabed.tif` ke QGIS. Di **Symbology**, pilih **Singleband pseudocolor** dan atur minimum ke `-200` dan maksimum ke `0`.
+
+**Lihat dulu sebelum lanjut.** Sebagian besar laut di antara pulau-pulau itu adalah satu paparan yang datar. Di tepinya, dasar laut jatuh sampai ribuan meter.
+
+## 2. Turunkan muka laut
+
+Buka **Processing > Toolbox** lalu **Raster calculator**. Ketik:
+
+```
+"sunda_seabed@1" > -120
+```
+
+Simpan sebagai `high.tif`. Nilainya 1 di tempat yang akan menjadi daratan kering, dan 0 di tempat yang masih laut.
+
+Di sini luas daratan menjadi lebih dari dua kali lipat, dari 2,0 menjadi 4,2 juta kilometer persegi di peta ini (ledger L33). Anda bisa berjalan kaki dari Jawa ke Kalimantan.
+
+## 3. Hilangkan cekungan kecil
+
+Perbesar peta ke paparannya. Ada bintik-bintik kecil bernilai 0 di tengah daratan kering. Itu adalah tempat dalam yang sempit di dasar laut sekarang. Komputer akan mengira
+setiap lubang itu samudra, dan sungai yang sampai ke sana akan berakhir begitu saja. Pada percobaan pertama kami, itulah yang terjadi pada dua sungai terbesar.
+
+1. Jalankan **Sieve** (di bawah *GDAL > Raster analysis*) pada `high.tif`, dengan threshold `1000`. Setiap bintik yang lebih kecil dari 1.000 sel mengambil nilai lahan
+   di sekelilingnya. Simpan sebagai `land.tif`. (Pulau-pulau kecil di laut dalam juga ikut hilang. Di sini itu tidak penting.)
+2. Buka lagi **Raster calculator**, dengan kedua layer:
+
+   ```
+   max("sunda_seabed@1", -119) / ("land@1" = 1)
+   ```
+
+   Bagian pertama mengangkat lubang-lubang itu sedikit di atas muka laut yang baru. Bagian kedua adalah trik dari Bab 4: bagi dengan 1 di daratan dan dengan 0 di laut, sehingga laut menjadi
+   kosong. Simpan sebagai `dry.tif`.
+
+## 4. Hitung sungai-sungainya
+
+1. Jalankan **r.watershed** (di bawah *GRASS*) dengan `dry` sebagai elevation. **Minimum size of exterior watershed basin**: `1500` sel, sekitar 5.000 km².
+   Centang **Enable Single Flow Direction**.
+2. Jalankan **r.to.vect** pada *Stream segments*, dengan feature type **line**.
+3. Seret peta garis pantai masa kini ke QGIS supaya Anda tidak tersesat.
+
+![Sungai-sungai Sundaland, dihitung dari dasar laut masa kini.](images/12-drowned.png){fig-alt="Peta Sundaland. Pulau-pulau masa kini berwarna krem dan paparan kering di antaranya berwarna pasir. Dua sungai biru yang besar mencapai laut di utara Kalimantan, satu dari Teluk Thailand dan satu dari Sumatra dan Kalimantan bagian barat. Sungai besar lainnya mengalir ke timur melalui Laut Jawa."}
+
+**Lihat dulu sebelum lanjut.** Ikuti tiga di antaranya:
+
+- Satu sungai mengumpulkan air dari Sumatra **dan** Kalimantan bagian barat, lalu mengalir ke utara. Di peta ini, Kapuas dan Musi adalah dua anak sungainya: keduanya bertemu
+  sekitar 260 km di barat muara Kapuas yang sekarang (ledger L37).
+- Satu lagi datang dari tengah Teluk Thailand.
+- Yang ketiga mengalir ke timur melalui Laut Jawa, dengan anak-anak sungai dari Kalimantan dan dari Jawa.
+
+### Bandingkan dengan peta yang sudah terbit
+
+Anda bukan orang pertama yang menggambar sungai-sungai ini. Letakkan peta Anda di samping peta-peta berikut, dari yang lama ke yang baru:
+
+| Sumber | Yang dikatakannya tentang sungai-sungai itu |
+|---|---|
+| Molengraaff (1921) | Dua sungai utama, satu ke Laut Cina Selatan dan satu ke bagian selatan Selat Makassar. Musi dan Kapuas sama-sama cabang sungai yang di utara. Banyak jenis ikan hidup di sungai-sungai Sumatra timur dan juga di Kapuas, dan itu cocok (ledger L36) |
+| Tjia (1980), dalam *The Ecology of Sumatra* karya Whitten dkk., Gambar 1.9 | Paparan sebagai daratan kering, dengan sungai-sungai besarnya. "Great Sunda River" berhulu di antara Belitung dan Kalimantan lalu mengalir ke timur laut, di antara Kepulauan Natuna Utara dan Natuna Selatan (ledger L35) |
+| Voris (2000) | Peta daratan dan sungai-sungainya untuk beberapa tinggi muka laut, dari kedalaman laut sekarang (ledger L34) |
+
+Peta kami sejalan dengan Molengraaff tentang Musi dan Kapuas. Apakah sungai utara di peta Anda juga lewat di antara Kepulauan Natuna?
+
+Ada satu hal yang berubah sejak itu. *The Ecology of Sumatra* pertama kali terbit pada 1984, dan menempatkan muka laut terendah sekitar 180 m di bawah muka laut sekarang. Penelitian di bagian awal
+bab ini, dari 2014, menemukan sekitar 134 m (ledger L32).
+
+## 5. Ketidakpastian
+
+Kurang yakin dibandingkan dengan bab mana pun. Jujurlah tentang alasannya:
+
+- **Dasar laut bukan daratan yang lama.** Selama ribuan tahun, sungai dan ombak menjatuhkan lumpur di atasnya, dan arus mengikis alur di dalamnya. Lembah-lembah lama sudah
+  terisi sebagian.
+- **Sebagian besar dasar laut tidak pernah diukur langsung.** Di banyak tempat, GEBCO mengisi ruang di antara lintasan kapal dengan perkiraan (ledger L33).
+- **Paparannya hampir rata.** Di tanah datar, selisih satu meter bisa membelokkan sungai ke sisi lain. Garis-garis besar lebih bisa dipercaya daripada
+  yang kecil.
+- **Daratannya sendiri bergerak**, naik di beberapa tempat dan turun di tempat lain. Hal itu kami abaikan.
+- **-120 m adalah pilihan kami.** Cobalah angka lain.
+
+Jadi peta ini adalah pertanyaan yang baik, bukan jawaban: "Seandainya dasar laut masa kini adalah daratan, ke mana air akan mengalir?" Untuk menemukan sungai yang sebenarnya, orang menyelidiki lumpurnya dengan gelombang suara dan mengebornya.
+
+## 6. Coba sendiri
+
+1. Pakai `-50` sebagai ganti `-120`, dan `-49` sebagai ganti `-119` di bagian 3. Pulau mana yang masih terhubung? Apakah masih ada sungai di Laut Jawa?
+2. Ikuti sungai di daerah Anda dari hulunya sampai ke tempatnya di Sundaland. Dulu ia anak sungai dari sungai apa?
+3. Bandingkan dengan bab-bab pertama. Bengawan Solo kehilangan kelokan selebar beberapa ratus meter. Sundaland kehilangan sungai-sungai utuh. Perubahan mana yang bisa dilihat seseorang dalam
+   satu masa hidup?
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Sungai berakhir di tengah paparan | Ada lubang yang lebih dalam daripada muka laut Anda | Bagian 3 |
+| Hasil kalkulator kosong | Nama layer dalam rumus tidak cocok | Klik dua kali namanya di kalkulator |
+| Sungai mengalir di sepanjang tepi peta | Peta memotong jalur yang sebenarnya | Abaikan, atau pakai wilayah yang lebih luas |
+| Sungai lurus atau bersiku | Daerah yang benar-benar rata, atau dasar laut hasil perkiraan | Jangan percaya garis-garis ini |
+
+## Selanjutnya
+
+Inilah bab analisis yang terakhir. Anda mulai dengan peta yang sudah jadi dan lima alur lama. Sekarang Anda bisa memilih data ketinggian, membersihkannya, membuat peta sungai, membaca urutan kelokan lama,
+menguji peta Anda dengan laser, dan menyebutkan apa yang tidak ditunjukkannya. Pilih sungai yang Anda kenal, dan cari tempat-tempat yang pernah ditinggalkannya.
+
+Bagian V menunjukkan cara menceritakan temuan Anda dalam satu halaman cetak, dimulai dengan
+[Bab 13: Merencanakan infografis](13-planning-the-infographic.qmd).
+
+Jika Anda menemukan sesuatu, beri tahu kami: buka issue di [repositori](https://github.com/osgeoid/open-elevation/issues).

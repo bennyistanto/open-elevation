@@ -1,0 +1,13 @@
+# How to cite this tutorial. GitHub shows a "Cite this repository" button from this file.
+# tools/init_tutorial.py fills in the title, authors and URLs; add a DOI once you have one (e.g. Zenodo).
+cff-version: 1.2.0
+message: "If you use this tutorial, please cite it as below."
+type: software
+title: "Open Elevation Data: River and Landform Mapping"
+authors:
+  - name: "OSGeo Indonesia"
+repository-code: "https://github.com/osgeoid/open-elevation"
+url: "https://osgeo.id/open-elevation/"
+license:
+  - MIT
+  - CC-BY-4.0

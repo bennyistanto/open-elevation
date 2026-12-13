@@ -1,0 +1,313 @@
+# Bab 15, edisi Bahasa Indonesia. Build: python tools/i18n.py build 15
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch15.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 15
+source: en/15-academic-infographic-python.ipynb
+code:
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Folder utama repositori, baik notebook dijalankan dari en/, id/, maupun dari folder utama"
+  "LOGO = ROOT / \"assets\" / \"brand\" / \"osgeoid-logo-color.png\"      # put your own organisation's logo here": "LOGO = ROOT / \"assets\" / \"brand\" / \"osgeoid-logo-color.png\"      # letakkan logo organisasi Anda di sini"
+  "# The world map that comes with QGIS, for the locator. If it is not found, search your QGIS folder for world_map.gpkg.": "# Peta dunia bawaan QGIS, untuk peta lokasi. Jika tidak ditemukan, cari world_map.gpkg di folder QGIS Anda."
+  "assert found, \"world_map.gpkg not found: set WORLD to its path by hand\"": "assert found, \"world_map.gpkg tidak ditemukan: isi WORLD dengan lokasinya\""
+  "W, H, M, GUTTER = 420, 297, 14, 5                                 # page, margin and gap between columns, in mm": "W, H, M, GUTTER = 420, 297, 14, 5                                 # halaman, tepi, dan jarak antarkolom, dalam mm"
+  "COL = (W - 2 * M - 11 * GUTTER) / 12                              # the width of one column": "COL = (W - 2 * M - 11 * GUTTER) / 12                              # lebar satu kolom"
+  "PT = 0.3528                                                       # mm in one typographic point": "PT = 0.3528                                                       # mm dalam satu poin huruf"
+  "DECIMAL = \".\"                                                     # the decimal mark of the words on the page": "DECIMAL = \",\"                                                     # tanda desimal pada tulisan di halaman"
+  "NAME = \"taritatu_academic\"                                        # the name of the saved page": "NAME = \"taritatu_akademik\"                                        # nama halaman yang disimpan"
+  "ORDER = {0: (\"#a9d3dc\", \"Today's river\"), 1: (\"#e2a24a\", \"1 step back\"), 2: (\"#c4553a\", \"2 steps back\"),": "ORDER = {0: (\"#a9d3dc\", \"Sungai sekarang\"), 1: (\"#e2a24a\", \"1 langkah mundur\"), 2: (\"#c4553a\", \"2 langkah mundur\"),"
+  "         3: (\"#6d8f56\", \"3 steps back\"), -1: (\"#b9a98a\", \"Order not known\")}": "         3: (\"#6d8f56\", \"3 langkah mundur\"), -1: (\"#b9a98a\", \"Urutan tidak diketahui\")}"
+  "    \"\"\"The left edge of a column, counted from 1.\"\"\"": "    \"\"\"Tepi kiri sebuah kolom, dihitung dari 1.\"\"\""
+  "    \"\"\"The width of a number of columns, with the gaps between them.\"\"\"": "    \"\"\"Lebar sejumlah kolom, dengan jarak di antaranya.\"\"\""
+  "    \"\"\"A number for the page: 1,234.5 in English, 1.234,5 where DECIMAL is a comma.\"\"\"": "    \"\"\"Angka untuk halaman: 1,234.5 dalam bahasa Inggris, 1.234,5 jika DECIMAL berupa koma.\"\"\""
+  "PAPER = ramp([(-5, \"#c3ccb0\"), (-2, \"#dbdcc2\"), (0, \"#f3ecd8\"), (2, \"#eadcbc\"), (6, \"#d3bb92\")])      # Chapter 6": "PAPER = ramp([(-5, \"#c3ccb0\"), (-2, \"#dbdcc2\"), (0, \"#f3ecd8\"), (2, \"#eadcbc\"), (6, \"#d3bb92\")])      # Bab 6"
+  "              (6, \"#6e3b2e\")])                                                                    # Chapter 5": "              (6, \"#6e3b2e\")])                                                                    # Bab 5"
+  "print(f\"one column is {num(COL, 1)} mm; the map ({span(7):.0f} mm) and the stories ({span(5):.0f} mm) fill the \"": "print(f\"satu kolom selebar {num(COL, 1)} mm; peta ({span(7):.0f} mm) dan cerita ({span(5):.0f} mm) mengisi \""
+  "      f\"{W - 2 * M} mm between the margins\")": "      f\"{W - 2 * M} mm di antara tepi halaman\")"
+  "    \"\"\"The river map in a colour scheme, with soft relief multiplied in; no data in pale blue-grey.\"\"\"": "    \"\"\"Peta sungai dalam satu skema warna, dengan relief lembut dikalikan ke dalamnya; tanpa data berwarna biru keabuan pucat.\"\"\""
+  "print(f\"grid {rem.shape[1]} x {rem.shape[0]} cells of {cell:.0f} m; {len(channels)} channels; {num(len(laser))} laser points\")": "print(f\"grid {rem.shape[1]} x {rem.shape[0]} sel berukuran {cell:.0f} m; {len(channels)} alur; {num(len(laser))} titik laser\")"
+  "ax.set(xlim=(0, W), ylim=(H, 0))                                  # millimetres, y downwards as on paper": "ax.set(xlim=(0, W), ylim=(H, 0))                                  # milimeter, y ke bawah seperti di kertas"
+  "ax.set_zorder(50)                                                 # page text and keys draw above every panel": "ax.set_zorder(50)                                                 # teks dan keterangan halaman digambar di atas setiap panel"
+  "    \"\"\"Text wrapped to a width in mm, set from its top-left corner. Returns its height in mm.\"\"\"": "    \"\"\"Teks yang dibungkus sesuai lebar dalam mm, diletakkan dari sudut kiri atasnya. Mengembalikan tingginya dalam mm.\"\"\""
+  "    \"\"\"Quiet axes: no box, small grey ticks, light lines across.\"\"\"": "    \"\"\"Sumbu yang tenang: tanpa kotak, tanda kecil abu-abu, garis mendatar yang tipis.\"\"\""
+  "    \"\"\"The channels as in Chapter 6: oldest first, so that the younger one lies on top.\"\"\"": "    \"\"\"Alur seperti di Bab 6: yang tertua lebih dulu, supaya yang lebih muda terletak di atas.\"\"\""
+  "text(\"Old channels of the Taritatu River\", M, M - 1, span(8), 26, SERIF, bold=True)": "text(\"Alur lama Sungai Taritatu\", M, M - 1, span(8), 26, SERIF, bold=True)"
+  "text(\"Papua, Indonesia. Where the river ran before, read from open elevation data and checked with a laser from space\",": "text(\"Papua, Indonesia. Tempat sungai dulu mengalir, dibaca dari data elevasi terbuka dan diperiksa dengan laser dari antariksa\","
+  "logo_h = 15                                                       # mm; right edge on the right margin, top on the title": "logo_h = 15                                                       # mm; tepi kanan di tepi kanan halaman, atas sejajar judul"
+  "#| fig-alt: \"A nearly empty A3 page, seen small. At the top left, the title Old channels of the Taritatu River and a subtitle in grey italics; at the top right, the OSGeo Indonesia logo; a thin line runs across the page under them.\"": "#| fig-alt: \"Halaman A3 yang hampir kosong, dilihat dalam ukuran kecil. Di kiri atas, judul Alur lama Sungai Taritatu dan subjudul miring berwarna abu-abu; di kanan atas, logo OSGeo Indonesia; garis tipis melintang di bawahnya.\""
+  "MMKM = mw / ((b.right - b.left) / 1000)                           # mm of paper per km of ground": "MMKM = mw / ((b.right - b.left) / 1000)                           # mm kertas per km di lapangan"
+  "mp.text(p.x, p.y + 900, \"Taritatu River\", fontsize=8, style=\"italic\", family=SERIF, color=\"#2f6f86\", ha=\"center\", zorder=5,": "mp.text(p.x, p.y + 900, \"Sungai Taritatu\", fontsize=8, style=\"italic\", family=SERIF, color=\"#2f6f86\", ha=\"center\", zorder=5,"
+  "# The profile line of Chapter 2 (ledger L13)": "# Garis profil Bab 2 (ledger L13)"
+  "mp.text(LINE_A - 300, LINE_Y, \"profile, panel 1\", fontsize=6.5, color=INK, weight=\"bold\", ha=\"right\", va=\"center\", zorder=7,": "mp.text(LINE_A - 300, LINE_Y, \"profil, panel 1\", fontsize=6.5, color=INK, weight=\"bold\", ha=\"right\", va=\"center\", zorder=7,"
+  "# The ends of J, I and H, where each one stops at the next: the middle of them is the centre of the method strip": "# Ujung J, I, dan H, tempat masing-masing berhenti di alur berikutnya: titik tengahnya menjadi pusat baris metode"
+  "# Locator, top left inside the frame": "# Peta lokasi, kiri atas di dalam bingkai"
+  "# Legend, bottom left inside the frame, where there are hills and no channels": "# Legenda, kiri bawah di dalam bingkai, tempat ada perbukitan dan tidak ada alur"
+  "text(\"Order in which the river left them\", gx + 3, gy + 2.5, gw - 6, 7.5, bold=True)": "text(\"Urutan sungai meninggalkannya\", gx + 3, gy + 2.5, gw - 6, 7.5, bold=True)"
+  "for i, (sure, words) in enumerate(((\"clear\", \"clear\"), (\"likely\", \"likely\"), (\"guess\", \"a guess\"))):": "for i, (sure, words) in enumerate(((\"clear\", \"jelas\"), (\"likely\", \"mungkin\"), (\"guess\", \"tebakan\"))):"
+  "ax.text(gx + 3, gy + 27.6, \"Height above the riverbanks (m)\", fontsize=6.3, color=SOFT, zorder=9)": "ax.text(gx + 3, gy + 27.6, \"Tinggi terhadap tebing sungai (m)\", fontsize=6.3, color=SOFT, zorder=9)"
+  "ax.text(gx + 55.5, gy + 30.1, \"laser tracks\", fontsize=6.3, color=SOFT, va=\"center\", zorder=9)": "ax.text(gx + 55.5, gy + 30.1, \"lintasan laser\", fontsize=6.3, color=SOFT, va=\"center\", zorder=9)"
+  "# Scale bar and north arrow, bottom right inside the frame": "# Skala dan panah utara, kanan bawah di dalam bingkai"
+  "ax.text(sx + 10 * MMKM + 8, sy + 2, \"N\", fontsize=7.5, weight=\"bold\", ha=\"center\", va=\"top\", color=INK, zorder=9)": "ax.text(sx + 10 * MMKM + 8, sy + 2, \"U\", fontsize=7.5, weight=\"bold\", ha=\"center\", va=\"top\", color=INK, zorder=9)"
+  "text(f\"About 1:{num(round(1e6 / MMKM, -3))} on A3. UTM zone 54S (WGS 84). Pale blue-grey: no height data, mostly water.\",": "text(f\"Sekitar 1:{num(round(1e6 / MMKM, -3))} pada A3. UTM zona 54S (WGS 84). Biru keabuan pucat: tanpa data ketinggian, umumnya air.\","
+  "print(f\"map {mw:.0f} x {mh:.0f} mm, {MMKM:.2f} mm per km: about 1:{num(round(1e6 / MMKM, -3))}\")": "print(f\"peta {mw:.0f} x {mh:.0f} mm, {num(MMKM, 2)} mm per km: sekitar 1:{num(round(1e6 / MMKM, -3))}\")"
+  "#| fig-alt: \"The page, seen small, now with the main map under the title: the winding Taritatu in pale blue on light paper colours, old channels in orange, red and green, a dashed profile line, a small map of Indonesia at the top left, a legend in a white box at the bottom left and a scale bar at the bottom right. The right part of the page is still empty.\"": "#| fig-alt: \"Halaman dalam ukuran kecil, sekarang dengan peta utama di bawah judul: Sungai Taritatu yang berkelok berwarna biru pucat di atas warna kertas yang terang, alur lama berwarna jingga, merah, dan hijau, garis profil putus-putus, peta kecil Indonesia di kiri atas, legenda dalam kotak putih di kiri bawah, dan skala di kanan bawah. Bagian kanan halaman masih kosong.\""
+  "text(\"How the map was made: the same place, four steps\", M, strip, mw, 10.5, bold=True)": "text(\"Cara peta dibuat: tempat yang sama, empat langkah\", M, strip, mw, 10.5, bold=True)"
+  "half_w = (tw / MMKM) * 1000 / 2 / 1.7                             # each window is enlarged 1.7 times": "half_w = (tw / MMKM) * 1000 / 2 / 1.7                             # setiap jendela diperbesar 1,7 kali"
+  "mp.text(win[1] + 250, win[3], \"steps 1 to 4\", fontsize=6.3, color=INK, va=\"top\", zorder=6,": "mp.text(win[1] + 250, win[3], \"langkah 1 sampai 4\", fontsize=6.3, color=INK, va=\"top\", zorder=6,"
+  "STEPS = [(\"1  Download\", \"Ground height from GEM-15, 15 m cells, with the trees removed. Ch 03\"),": "STEPS = [(\"1  Unduh\", \"Ketinggian tanah dari GEM-15, sel 15 m, dengan pohon yang sudah dibuang. Bab 03\"),"
+  "         (\"2  Compare with the banks\", \"Subtract the height of the riverbanks: blue is lower. Ch 05\"),": "         (\"2  Bandingkan dengan tebing\", \"Kurangi dengan tinggi tebing sungai: biru lebih rendah. Bab 05\"),"
+  "         (\"3  Trace\", \"Draw each old channel and order it: one that stops at another is older. Ch 06\"),": "         (\"3  Telusuri\", \"Gambar setiap alur lama dan urutkan: yang berhenti di alur lain lebih tua. Bab 06\"),"
+  "         (\"4  Check\", \"Compare with ICESat-2 laser heights. Dots: red, map higher; blue, map lower. Ch 08\")]": "         (\"4  Periksa\", \"Bandingkan dengan ketinggian laser ICESat-2. Titik: merah, peta lebih tinggi; biru, peta lebih rendah. Bab 08\")]"
+  "print(f\"the strip ends {strip + 7 + th + 14.5:.0f} mm from the top of the page\")": "print(f\"baris metode berakhir {strip + 7 + th + 14.5:.0f} mm dari atas halaman\")"
+  "#| fig-alt: \"The page, seen small, with a row of four small square maps under the main map: grey relief, the river map in blue and brown, the same place with coloured channels, and the channels with laser points in red and blue. A small box on the main map marks the place they show.\"": "#| fig-alt: \"Halaman dalam ukuran kecil, dengan satu baris empat peta persegi kecil di bawah peta utama: relief abu-abu, peta sungai berwarna biru dan cokelat, tempat yang sama dengan alur berwarna, dan alur dengan titik laser merah dan biru. Kotak kecil di peta utama menandai tempat yang mereka perlihatkan.\""
+  "y += text(\"1  Why the ground, not the treetops\", rx, y, rw, 10.5, bold=True) + 1.5": "y += text(\"1  Mengapa tanah, bukan pucuk pohon\", rx, y, rw, 10.5, bold=True) + 1.5"
+  "y += text(f\"On {share5:.0%} of the map the GEM-15 surface stands more than 5 m above its ground: that is the forest. \"": "y += text(f\"Di {share5:.0%} peta, permukaan GEM-15 berdiri lebih dari 5 m di atas tanahnya: itulah hutan. \""
+  "          f\"On the profile line drawn on the map the treetops reach {tallest:.0f} m above the ground, and old channels one or two metres \"": "          f\"Di garis profil yang digambar di peta, pucuk pohon mencapai {tallest:.0f} m di atas tanah, dan alur lama sedalam satu atau dua meter \""
+  "          \"deep vanish under them. So the map is made from the ground model, which takes the trees away.\", rx, y, rw, 8.5) + 2": "          \"hilang di bawahnya. Karena itu peta dibuat dari model tanah, yang membuang pohon-pohonnya.\", rx, y, rw, 8.5) + 2"
+  "a.text(0.1, np.nanmax(top_[:150]) + 1.2, \"surface: treetops\", fontsize=6.5, color=\"#4f7a44\", weight=\"bold\")": "a.text(0.1, np.nanmax(top_[:150]) + 1.2, \"permukaan: pucuk pohon\", fontsize=6.5, color=\"#4f7a44\", weight=\"bold\")"
+  "a.text(0.1, floor + 2.6, \"ground\", fontsize=6.5, color=\"#fffdf6\", weight=\"bold\")": "a.text(0.1, floor + 2.6, \"tanah\", fontsize=6.5, color=\"#fffdf6\", weight=\"bold\")"
+  "tidy(a, \"Distance from the west end of the profile line (km). Blue: water, no ground height. GEM-15 surface and ground.\",": "tidy(a, \"Jarak dari ujung barat garis profil (km). Biru: air, tanpa ketinggian tanah. Permukaan dan tanah GEM-15.\","
+  "     \"Elevation (m)\")": "     \"Elevasi (m)\")"
+  "    \"\"\"Distance from the middle line, in km, every 50 m along some lines.\"\"\"": "    \"\"\"Jarak dari garis tengah, dalam km, setiap 50 m di sepanjang beberapa garis.\"\"\""
+  "straight = np.where(inside, rem[row, col], np.nan).T[::-1]        # rows: north at the top; columns: along the belt": "straight = np.where(inside, rem[row, col], np.nan).T[::-1]        # baris: utara di atas; kolom: di sepanjang sabuk"
+  "y += text(\"2  The belt pulled straight\", rx, y, rw, 10.5, bold=True) + 1.5": "y += text(\"2  Sabuk yang diluruskan\", rx, y, rw, 10.5, bold=True) + 1.5"
+  "y += text(f\"Cut the plain across its middle line every 60 m and lay the cuts side by side: the winding belt becomes a \"": "y += text(f\"Potong dataran melintasi garis tengahnya setiap 60 m dan jajarkan potongannya: sabuk yang berkelok menjadi \""
+  "          f\"strip {along[-1] / 1000:.0f} km long. Low ground (blue) follows the river as ribbons. Today's river stays within \"": "          f\"pita sepanjang {along[-1] / 1000:.0f} km. Lahan rendah (biru) mengikuti sungai sebagai pita-pita. Sungai sekarang tetap dalam jarak \""
+  "          f\"{num(today_far, 1)} km of the middle line; 9 of 10 parts of the old channels lie within {num(old_far, 1)} km (dashed).\",": "          f\"{num(today_far, 1)} km dari garis tengah; 9 dari 10 bagian alur lama terletak dalam {num(old_far, 1)} km (putus-putus).\","
+  "tidy(a, \"Kilometres along the middle line, downstream (west) at the left. Dark blue: open water.\", \"Across (km, north up)\", grid=False)": "tidy(a, \"Kilometer di sepanjang garis tengah, hilir (barat) di kiri. Biru tua: air terbuka.\", \"Melintang (km, utara di atas)\", grid=False)"
+  "ax.text(rx + rw - 13, y + 44.5, \"m above\\nthe banks\", fontsize=6, color=SOFT, va=\"top\", linespacing=1.1)": "ax.text(rx + rw - 13, y + 44.5, \"m terhadap\\ntebing\", fontsize=6, color=SOFT, va=\"top\", linespacing=1.1)"
+  "pts[\"laser\"] = pts.ground_m - (pts.dtm - pts.river_map)          # the laser ground, as height above the banks": "pts[\"laser\"] = pts.ground_m - (pts.dtm - pts.river_map)          # tanah menurut laser, sebagai tinggi terhadap tebing"
+  "y += text(\"3  How sure we are\", rx, y, rw, 10.5, bold=True) + 1.5": "y += text(\"3  Seberapa yakin kita\", rx, y, rw, 10.5, bold=True) + 1.5"
+  "y += text(f\"NASA's ICESat-2 laser measured the ground at {num(len(pts))} points on dry land. Where the map shows land 3 to 5 m \"": "y += text(f\"Laser ICESat-2 milik NASA mengukur tanah di {num(len(pts))} titik di daratan. Di tempat peta menunjukkan lahan 3 sampai 5 m \""
+  "          f\"below the banks, the laser finds it {num(abs(deep), 1)} m below (a). Half the points agree within 1 m (b); single \"": "          f\"di bawah tebing, laser mendapatinya {num(abs(deep), 1)} m di bawah (a). Separuh titik cocok dalam 1 m (b); satu titik \""
+  "          \"points can miss by more, so we trust shapes we can follow for kilometres.\", rx, y, rw, 8.5) + 2": "          \"bisa meleset lebih jauh, jadi kita memercayai bentuk yang bisa diikuti sejauh beberapa kilometer.\", rx, y, rw, 8.5) + 2"
+  "a.text(4.9, 5.4, \"perfect match\", fontsize=6, color=SOFT, ha=\"right\", va=\"bottom\")": "a.text(4.9, 5.4, \"cocok sempurna\", fontsize=6, color=SOFT, ha=\"right\", va=\"bottom\")"
+  "kx = -4.5                                                         # the key: one bar that explains itself": "kx = -4.5                                                         # keterangannya: satu batang yang menjelaskan dirinya sendiri"
+  "for yk, words in ((7.3, \"8 of 10 points\"), (6.3, \"half of them\"), (5.3, \"middle value\")):": "for yk, words in ((7.3, \"8 dari 10 titik\"), (6.3, \"separuhnya\"), (5.3, \"nilai tengah\")):"
+  "tidy(a, \"River map (m above the banks)\", \"Laser (m above the banks)\")": "tidy(a, \"Peta sungai (m terhadap tebing)\", \"Laser (m terhadap tebing)\")"
+  "hb.text(0, count.max() * 1.13, f\"{within:.0%} within 1 m\", fontsize=6.5, weight=\"bold\", color=INK, ha=\"center\", va=\"bottom\")": "hb.text(0, count.max() * 1.13, f\"{within:.0%} dalam 1 m\", fontsize=6.5, weight=\"bold\", color=INK, ha=\"center\", va=\"bottom\")"
+  "tidy(hb, \"Map minus laser (m)\", \"Points\")": "tidy(hb, \"Peta dikurangi laser (m)\", \"Titik\")"
+  "print(f\"the right column ends {y:.0f} mm from the top of the page\")": "print(f\"kolom kanan berakhir {y:.0f} mm dari atas halaman\")"
+  "#| fig-alt: \"The page, seen small, with the right-hand column filled: three numbered stories, each with a bold heading, a few lines of text and a chart: a green and brown profile, a long blue and brown strip, and two small charts of laser points.\"": "#| fig-alt: \"Halaman dalam ukuran kecil, dengan kolom kanan yang sudah terisi: tiga cerita bernomor, masing-masing dengan judul tebal, beberapa baris teks, dan satu grafik: profil hijau dan cokelat, pita panjang biru dan cokelat, serta dua grafik kecil titik laser.\""
+  "#| fig-alt: \"The finished academic infographic on an A3 page. Top: the title Old channels of the Taritatu River, a subtitle and the OSGeo Indonesia logo. Left: a framed map of the winding river with old channels in orange, red and green, a locator, a legend and a scale bar, and under it four small maps of the method. Right: three stories with charts: a profile of trees over ground, the river belt pulled straight, and two charts that compare the map with laser heights. A line of credits runs along the bottom.\"": "#| fig-alt: \"Infografis akademik yang sudah jadi di halaman A3. Atas: judul Alur lama Sungai Taritatu, subjudul, dan logo OSGeo Indonesia. Kiri: peta berbingkai sungai yang berkelok dengan alur lama berwarna jingga, merah, dan hijau, peta lokasi, legenda, dan skala, dan di bawahnya empat peta kecil tentang metode. Kanan: tiga cerita dengan grafik: profil pohon di atas tanah, sabuk sungai yang diluruskan, dan dua grafik yang membandingkan peta dengan ketinggian laser. Satu baris sumber data di sepanjang bagian bawah.\""
+  "text(\"Height: GEM-15 v1.1, this dataset is produced by Google, CC BY 4.0. Laser: NASA ICESat-2 ATL08, through OpenAltimetry. \"": "text(\"Ketinggian: GEM-15 v1.1, this dataset is produced by Google, CC BY 4.0. Laser: NASA ICESat-2 ATL08, melalui OpenAltimetry. \""
+  "     \"Water: ESA WorldCover 2021. The traced channels are one example reading, not checked in the field. \"": "     \"Air: ESA WorldCover 2021. Alur yang ditelusuri adalah satu contoh tafsiran, tidak diperiksa di lapangan. \""
+  "     \"From the tutorial Open Elevation Data: River and Landform Mapping, by OSGeo Indonesia, made with QGIS, GRASS and Python. \"": "     \"Dari tutorial Data Elevasi Terbuka: Pemetaan Sungai dan Bentuk Lahan, oleh OSGeo Indonesia, dibuat dengan QGIS, GRASS, dan Python. \""
+  "     \"\\nMethod, data and code: osgeo.id/open-elevation\",": "     \"\\nMetode, data, dan kode: osgeo.id/open-elevation\","
+  "made_with, made_by = \"Made with\", \"by Benny Istanto for OSGeo Indonesia\"   # who made it: right-aligned on the second line": "made_with, made_by = \"Dibuat dengan\", \"oleh Benny Istanto untuk OSGeo Indonesia\"   # siapa pembuatnya: rata kanan di baris kedua"
+  "heart = ax.annotate(\"\\u2665\", (0, top), xycoords=(by, \"data\"), xytext=(-1.5, 0), textcoords=\"offset points\",  # set beside the": "heart = ax.annotate(\"\\u2665\", (0, top), xycoords=(by, \"data\"), xytext=(-1.5, 0), textcoords=\"offset points\",  # diletakkan di"
+  "                    **{**small, \"family\": [\"Segoe UI Symbol\"], \"color\": \"#d62f2f\"})                  # words when drawn": "                    **{**small, \"family\": [\"Segoe UI Symbol\"], \"color\": \"#d62f2f\"})                  # samping kata saat digambar"
+  "assert numbers[\"laser_points\"] == 5620, \"the laser story should use the 5,620 points of Chapter 8\"": "assert numbers[\"laser_points\"] == 5620, \"cerita laser seharusnya memakai 5.620 titik dari Bab 8\""
+  "assert 0.45 < numbers[\"within_1m\"] < 0.56, \"about half the points should agree within 1 m\"": "assert 0.45 < numbers[\"within_1m\"] < 0.56, \"sekitar separuh titik seharusnya cocok dalam 1 m\""
+  "assert 25 < numbers[\"tallest_on_line\"] < 35, \"the treetops on the profile line should reach about 30 m (ledger L13)\"": "assert 25 < numbers[\"tallest_on_line\"] < 35, \"pucuk pohon di garis profil seharusnya mencapai sekitar 30 m (ledger L13)\""
+  "assert 40 < numbers[\"middle_km\"] < 50, \"the middle line should be about 44 km long, as in Chapter 7\"": "assert 40 < numbers[\"middle_km\"] < 50, \"garis tengah seharusnya sekitar 44 km, seperti di Bab 7\""
+  "assert numbers[\"today_within_km\"] < numbers[\"old_p90_km\"] + 3, \"today's river should stay in the belt of the old channels\"": "assert numbers[\"today_within_km\"] < numbers[\"old_p90_km\"] + 3, \"sungai sekarang seharusnya tetap di dalam sabuk alur lama\""
+  "assert y < foot - 4, \"the right column runs into the footer\"": "assert y < foot - 4, \"kolom kanan menabrak baris sumber\""
+  "print(\"checkpoint passed\")": "print(\"checkpoint lolos\")"
+cells:
+  - n: 0
+    en: "280b1d96e72e"
+    id: |-
+      ---
+      title: "Bab 15: Infografis akademik dengan Python"
+      glance:
+        build: "versi akademik infografis Taritatu: halaman A3 di atas grid 12 kolom, digambar dan diukur oleh satu notebook Python"
+        needs: "Python dengan geopandas, rasterio, dan matplotlib, folder sample-data/, dan QGIS 4.4 yang terpasang (untuk peta dunianya)"
+        time: "sekitar 1 jam untuk membaca dan menjalankan, 2 menit untuk notebook-nya sendiri"
+        level: "sedikit Python"
+      ---
+  - n: 1
+    en: "a85a70aab1cc"
+    id: |-
+      # Bab 15: Infografis akademik dengan Python
+
+      Bab 13 merencanakan dua versi dari satu halaman tentang Sungai Taritatu. Bab 14 membuat versi gaya bebas di QGIS dan
+      Inkscape. Bab ini membuat versi akademik: judul, peta utama berbingkai, satu baris empat peta kecil yang memperlihatkan
+      metodenya, dan tiga cerita pendek di kanan, masing-masing dengan grafik. Setiap angka dalam teks dihitung di sel yang
+      sama yang menuliskannya, jadi halaman ini tidak bisa mengatakan sesuatu yang tidak ada di data.
+
+      Anda menggambar halaman bagian demi bagian, dan melihatnya setelah setiap bagian.
+  - n: 2
+    en: "0f240edaecdf"
+    id: |-
+      **Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+      - menata halaman A3 di atas grid kolom, dalam milimeter;
+      - meletakkan peta, grafik, dan teks di halaman dari sudut kiri atasnya;
+      - menulis teks yang mengambil angkanya dari data, sehingga teks dan grafik selalu sesuai;
+      - menyimpan halaman sebagai PDF untuk dicetak dan PNG untuk layar.
+  - n: 3
+    en: "38d8f2a94ed4"
+    id: |-
+      **Sebelum menjalankan** bab ini, unduh repositori dan ekstrak. Notebook ini membaca `sample-data/` dan alur yang
+      ditelusuri `taritatu_example.fgb`, yaitu contoh jadi dari Bab 6. Notebook ini juga memakai peta dunia bawaan QGIS, untuk
+      peta lokasi yang kecil. Baca Bab 13 lebih dulu: bab itu menjelaskan mengapa halamannya tampak seperti ini.
+  - n: 4
+    en: "6564a7432b46"
+    id: |-
+      ## 1. Grid
+
+      Halaman A3 mendatar berukuran 420 kali 297 mm. Sisakan tepi 14 mm di setiap sisi dan bagi sisanya menjadi 12 kolom dengan
+      jarak 5 mm di antaranya. Semua isi halaman berawal di tepi sebuah kolom: peta utama mengambil 7 kolom, cerita di kanan
+      mengambil 5. Dua fungsi kecil mengerjakan hitungannya: `x(3)` adalah tepi kiri kolom 3, dan `span(7)` adalah lebar 7
+      kolom dengan jarak di antaranya.
+
+      Sel ini juga mengatur warnanya. Warna kertas peta sungai berasal dari Bab 6, gradasi kuat biru sampai cokelat dari
+      Bab 5, dan warna alur dari urutan yang Anda berikan di Bab 6. `num` menulis angka di halaman dengan tanda desimal yang
+      diatur di `DECIMAL`: titik dalam bahasa Inggris, koma dalam edisi bahasa Indonesia.
+  - n: 6
+    en: "6d272abdb9f9"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Satu kolom selebar sekitar 28 mm. Peta dan cerita, dengan satu jarak di antaranya,
+      mengisi 392 mm di antara tepi halaman.
+  - n: 7
+    en: "6db21e01404f"
+    id: |-
+      ## 2. Baca datanya
+
+      Peta sungai, tanah dan permukaan GEM-15, serta air dari WorldCover semuanya berada di grid 15 m yang sama, jadi bisa
+      dibaca sebagai array biasa. `paint` mengubah peta sungai menjadi warna, dengan bayangan relief tanah yang lembut
+      dikalikan ke dalamnya dan biru keabuan pucat di tempat yang tidak punya ketinggian. Alurnya adalah contoh dari Bab 6;
+      titik lasernya adalah titik dari Bab 8.
+  - n: 9
+    en: "b20c1bdfd03d"
+    id: |-
+      ## 3. Mulai halamannya
+
+      Halaman ini adalah satu figure Matplotlib seukuran A3, dengan satu axes tak terlihat di atas seluruhnya yang satuannya
+      milimeter, diukur dari sudut kiri atas. Teks, garis, dan kotak diletakkan di axes itu. Peta dan grafik mendapat axes
+      kecilnya sendiri, yang diletakkan dengan `panel(left, top, width, height)`, juga dalam milimeter.
+
+      `text` membungkus kalimat sesuai lebar dalam milimeter dan mengembalikan tinggi yang dipakainya. Dengan cara itulah setiap
+      cerita tahu di mana cerita berikutnya dimulai: `y += text(...)`. `look()` memperlihatkan halaman sejauh ini, dalam
+      ukuran kecil.
+
+      Kepala halaman terdiri atas judul, subjudul miring, logo di tepi kanan, dan garis tipis di bawahnya.
+  - n: 12
+    en: "8aa2174ec37c"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Judul berawal di tepi kiri dan logo berakhir di tepi kanan. Jika logonya tidak ada,
+      periksa lokasi di `LOGO`.
+  - n: 13
+    en: "8fc623b0e883"
+    id: |-
+      ## 4. Peta utama
+
+      Peta utama selebar 7 kolom; tingginya mengikuti bentuk daerahnya. Di dalam bingkainya ada empat hal, masing-masing di
+      sudut yang tidak berisi alur: peta lokasi di kiri atas, legenda di kiri bawah, skala dan panah utara di kanan bawah. Titik
+      abu-abu adalah lintasan laser, supaya pembaca melihat asal pemeriksaan di bagian 8.
+
+      Garis putus-putus adalah garis profil Bab 2 (ledger L13). Cerita 1 di kanan memperlihatkan apa yang ada di bawahnya. Kotak
+      kecil menandai jendela yang diperlihatkan keempat peta di baris metode: ujung-ujung J, I, dan H, tempat urutan tiga alur
+      bisa dibaca (Bab 6).
+  - n: 16
+    en: "50bb1b5567e7"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Peta harus berakhir sekitar dua pertiga tinggi halaman, dengan teks skala tepat di
+      bawah bingkainya. Tidak ada benda di ketiga sudut yang menutupi alur bernama.
+  - n: 17
+    en: "ea802dda9252"
+    id: |-
+      ## 5. Baris metode
+
+      Di bawah peta, empat peta kecil memperlihatkan jendela yang sama dalam empat langkah tutorial: tanah (Bab 3), peta sungai
+      (Bab 5), alur yang ditelusuri (Bab 6), dan pemeriksaan dengan laser (Bab 8). Setiap peta diperbesar 1,7 kali terhadap
+      peta utama, dan jendelanya digambar di peta utama, supaya pembaca bisa menemukannya. Teks di bawah setiap peta menyebutkan
+      babnya, jadi pembaca yang ingin mempelajari langkah itu tahu ke mana harus pergi.
+  - n: 20
+    en: "b67bb3ee2ca2"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Keempat peta memperlihatkan tempat yang sama: ujung-ujung J, I, dan H. Baris terakhir
+      teks di bawahnya harus berakhir di atas baris sumber, yang dibuat di bagian 9.
+  - n: 21
+    en: "9a1e49843fcb"
+    id: |-
+      ## 6. Cerita 1: mengapa tanah, bukan pucuk pohon
+
+      Setiap cerita di kanan punya judul tebal, dua atau tiga kalimat, dan satu grafik. Kalimat-kalimatnya mengambil angka dari
+      data di sel yang sama. Cerita 1 menjawab pertanyaan pertama pembaca: mengapa memakai model tanah? Grafiknya adalah profil
+      dari Bab 2: permukaan GEM-15 berwarna hijau di atas tanahnya yang cokelat.
+  - n: 23
+    en: "65fd0b408051"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Sekitar 62% peta berupa hutan yang lebih tinggi dari 5 m, dan pucuk pohon di garis
+      profil mencapai sekitar 30 m di atas tanah, seperti di Bab 2 (ledger L13).
+  - n: 24
+    en: "2f677f517790"
+    id: |-
+      ## 7. Cerita 2: sabuk yang diluruskan
+
+      Cerita 2 adalah pita lurus dari Bab 7: potong dataran melintasi garis tengahnya setiap 60 m dan jajarkan potongannya.
+      Cerita ini memberi dua angka: seberapa jauh sungai sekarang menyimpang dari garis tengah, dan seberapa jauh 9 dari 10
+      bagian alur lama terletak darinya. Batang warna di samping pita adalah gradasi peta sungai dari Bab 5.
+  - n: 26
+    en: "07ad53b7084e"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Garis tengahnya sekitar 44 km, seperti di Bab 7. Sungai sekarang tetap dalam jarak 2,8 km
+      darinya, dan alur-alur lama menjangkau lebih jauh: itulah sabuk tempat sungai berpindah-pindah.
+  - n: 27
+    en: "b8f65647a71f"
+    id: |-
+      ## 8. Cerita 3: seberapa yakin kita
+
+      Cerita terakhir adalah pemeriksaan dari Bab 8. Grafik (a) bertanya: di tempat peta menyatakan lahan 3 sampai 5 m di bawah
+      tebing, apa kata laser? Setiap batang adalah satu kelas peta sungai; batangnya memperlihatkan separuh titik laser yang di
+      tengah, garis tipis 8 dari 10 titik, dan garis hitam pendek nilai tengahnya. Keterangan kecil di kiri menjelaskan batang itu
+      sekali, jadi pembaca tidak perlu legenda. Grafik (b) memperlihatkan seberapa jauh peta dari laser di setiap titik.
+  - n: 30
+    en: "2fa7b89cd3ae"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Cerita laser memakai 5.620 titik, dan 51% di antaranya cocok dengan peta dalam 1 m:
+      sama seperti Bab 8. Di tempat peta menunjukkan lahan 3 sampai 5 m di bawah tebing, laser mendapatinya tidak sedalam itu,
+      sekitar 2,8 m di bawah. Peta membuat alur lama tampak lebih dalam daripada sebenarnya, dan teks di halaman mengatakannya
+      dengan terus terang.
+  - n: 31
+    en: "6e0a9bb7c6d0"
+    id: |-
+      ## 9. Baris sumber dan penyimpanan
+
+      Baris sumber adalah satu baris di sepanjang halaman: datanya, apa sebenarnya alur yang ditelusuri, dan asal metodenya.
+      Lalu halaman disimpan dua kali: PDF untuk dicetak, tempat teks tetap tajam pada ukuran berapa pun, dan PNG 200 dpi untuk
+      layar. Keduanya masuk ke folder `output/` di repositori.
+  - n: 33
+    en: "298c07c2c6a4"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Buka PDF-nya dan perbesar teks terkecil, yaitu baris sumber: teks itu harus tetap tajam.
+      Cetak satu halaman di A4 lebih dulu: jika baris sumber terbaca di A4, ia terbaca dengan baik di A3.
+  - n: 34
+    en: "358490b74852"
+    id: |-
+      ## 10. Keterbatasan
+
+      - **Halaman ini terikat pada satu tempat.** Posisi dalam milimeter dipilih untuk Sungai Taritatu. Untuk sungai lain, sudut
+        peta yang bebas dari alur berada di tempat lain: pindahkan peta lokasi, legenda, dan skala ke sana.
+      - **Teks tidak mengalir sendiri.** `text` membungkus baris, tetapi tidak mencegah cerita yang panjang masuk ke cerita
+        berikutnya. Periksa ujung kolom yang dicetak, dan perpendek kata-katanya sebelum Anda memperkecil hurufnya.
+      - **Alur yang ditelusuri adalah satu tafsiran.** Halaman menyebutkannya di baris sumber. Jika Anda menelusuri sendiri,
+        angka-angka dalam cerita berubah, dan memang seharusnya begitu.
+  - n: 35
+    en: "53f1349e7e47"
+    id: |-
+      ## Checkpoint
+
+      Sel di bawah berhenti dengan pesan galat jika isi halaman tidak sesuai dengan yang diharapkan bab ini.
+  - n: 37
+    en: "85906d95eae8"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Solusi |
+      |---|---|---|
+      | `world_map.gpkg tidak ditemukan` | QGIS berada di folder lain | Cari `world_map.gpkg` di folder QGIS dan isi `WORLD` dengan lokasinya |
+      | Judul tampil dengan huruf lain | Georgia atau Segoe UI tidak ada di komputer | Notebook beralih ke DejaVu; atau isi `SERIF` dan `SANS` dengan huruf yang Anda punya |
+      | Halaman tampil dua kali, atau tidak tampil | Halaman sengaja bukan figure pyplot | Tampilkan dengan `look()`, bukan `plt.show()` |
+      | Teks menimpa grafik | Sebuah cerita bertambah panjang | Perpendek kata-katanya, atau buat grafiknya lebih rendah |
+      | PNG kabur saat dicetak | 200 dpi untuk layar | Cetak PDF-nya |
+  - n: 38
+    en: "e6d4a54ddb04"
+    id: |-
+      ## Selanjutnya
+
+      Inilah bab terakhir Bagian V. Sekarang Anda punya cerita yang sama yang diceritakan dua kali: gaya bebas di Bab 14 dan di atas
+      grid di sini. Letakkan keduanya berdampingan, dan tanyakan kepada orang yang belum pernah melihat tutorial ini mana yang
+      mereka baca lebih dulu, dan mana yang mereka percayai. Jawaban mereka adalah panduan terbaik untuk halaman Anda
+      berikutnya. Untuk sungai Anda sendiri, mulailah lagi dari
+      [Bab 13: Merencanakan infografis](13-planning-the-infographic.qmd).

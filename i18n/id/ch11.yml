@@ -1,0 +1,183 @@
+# Bab 11, edisi Bahasa Indonesia. Build: python tools/i18n.py build 11
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch11.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 11
+source: en/11-horizon-and-sunrise.ipynb
+code:
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Folder utama repositori, baik notebook dijalankan dari en/, id/, maupun dari folder utama"
+  "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")          # colours, fonts and margins of our maps": "plt.style.use(ROOT / \"assets\" / \"map.mplstyle\")          # warna, huruf, dan tepi peta kami"
+  "turn = Proj(crs).get_factors(LON, LAT).meridian_convergence          # the angle between map north and true north here": "turn = Proj(crs).get_factors(LON, LAT).meridian_convergence          # sudut antara utara peta dan utara sebenarnya di sini"
+  "sink = distance ** 2 / (2 * 6371000) * (1 - 0.13)        # round Earth, minus the bending of light": "sink = distance ** 2 / (2 * 6371000) * (1 - 0.13)        # Bumi bulat, dikurangi pembelokan cahaya"
+  "print(f\"your eyes are {eye:.0f} m above the sea\")": "print(f\"mata Anda berada {eye:.0f} m di atas laut\")"
+  "print(f\"Merapi: compass direction {merapi:.1f} degrees, {horizon[near_merapi].max():.1f} degrees high, \"": "print(f\"Merapi: arah kompas {merapi:.1f} derajat, tinggi {horizon[near_merapi].max():.1f} derajat,\""
+  "      f\"{distance[np.nanargmax(seen[np.abs(direction - merapi).argmin()])] / 1000:.0f} km away\")": "      f\" jaraknya {distance[np.nanargmax(seen[np.abs(direction - merapi).argmin()])] / 1000:.0f} km\")"
+  "    \"\"\"Compass direction and height of the middle of the sun, in degrees. hour: local time in western Indonesia (UTC+7).\"\"\"": "    \"\"\"Arah kompas dan tinggi pusat matahari, dalam derajat. hour: Waktu Indonesia Barat (UTC+7).\"\"\""
+  "    bend = 1.02 / np.tan(np.radians(low + 10.3 / (low + 5.11))) / 60          # the air lifts the sun a little, more when it is low": "    bend = 1.02 / np.tan(np.radians(low + 10.3 / (low + 5.11))) / 60          # udara sedikit mengangkat matahari, lebih banyak ketika matahari rendah"
+  "print(f\"30 April 2027, 06:08: direction {side:.2f}, height {up:.2f}.  GRASS says 74.39 and 5.76\")": "print(f\"30 April 2027, 06:08: arah {side:.2f}, tinggi {up:.2f}.  Menurut GRASS 74.39 dan 5.76\")"
+  "minutes = np.arange(5, 7.5, 1 / 120)\ndays, first, where = [dt.date(2027, 1, 1) + dt.timedelta(k) for k in range(365)], [], []\nfor day in days:\n    side, up = sun(day, minutes)\n    visible = up + 0.266 > np.interp(side, direction, horizon)\n    k = visible.argmax()\n    first.append(minutes[k])\n    where.append(side[k])\nfirst, where = np.array(first), np.array(where)\n\n\ndef clock(hour):\n    return f\"{int(hour):02d}:{int(hour % 1 * 60):02d}\"\n\n\nbest = []\nfor half in (slice(0, 172), slice(172, 355)):            # before and after the turning point in June\n    k = half.start + np.abs(where[half] - merapi).argmin()\n    best.append(k)\n    for i in (k - 1, k, k + 1):\n        print(f\"{days[i]:%d %B}: the sun appears at {clock(first[i])}, {where[i] - merapi:+.1f} degrees from the top of Merapi\")": "minutes = np.arange(5, 7.5, 1 / 120)\ndays, first, where = [dt.date(2027, 1, 1) + dt.timedelta(k) for k in range(365)], [], []\nfor day in days:\n    side, up = sun(day, minutes)\n    visible = up + 0.266 > np.interp(side, direction, horizon)\n    k = visible.argmax()\n    first.append(minutes[k])\n    where.append(side[k])\nfirst, where = np.array(first), np.array(where)\n\n\nBULAN = [\"Januari\", \"Februari\", \"Maret\", \"April\", \"Mei\", \"Juni\", \"Juli\", \"Agustus\", \"September\", \"Oktober\", \"November\", \"Desember\"]\n\n\ndef clock(hour):\n    return f\"{int(hour):02d}:{int(hour % 1 * 60):02d}\"\n\n\nbest = []\nfor half in (slice(0, 172), slice(172, 355)):            # sebelum dan sesudah titik balik di bulan Juni\n    k = half.start + np.abs(where[half] - merapi).argmin()\n    best.append(k)\n    for i in (k - 1, k, k + 1):\n        print(f\"{days[i].day} {BULAN[days[i].month - 1]}: matahari muncul pukul {clock(first[i])}, {where[i] - merapi:+.1f} derajat dari puncak Merapi\")"
+  "#| fig-alt: \"Line chart of the direction of sunrise through the year. The line falls from 113 degrees in January to 67 degrees in June and rises again. It crosses the direction of Merapi at 74.5 degrees twice, on 30 April and 14 August.\"": "#| fig-alt: \"Grafik garis arah matahari terbit sepanjang tahun. Arahnya turun dari 113 derajat di bulan Januari ke 67 derajat di bulan Juni, lalu naik lagi. Garis itu melewati arah Merapi di 74,5 derajat dua kali, pada 30 April dan 14 Agustus.\""
+  "ax.text(days[4], merapi - 1.2, \"the top of Merapi\", va=\"bottom\", fontsize=9.5, style=\"italic\", fontfamily=SERIF)": "ax.text(days[4], merapi - 1.2, \"puncak Merapi\", va=\"bottom\", fontsize=9.5, style=\"italic\", fontfamily=SERIF)"
+  "    ax.annotate(f\"{days[k].day} {days[k]:%B}, {clock(first[k])}\", (days[k], where[k]), (-10 if k < 172 else 10, 8),": "    ax.annotate(f\"{days[k].day} {BULAN[days[k].month - 1]}, {clock(first[k])}\", (days[k], where[k]), (-10 if k < 172 else 10, 8),"
+  "ax.set(ylim=(118, 62), xlim=(days[0], days[-1]), yticks=[67.5, 90, 112.5], yticklabels=[\"east-north-east\", \"east\", \"east-south-east\"])": "ax.set(ylim=(118, 62), xlim=(days[0], days[-1]), yticks=[67.5, 90, 112.5], yticklabels=[\"timur-timur laut\", \"timur\", \"timur-tenggara\"])"
+  "ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter(\"%b\"))": "ax.xaxis.set_major_formatter(lambda v, _: BULAN[plt.matplotlib.dates.num2date(v).month - 1][:3])"
+  "ax.set_xlabel(f\"Direction in which the sun first appears, seen from Borobudur in 2027.\\n{CREDIT}\", ha=\"left\", x=0, fontsize=7.5)": "ax.set_xlabel(f\"Arah matahari pertama kali muncul, dilihat dari Borobudur pada 2027.\\n{CREDIT}\", ha=\"left\", x=0, fontsize=7.5)"
+  "fig.suptitle(\"Direction of sunrise in 2027\", ha=\"left\", x=0.04, fontfamily=SERIF)": "fig.suptitle(\"Arah matahari terbit pada 2027\", ha=\"left\", x=0.04, fontfamily=SERIF)"
+  "#| fig-alt: \"A drawn panorama at dawn. On the left the broad Merbabu, to its right the pointed Merapi with the sun rising exactly at its top. Dotted arcs show the path of the sun in June, at the end of April and in August, in March and September, and in December.\"": "#| fig-alt: \"Gambar panorama saat fajar. Di kiri Merbabu yang lebar, di kanannya Merapi yang runcing dengan matahari terbit tepat di puncaknya. Garis titik-titik menunjukkan lintasan matahari pada bulan Juni, akhir April dan Agustus, Maret dan September, serta Desember.\""
+  "paths = [(dt.date(2027, 6, 21), \"21 June\"), (days[best[0]], \"30 April\\n14 August\"), (dt.date(2027, 3, 21), \"21 March\\n23 September\"),": "paths = [(dt.date(2027, 6, 21), \"21 Juni\"), (days[best[0]], \"30 April\\n14 Agustus\"), (dt.date(2027, 3, 21), \"21 Maret\\n23 September\"),"
+  "         (dt.date(2027, 12, 22), \"22 December\")]": "         (dt.date(2027, 12, 22), \"22 Desember\")]"
+  "    left = day.month == 12                               # no room on the right of this one": "    left = day.month == 12                               # tidak ada tempat di sebelah kanannya"
+  "       xticklabels=[\"east-north-east\", \"east\", \"east-south-east\"])": "       xticklabels=[\"timur-timur laut\", \"timur\", \"timur-tenggara\"])"
+  "ax.set_xlabel(f\"Heights are drawn about twice as large as directions. The middle of the sun is drawn at {clock(first[best[0]] + 1.5 / 60)} on 30 April.\\n{CREDIT}\", ha=\"left\", x=0, fontsize=7.5)": "ax.set_xlabel(f\"Tingginya digambar sekitar dua kali lebih besar daripada arahnya. Pusat matahari digambar pada pukul {clock(first[best[0]] + 1.5 / 60)}, 30 April.\\n{CREDIT}\", ha=\"left\", x=0, fontsize=7.5)"
+  "fig.suptitle(\"Sunrise panorama from Borobudur\", ha=\"left\", x=0.03, fontfamily=SERIF)": "fig.suptitle(\"Panorama matahari terbit dari Borobudur\", ha=\"left\", x=0.03, fontfamily=SERIF)"
+  "print(\"Merbabu: compass direction\", round(float(merbabu), 1))": "print(\"Merbabu: arah kompas\", round(float(merbabu), 1))"
+  "assert abs(merapi - 74.5) < 0.2, \"the top of Merapi should be at compass direction 74.5\"": "assert abs(merapi - 74.5) < 0.2, \"puncak Merapi seharusnya di arah kompas 74,5\""
+  "assert abs(side - 74.39) < 0.05 and abs(up - 5.76) < 0.05, \"the sun should be where GRASS says\"": "assert abs(side - 74.39) < 0.05 and abs(up - 5.76) < 0.05, \"matahari seharusnya berada di tempat menurut GRASS\""
+  "assert [days[k] for k in best] == [dt.date(2027, 4, 30), dt.date(2027, 8, 14)], \"unexpected days\"": "assert [days[k] for k in best] == [dt.date(2027, 4, 30), dt.date(2027, 8, 14)], \"harinya tidak sesuai harapan\""
+  "print(\"checkpoint passed\")": "print(\"checkpoint lolos\")"
+cells:
+  - n: 0
+    en: "3a608cd5cab0"
+    id: |-
+      ---
+      title: "Bab 11: Perhitungan cakrawala dan matahari terbit"
+      glance:
+        build: "cakrawala seperti yang Anda lihat dari Borobudur, dan dua hari dalam setahun ketika matahari terbit di balik puncak Merapi"
+        needs: "QGIS 4.4 dengan GRASS untuk bagian 2. Python untuk sisanya"
+        time: "sekitar 15 menit di QGIS, 1 menit di Python"
+        level: "pemula untuk QGIS, sedikit Python untuk sisanya"
+      ---
+  - n: 1
+    en: "2a40eb03eaa1"
+    id: |-
+      # Bab 11: Perhitungan cakrawala dan matahari terbit
+
+      Sebelum fajar, orang naik ke puncak Borobudur dan memandang ke timur. Di sana berdiri dua gunung api, Merbabu dan Merapi. Hampir setiap pagi matahari
+      muncul di samping keduanya. Tetapi pada beberapa hari setiap tahun, matahari terbit tepat di balik puncak Merapi.
+
+      Hari yang mana? Anda bisa menunggu setahun, atau bertanya pada file ketinggian.
+  - n: 2
+    en: "6d1daf22b802"
+    id: |-
+      **Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+      - menghitung cakrawala yang dilihat seseorang dari satu tempat;
+      - menghitung letak matahari pada menit tertentu;
+      - menggabungkan keduanya, dan memeriksa jawabannya dengan program kedua.
+  - n: 3
+    en: "737a820c90d2"
+    id: |-
+      **Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) dan ekstrak. Anda memerlukan satu file dari
+      `sample-data/`: `merapi_surface.tif`, yaitu Copernicus DEM dengan sel 30 m, dari Borobudur sampai kedua gunung api itu (ledger L2).
+
+      Mengapa kali ini bukan model tanah? Karena mata Anda melihat **permukaan**. Pohon di atas punggungan menutupi matahari sama seperti punggungannya sendiri.
+  - n: 4
+    en: "215364f77830"
+    id: |-
+      ## 1. Sudut cakrawala dan sudut matahari
+
+      Seluruh bab ini adalah perbandingan dua sudut, dilihat dari tempat Anda:
+
+      - **Cakrawala:** di setiap arah, berapa derajat di atas garis datar Anda harus memandang untuk melihat langit?
+      - **Matahari:** di arah mana sekarang, dan berapa derajat di atas garis datar?
+
+      Ketika sudut matahari menjadi lebih besar daripada sudut cakrawala, Anda melihatnya. Kepalan tangan Anda di ujung lengan lebarnya kira-kira 10 derajat. Matahari hanya setengah
+      derajat.
+  - n: 5
+    en: "039bd82458e9"
+    id: |-
+      ## 2. Perhitungan dengan GRASS
+
+      Di QGIS, GRASS punya satu alat untuk masing-masing.
+
+      1. Seret `merapi_surface.tif` ke QGIS. Di **Processing Toolbox**, buka **r.horizon.height**.
+      2. Elevation: `merapi_surface`. Coordinate: `412175,9158968` (puncak Borobudur di zona UTM 49S).
+      3. Angle step: `0.5`. Start angle: `0`. End angle: `45`. Maximum distance: `50000`.
+      4. Centang **Write output in degrees** dan jalankan. Buka hasilnya di **Results Viewer** (menu Processing).
+
+      GRASS menghitung arah dari **timur**, berlawanan dengan arah jarum jam: 0 adalah timur, 90 adalah utara (ledger L30). Jadi arah kompas = 90 dikurangi angka GRASS. Cari
+      nilai tertinggi di dekat 15. Nilainya 5,3 derajat di arah GRASS 15,5, yaitu arah kompas 74,5. Itulah puncak Merapi.
+
+      Sekarang mataharinya. Buka **r.sunmask.datetime** dengan elevation dan koordinat yang sama (**Easting** `412175`, **Northing** `9158968`). Masukkan tahun 2027, bulan 4, hari 30, jam 6,
+      menit 8, zona waktu `7`. Centang **Calculate sun position only and exit**. Jawabannya ada di **Log**: arah 74,4 derajat, tinggi 5,8 derajat.
+
+      Matahari berada tepat di atas puncak Merapi. Dari mana kami tahu tanggalnya? Itulah isi sisa bab ini.
+  - n: 6
+    en: "ff6ed73832e0"
+    id: |-
+      ## 3. Cakrawala dengan Python
+
+      Kita menelusuri setiap arah dengan langkah 30 m dan mencatat seberapa tinggi lahannya terlihat. Pada jarak sejauh ini diperlukan dua koreksi: Bumi itu
+      bulat, jadi lahan yang jauh tampak turun, dan udara sedikit membelokkan cahaya, jadi lahan itu naik lagi sekitar sepertujuh dari penurunan tadi.
+  - n: 8
+    en: "6bdfabbbcc92"
+    id: |-
+      Jawabannya sama dengan GRASS: arah 74,5, tinggi 5,3 derajat.
+  - n: 9
+    en: "d28208b7ac87"
+    id: |-
+      ## 4. Posisi matahari dengan Python
+
+      Sel berikut menghitung letak matahari dengan rumus-rumus pendek menurut Jean Meeus, seperti yang dilakukan kalkulator NOAA di Amerika Serikat
+      (ledger L31). Anda tidak perlu memahami setiap barisnya. Yang penting, kita bisa mengujinya.
+  - n: 11
+    en: "affe6b48f170"
+    id: |-
+      ## 5. Tanggal matahari terbit di balik Merapi
+
+      Untuk setiap hari di tahun 2027, telusuri pagi harinya dan catat menit pertama ketika tepi atas matahari berada di atas cakrawala.
+  - n: 14
+    en: "2efbefb085ee"
+    id: |-
+      Matahari melewati Merapi dua kali setahun, sekali dalam perjalanannya ke utara dan sekali ketika kembali. Di sekitar hari-hari ini letaknya berubah kira-kira sepertiga derajat per hari,
+      lebih kecil daripada lebar matahari. Jadi sehari sebelum dan sehari sesudahnya hampir sama baiknya.
+  - n: 15
+    en: "497410fbbb21"
+    id: |-
+      ## 6. Panorama dari Borobudur
+
+      Gambar terakhir adalah yang akan Anda lihat dari candi. Lahannya digambar berlapis-lapis: semakin jauh, semakin pucat.
+  - n: 17
+    en: "1c7631d186cd"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Di puncak Merapi, matahari muncul lebih dari dua puluh menit setelah waktu matahari terbit di kalender Anda. Kalender menganggap cakrawalanya
+      rata. Pada pagi ini matahari harus mendaki 5 derajat dulu di balik gunung.
+  - n: 18
+    en: "28e497ad8cf7"
+    id: |-
+      ## 7. Coba sendiri
+
+      1. Ganti `LON` dan `LAT` dengan tempat lain di peta, misalnya bukit Punthuk Setumbu di barat Borobudur. Apakah harinya berubah?
+      2. Di mana Anda harus berdiri untuk melihat matahari terbit di balik Merapi pada hari ulang tahun Anda? (Petunjuk: harinya harus antara akhir April dan pertengahan Agustus.)
+      3. Jalankan **r.sunmask.datetime** tanpa centang yang terakhir, untuk pukul 06.30. Anda mendapatkan bayangan gunung pada menit itu.
+  - n: 19
+    en: "f07e3a231d12"
+    id: |-
+      ## 8. Keterbatasan
+
+      - **Awan tidak ada di dalam file.** Harinya benar, tetapi cuaca yang menentukan.
+      - **Puncak Merapi berubah.** Merapi adalah gunung api aktif, dan satelit mengukurnya antara 2010 dan 2015 (ledger L2). Pada jarak ini,
+        perubahan 30 m menggeser cakrawala kurang dari sepersepuluh derajat.
+      - **Benda yang dekat tidak ada.** Tembok atau pohon di samping Anda lebih kecil daripada sel 30 m.
+      - **Satu atau dua hari.** Di tahun lain tanggalnya bergeser paling banyak sehari, karena tahun kabisat.
+  - n: 20
+    en: "0280347707ec"
+    id: |-
+      ## Checkpoint
+  - n: 22
+    en: "9c4438f02e1d"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Solusi |
+      |---|---|---|
+      | Nilai tertinggi ada di arah yang aneh | GRASS menghitung dari timur, berlawanan dengan arah jarum jam | Arah kompas = 90 dikurangi angka GRASS |
+      | Cakrawalanya 0,1, bukan 5 | Hasilnya dalam radian | Centang **Write output in degrees** |
+      | Matahari berada di bawah cakrawala pada pukul 6 pagi | Zona waktunya salah | Pakai 7 untuk WIB, 8 untuk WITA, dan 9 untuk WIT |
+      | Cakrawalanya nol di beberapa arah | Garisnya keluar dari peta | Pakai file ketinggian yang lebih luas |
+  - n: 23
+    en: "b08bfab3be78"
+    id: |-
+      ## Selanjutnya
+
+      Bab terakhir mundur jauh ke masa lalu, ke sungai-sungai yang tidak pernah dilihat siapa pun dari kita. Di [Bab 12: Sungai yang terendam di Paparan Sunda](12-sunda-shelf-rivers.qmd) Anda menurunkan muka laut
+      120 meter, dan berjalan kaki dari Jawa ke Kalimantan.

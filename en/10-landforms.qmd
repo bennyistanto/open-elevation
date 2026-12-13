@@ -1,0 +1,187 @@
+---
+title: "Chapter 10: Landform classification"
+glance:
+  build: "a map that gives every place a name, such as ridge, slope or valley, four measures of the land, and a look at a valley that lost its river"
+  needs: "QGIS 4.4 with GRASS, which comes with the usual QGIS installer"
+  time: "about 60 minutes"
+  level: "beginner; no code needed"
+---
+
+# Chapter 10: Landform classification
+
+On the south coast of Java, near the beach of Sadeng, a deep valley winds through thousands of small hills. It is wide enough for a large
+river, but there is no large river in it. People tell that the Bengawan Solo once ran here to the southern ocean.
+
+A river map like the one in Chapter 5 does not work here: there is no river to measure from. So you need tools that read the **shape** of the land itself.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- let the computer name the shape of every place, with geomorphons;
+- make slope and streams from a height file;
+- measure roughness, curvature and wetness, and test whether filling changes your plain;
+- follow a valley floor from one end to the other, and say which way water would run today.
+
+**Before running** this chapter, download the repository (on GitHub: **Code > Download ZIP**) and unzip it. You need two
+files from `sample-data/`.
+
+| File in `sample-data/` | What it is |
+|---|---|
+| `sadeng_dtm.tif` | Ground height from GEM-15, averaged to 30 m cells (ledger L1) |
+| `sadeng_valley.fgb` | A line along the floor of the valley, from the plain of Giritontro to the beach |
+
+## 1. GRASS tools in QGIS
+
+GRASS is an old and strong program for working with land. You do not have to open it: QGIS shows its tools in **Processing > Toolbox > GRASS**.
+Their names start with `r.` for rasters.
+
+First fill the small holes, because GRASS treats an empty cell as a wall. Run **Fill NoData** (under *GDAL*) on `sadeng_dtm.tif` with a maximum
+distance of `5`, and save it as `filled.tif`. Chapter 4 explains why you should not fill more than you need.
+
+## 2. Classify landforms with geomorphons
+
+Stand anywhere on the land and look in eight directions. If the ground goes up on all sides, you stand in a pit. If it goes
+down on all sides, you are on a peak. If it goes up on two opposite sides and is level along the others, you are in a valley. The tool **r.geomorphon**
+does this for every cell and gives one of ten names (ledger L25).
+
+1. Open **r.geomorphon**. Elevation: `filled`.
+2. **Outer search radius**: `15`. It looks 15 cells far, which is 450 m here.
+3. **Flatness threshold**: `2` degrees. Anything gentler than this counts as level.
+4. Run it. The colours come with the result.
+
+![The shapes of the land, and the old valley.](images/10-shapes.png){fig-alt="Two maps of the coast near Sadeng. In the first, thousands of small dots in red and blue are hills and pits, and one long blue line with cream sides winds from a flat plain in the north to the coast. In the second, the same line is drawn in red over grey relief, with thin blue streams."}
+
+Look at map a. The speckles are hills and hollows, side by side, thousands of them. And through them runs one long clean line: valley floor with a slope on
+each side. You did not draw it. The computer knows nothing about old rivers, and still it found this one.
+
+**Look before moving on.** Run the tool again with a search radius of `5` and then `40`. With 5 you see the sides of single hills. With 40 only
+large shapes are left. Neither is wrong: **the radius decides the size of the shapes you see.**
+
+## 3. Slope and streams
+
+Two more tools are worth knowing:
+
+1. **r.slope.aspect** with `filled` as elevation gives the slope in degrees. Steep walls on both sides of a flat floor are typical for a valley that a river cut.
+2. **r.watershed** lets rain fall on every cell and follows the water downhill. Set **Minimum size of exterior watershed basin** to `2000` cells and
+   tick **Enable Single Flow Direction**. The output *Stream segments* shows where 1.8 km² or more of land drains to one place. You do not have to fill
+   pits first (ledger L26).
+
+Map b shows these streams in blue. Compare them with the red line. In the plain in the north, the streams run **away** from the valley.
+
+A warning: this is limestone country, with caves and rivers under the ground (ledger L27). Real water can disappear into a hole. The computer sends it over the
+surface to the next low place, so many of the blue lines on the hills do not exist.
+
+## 4. Roughness, curvature and wetness
+
+Geomorphons give a name. Four other tools give a **number** for every cell, and each one answers a different question:
+
+| Measure | Question | Tool in the toolbox | Settings |
+|---|---|---|---|
+| Slope | How steep? | **r.slope.aspect**, output *Slope* | as in section 3 |
+| Roughness | How bumpy? | **Roughness** (under *GDAL > Raster analysis*) | Input: `filled` |
+| Profile curvature | Does the ground bend up or down along the slope? | **r.slope.aspect**, output *Profile curvature* | Give it a file name in the same run |
+| Wetness index | Where would water gather? | **r.watershed**, output *Topographic index ln(a / tan(b))* | as in section 3, without *Single Flow Direction* |
+
+Roughness here is the largest height difference between a cell and its neighbours. Curvature is in 1/m: below zero is
+hollow, above zero is rounded (ledger L42). The wetness index is large where much land drains to a cell and the cell is
+flat.
+
+![Four measures of the same land.](images/10-measures.png){fig-alt="Four maps of the coast near Sadeng with the old valley as a red dashed line. Slope and roughness look alike: dark brown on thousands of small hills, pale on the plain in the north and along the valley floor. Curvature is a fine pattern of blue hollows and brown rounded tops. Wetness is darker blue along valleys and on the plain."}
+
+Compare the valley floor with the whole map (ledger L42):
+
+| Measure | Valley floor, middle | Whole map, middle |
+|---|---|---|
+| Slope | 4.8° | 10.4° |
+| Roughness | 8.1 m | 16.8 m |
+| Profile curvature | -0.0025 (hollow) | -0.0007 |
+| Wetness index | 10.4 | 5.8 |
+
+The floor is flatter, smoother, more hollow and wetter than the land around it. Half of the valley floor is in the wettest
+tenth of the map. So all four measures point to the same line, as the geomorphons did.
+
+**Look before moving on.** Maps a and b look almost the same. On this land, steep and bumpy go together. That is often so:
+choose one of them, not both, when you combine measures.
+
+## 5. Filling and breaching on flat land
+
+Many water tools first **fill** every closed hollow up to the height of its lowest outlet, so that water can flow on. The
+other way is to **breach**: cut a narrow way out through the rim. GRASS **r.watershed** does something like breaching by
+itself: it finds the cheapest way out of every hollow, so it needs no filling (ledger L26). The GRASS tool for filling is
+**r.fill.dir**.
+
+Filling has a bad name on flat land, because an old channel is a long hollow. Does it flood the channels of the Taritatu?
+
+1. Run **Fill NoData** on `taritatu_dtm.tif` with a distance of `100`, so the water gets a height too. Save it as
+   `plain.tif`.
+2. Run **r.fill.dir** on `plain.tif`. Save the *Depressionless DEM* as `level.tif`.
+3. In the **Raster Calculator**: `"level@1" - "plain@1"`. This is the depth that filling added.
+
+![What filling does to the Taritatu plain.](images/10-filling.png){fig-alt="Two maps of the Taritatu plain. Left, the river map of Chapter 5 with dark river bends and blue-green old channels. Right, the same area in cream, with the water dark, and only small scattered yellow and orange spots where filling raised the ground."}
+
+Here the answer is **no** (ledger L43). Filling raised 6% of the land by more than 5 cm, and only 0.1% by more than 1 m. It
+filled tens of thousands of small hollows, none larger than 0.2 km². The old channels of map a stay as they are, because
+most of them open to the river, so they already have a way out.
+
+Two lessons. First, **look before you believe a rule**: filling did little harm here, but a plain with closed old lakes
+would be different. Second, filling hides the small hollows that you might want to see: run your river map and your
+landform tools on the height file **before** filling, and fill only for the water tools that need it.
+
+## 6. Profile of the valley floor
+
+1. Mark `sadeng_dtm` as a height: **Properties > Elevation > Represents Elevation Surface**.
+2. Open **View > Elevation Profiles > New Elevation Profile**.
+3. Click **Capture Curve From Feature**, and click the line `sadeng_valley` in the map.
+
+You see the way from the plain to the sea. In the chart below we smoothed the floor and added the land beside it.
+
+![The floor of the valley, from the plain to the beach.](images/10-valley.png){fig-alt="Chart of height along 32 kilometres. The floor rises from 137 metres in the plain to 198 metres at kilometre 10.5, then falls with some bumps to 2 metres at the beach. The land beside the valley is more than 100 metres higher than the floor for most of the way."}
+
+Read it from left to right (ledger L28):
+
+- The plain starts at 137 m and **rises** to the mouth of the valley. The highest point of the way is 198 m.
+- After that the floor falls, with bumps, from about 170 m to the beach.
+- The land beside the valley is 130 to 160 m higher than the floor for most of the way.
+
+So if you put a river into the plain today, it would not reach Sadeng. It would have to climb 60 m first. It runs north instead.
+
+## 7. Origin of the dry valley
+
+The shape asks for a river. A dry valley of this size, cut so deep through hills, is hard to explain without one. The chart adds that the
+river cannot have come with today's heights: the land must have been different.
+
+The explanation you often hear is that the southern part of Java was lifted, slowly, until the river could not get through any more. It turned around and
+became the Bengawan Solo that runs to the Java Sea. Geologists have discussed this for a long time, and they do not agree on everything. One study looked for the lake that the
+river should have left behind in the basin in the north. It found something else: layers laid down by streams and mudflows
+(ledger L29).
+
+That is how far a height map takes you. It shows **that** something is strange, and **where** to look. The **why** and the **when** are in the ground:
+in the layers, the gravel and the age of the rocks.
+
+## 8. Try it yourself
+
+1. Run **r.geomorphon** on `taritatu_dtm.tif` (fill the holes first). Set the flatness threshold to `0.3`, because the plain is so flat. Do you
+   recognise the old loops?
+2. At the top of map a, a second valley winds through the hills in the east. Follow it with a profile. Which way does it fall?
+3. Find a valley near your home that is too large for its stream.
+
+## 9. Limitations
+
+- **The measures depend on the cell size.** Our Sadeng file has 30 m cells; on 15 m cells the numbers would change. Compare numbers only between maps with the same cells.
+- **A name is not a cause.** "Valley" here means only: higher on two sides. A road cut gets the same name.
+- **The bumps in the valley floor may not be real.** Forest and steep walls make this ground hard to measure, and here the errors can be larger than on the plain
+  of Chapter 8.
+- **Our valley line was chosen by a computer** as the easiest way through low ground, between a few points that we set. Another line gives slightly different heights.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| There is no GRASS group in the toolbox | The GRASS provider plugin is off | **Plugins > Manage and Install Plugins > Installed**, tick **GRASS Processing Provider** |
+| `GRASS folder is not configured` | QGIS was started in an unusual way | Start QGIS from the normal icon of the installer |
+| The result has large empty areas | The input has holes | Fill the small ones first (section 1) |
+| Everything is "flat" | The flatness threshold is too high for this land | Use a smaller one |
+
+## What comes next
+
+You have looked at the land from above all the time. In [Chapter 11: Horizon and sunrise calculation](11-horizon-and-sunrise.ipynb) you stand
+on the ground, look at the horizon, and wait for the sun.
