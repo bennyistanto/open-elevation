@@ -1,5 +1,10 @@
 # Open Elevation Data: River and Landform Mapping
 
+<!-- working-repo -->
+> This is the working repository. The published version is rendered at <https://osgeo.id/open-elevation/en/> from the
+> source at <https://github.com/osgeoid/open-elevation>, where issues and pull requests go.
+<!-- /working-repo -->
+
 A tutorial by [OSGeo Indonesia](https://osgeo.id/) on finding old river channels in Indonesia with open elevation data
 and free software, mostly in QGIS. It follows the **Taritatu** in Papua (138.999 to 139.340 E, 3.500 to 3.240 S, a box
 of about 38 by 29 km) and the **Bengawan Solo** in East Java from a height file to a map of where the river ran
