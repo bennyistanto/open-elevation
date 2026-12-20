@@ -9,5 +9,5 @@ authors:
 repository-code: "https://github.com/osgeoid/open-elevation"
 url: "https://osgeo.id/open-elevation/"
 license:
-  - MIT
+  - MPL-2.0
   - CC-BY-4.0

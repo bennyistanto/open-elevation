@@ -135,7 +135,7 @@ Pengelola: Benny Istanto. Bagian dari tutorial [OSGeo Indonesia](https://osgeo.i
 
 ## Lisensi dan sitasi
 
-Kode berlisensi [MIT](https://github.com/osgeoid/open-elevation/blob/main/LICENSE), teks dan gambar berlisensi
+Kode berlisensi [Mozilla Public License 2.0](https://github.com/osgeoid/open-elevation/blob/main/LICENSE), teks dan gambar berlisensi
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Data mengikuti ketentuannya masing-masing, yang tercantum di
 atas dan di [halaman sumber](sources.qmd). Untuk mengutip tutorial ini, gunakan
 [file sitasi](https://github.com/osgeoid/open-elevation/blob/main/CITATION.cff) repositori.

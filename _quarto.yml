@@ -79,7 +79,7 @@ website:
       <span class="t-en">Text under</span><span class="t-id">Teks berlisensi</span>
       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
       <span class="t-en">code under</span><span class="t-id">kode berlisensi</span>
-      <a href="https://github.com/osgeoid/open-elevation/blob/main/LICENSE">MIT</a>
+      <a href="https://github.com/osgeoid/open-elevation/blob/main/LICENSE">MPL 2.0</a>
 
 format:
   html:

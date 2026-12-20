@@ -116,7 +116,7 @@ koreksi: [issues](https://github.com/osgeoid/open-elevation/issues).
 
 ## Lisensi dan sitasi
 
-Kode berlisensi [MIT](LICENSE); teks dan gambar berlisensi [CC BY 4.0](LICENSE-CONTENT.md). Data mengikuti
+Kode berlisensi [Mozilla Public License 2.0](LICENSE); teks dan gambar berlisensi [CC BY 4.0](LICENSE-CONTENT.md). Data mengikuti
 ketentuannya masing-masing, yang tercantum di halaman beranda dan halaman sumber. Untuk mengutip tutorial ini, gunakan
 [CITATION.cff](CITATION.cff) ("Cite this repository" di GitHub).
 

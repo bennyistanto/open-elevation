@@ -114,7 +114,7 @@ corrections: [issues](https://github.com/osgeoid/open-elevation/issues).
 
 ## Licence and citation
 
-Code under the [MIT licence](LICENSE); text and figures under [CC BY 4.0](LICENSE-CONTENT.md). The data keep their own
+Code under the [Mozilla Public License 2.0](LICENSE); text and figures under [CC BY 4.0](LICENSE-CONTENT.md). The data keep their own
 terms, listed on the home page and the sources page. To cite the tutorial, use [CITATION.cff](CITATION.cff) ("Cite
 this repository" on GitHub).
 

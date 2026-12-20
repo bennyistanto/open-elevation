@@ -128,7 +128,7 @@ Maintainer: Benny Istanto. Part of the tutorials of [OSGeo Indonesia](https://os
 
 ## Licence and citation
 
-Code under the [MIT licence](https://github.com/osgeoid/open-elevation/blob/main/LICENSE), text and figures under
+Code under the [Mozilla Public License 2.0](https://github.com/osgeoid/open-elevation/blob/main/LICENSE), text and figures under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data keep their own terms, listed above and on the
 [sources page](sources.qmd). To cite the tutorial, use the
 [citation file](https://github.com/osgeoid/open-elevation/blob/main/CITATION.cff) of the repository.

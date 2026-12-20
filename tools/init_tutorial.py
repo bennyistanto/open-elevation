@@ -59,7 +59,7 @@ Corrections, new chapters and translations are welcome: see [CONTRIBUTING.md](CO
 
 ## Licence
 
-Code under the [MIT licence](LICENSE); text and figures under [CC BY 4.0](LICENSE-CONTENT.md).
+Code under the [Mozilla Public License 2.0](LICENSE); text and figures under [CC BY 4.0](LICENSE-CONTENT.md).
 """,
         "README.id.md": f"""# {title_id}
 
@@ -81,7 +81,7 @@ Koreksi, bab baru, dan terjemahan sangat diterima: lihat [CONTRIBUTING.id.md](CO
 
 ## Lisensi
 
-Kode berlisensi [MIT](LICENSE); teks dan gambar berlisensi [CC BY 4.0](LICENSE-CONTENT.md).
+Kode berlisensi [Mozilla Public License 2.0](LICENSE); teks dan gambar berlisensi [CC BY 4.0](LICENSE-CONTENT.md).
 """,
     }
 

@@ -1,7 +1,7 @@
 # Licence of the tutorial text and figures
 
 The code in this repository (the code cells of the chapters, `tools/`, `assets/*.lua` and the other
-scripts) is under the MIT licence in [`LICENSE`](LICENSE).
+scripts) is under the Mozilla Public License 2.0 in [`LICENSE`](LICENSE).
 
 The text of the chapters and pages, and the figures they contain, are under the
 **Creative Commons Attribution 4.0 International licence (CC BY 4.0)**: you may share and adapt them for
